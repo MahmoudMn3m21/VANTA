@@ -1,9 +1,8 @@
 <x-web.layout :title="__('web.terms_title')">
-    <section class="py-5">
-        <div class="container">
-            <div class="receipt-card mx-auto" style="max-width: 720px; text-align: start;">
-                {!! $terms !!}
-            </div>
+    <div class="info-page">
+        <h1>{{ __('web.terms_title') }}</h1>
+        <div class="info-prose">
+            {!! $terms ?? '' !!}
         </div>
-    </section>
+    </div>
 </x-web.layout>

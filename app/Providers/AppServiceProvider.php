@@ -76,13 +76,23 @@ class AppServiceProvider extends ServiceProvider
         View::composer('index', function ($view) use ($shareNavData) {
             $shareNavData($view);
 
-            $products = products::with(['productImages', 'category', 'type', 'season'])
+            $with = ['productImages', 'category', 'type', 'season'];
+            $featuredProducts = products::with($with)
                 ->sellable()
-                ->orderByDesc('is_highest')
+                ->where('is_highest', 1)
                 ->orderByDesc('name')
+                ->limit(8)
+                ->get();
+            $latestProducts = products::with($with)
+                ->sellable()
+                ->when($featuredProducts->isNotEmpty(), function ($query) use ($featuredProducts) {
+                    $query->whereNotIn('id', $featuredProducts->pluck('id'));
+                })
+                ->orderByDesc('created_at')
+                ->limit(8)
                 ->get();
 
-            $view->with('products', $products);
+            $view->with(compact('featuredProducts', 'latestProducts'));
         });
 
         orders::observe(OrderNotificationObserver::class);

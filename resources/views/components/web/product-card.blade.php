@@ -6,9 +6,8 @@
 
 @php
     $imagePath = $product->productImages?->first()?->images;
-    $image = $branding->filesystemPath($imagePath)
-        ? $branding->assetUrl($imagePath)
-        : $branding->placeholderProductUrl();
+    $fallbackImage = $branding->placeholderProductUrl();
+    $image = $branding->publicImageUrl($imagePath);
     $salePrice = $product->sale
         ? $product->price - ($product->price * $product->sale / 100)
         : null;
@@ -28,7 +27,7 @@
         @endif
 
         <a href="{{ $productUrl }}" class="product-card-image-link">
-            <img src="{{ $image }}" class="{{ $imageClass }}" alt="{{ $product->name }}" loading="lazy" decoding="async" onerror="this.style.visibility='hidden'">
+            <img src="{{ $image }}" class="{{ $imageClass }}" alt="{{ $product->name }}" loading="lazy" decoding="async" data-fallback="{{ $fallbackImage }}" onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback){this.src=this.dataset.fallback}else{this.style.visibility='hidden'}">
         </a>
 
         @if ($showCartOverlay)

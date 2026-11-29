@@ -49,29 +49,32 @@
 
 <x-web.layout :seo="$seo ?? null" :title="__('cart.title')">
 
-<section id="cart-page" class="pb-5">
-    <div class="container pb-5">
+<section id="cart-page" class="bag-page">
+    <div class="bag-wrap">
         <x-web.checkout-stepper current="cart" />
 
         @if ($isGuestCart && count($cartItems) > 0)
-            <div class="alert alert-light border small mb-4">
+            <div class="bag-guest">
                 {{ __('cart.guest_cart_hint') }}
-                <a href="{{ route('login') }}" class="fw-bold">{{ __('cart.login_to_save') }}</a>
+                <a href="{{ route('login') }}">{{ __('cart.login_to_save') }}</a>
             </div>
         @endif
 
-        <div class="row pt-2">
-            <div class="col-12 col-lg-7">
-                @if (count($cartItems) > 0)
-                    <h1 class="fw-bolder fs-3">
-                        {{ __('cart.your_cart') }}
-                        <span class="fc-gray fw-normal fs-4">({{ count($cartItems) }} {{ __('cart.items') }})</span>
-                    </h1>
-                @else
-                    <h1 class="fw-bolder fs-3">{{ __('cart.empty') }}</h1>
-                    <p class="text-muted">{{ __('cart.empty_cta') }}</p>
-                @endif
+        <header class="bag-head">
+            @if (count($cartItems) > 0)
+                <h1 class="bag-title">{{ __('cart.your_cart') }}</h1>
+                <p class="bag-count">{{ count($cartItems) }} {{ __('cart.items') }}</p>
+            @else
+                <div class="bag-empty">
+                    <h1 class="bag-title">{{ __('cart.empty') }}</h1>
+                    <p class="bag-lead">{{ __('cart.empty_cta') }}</p>
+                    <a href="{{ route('product.List') }}" class="bag-primary">{{ __('web.shop_now') }}</a>
+                </div>
+            @endif
+        </header>
 
+        <div class="bag-layout">
+            <div>
                 @foreach ($cartItems as $key => $item)
                     @php
                         $isGuestItem = !($item instanceof \App\Models\shoppingCart);
@@ -80,139 +83,105 @@
                         $stock = getCartStock($item);
                         $priceTotal = getCartItemPrice($product, $quantity);
                         $size = getProductItemSize($item);
+                        $meta = collect([
+                            filled($product->color ?? null) ? __('cart.color').': '.$product->color : null,
+                            $size !== '-' ? __('cart.size').': '.$size : null,
+                        ])->filter()->implode(' · ');
                     @endphp
-                    <div class="card mb-3 shadow-sm rounded-3 border-0">
-                        <div class="card-body p-3">
-                            <div class="d-flex gap-3 align-items-start">
-                                <div class="cart-img cart-img-frame rounded-3 overflow-hidden d-flex align-items-center justify-content-center"
-                                     style="width:110px; height:110px; flex-shrink:0;">
-                                    <x-branding.product-image :product="$product" class="img-fluid" style="max-height:100%; max-width:100%;" />
+                    <article class="bag-line">
+                        <div class="bag-photo">
+                            <x-branding.product-image :product="$product" />
+                        </div>
+                        <div>
+                            <div class="bag-line-top">
+                                <div>
+                                    <h2 class="bag-name">{{ $product->name ?? '' }}</h2>
+                                    @if ($meta !== '')
+                                        <p class="bag-meta">{{ $meta }}</p>
+                                    @endif
                                 </div>
-
-                                <div class="flex-grow-1 w-100">
-                                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between">
-                                        <div class="me-2">
-                                            <h5 class="card-title mb-1">{{ $product->name ?? 'Product' }}</h5>
-                                            <div class="text-muted small">
-                                                <span>{{ __('cart.color') }}: {{ $product->color ?? '-' }}</span>
-                                                &middot;
-                                                <span>{{ __('cart.size') }}: {{ $size }}</span>
-                                            </div>
-                                        </div>
-                                        <div class="text-end mt-2 mt-md-0">
-                                            <h5 class="fw-bolder mb-0">LE {{ number_format($priceTotal, 2) }}</h5>
-                                        </div>
-                                    </div>
-
-                                    <div class="d-flex justify-content-between align-items-center mt-3">
-                                        <div>
-                                            @if (!$isGuestItem)
-                                                <form action="{{ route('cart.update', $item->id) }}" method="POST" class="d-flex align-items-center gap-1 qty-update-form">
-                                                    @csrf
-                                                    <button type="button" class="btn btn-outline-secondary cart-qty-btn qty-minus" data-target="qty-{{ $item->id }}">−</button>
-                                                    <input type="number" name="quantity" id="qty-{{ $item->id }}" value="{{ $quantity }}" min="1" max="{{ $stock }}" data-stock-message="{{ __('cart.stock_limit', ['count' => $stock]) }}" class="form-control form-control-sm text-center" style="width:52px">
-                                                    <button type="button" class="btn btn-outline-secondary cart-qty-btn qty-plus" data-target="qty-{{ $item->id }}">+</button>
-                                                    <button type="submit" class="btn btn-sm btn-outline-dark ms-1" formnovalidate>{{ __('cart.update') }}</button>
-                                                </form>
-                                            @else
-                                                <form action="{{ route('cart.guest.update', $item->key) }}" method="POST" class="d-flex align-items-center gap-1 qty-update-form">
-                                                    @csrf
-                                                    <button type="button" class="btn btn-outline-secondary cart-qty-btn qty-minus" data-target="qty-g-{{ $loop->index }}">−</button>
-                                                    <input type="number" name="quantity" id="qty-g-{{ $loop->index }}" value="{{ $quantity }}" min="1" max="{{ $stock }}" data-stock-message="{{ __('cart.stock_limit', ['count' => $stock]) }}" class="form-control form-control-sm text-center" style="width:52px">
-                                                    <button type="button" class="btn btn-outline-secondary cart-qty-btn qty-plus" data-target="qty-g-{{ $loop->index }}">+</button>
-                                                    <button type="submit" class="btn btn-sm btn-outline-dark ms-1" formnovalidate>{{ __('cart.update') }}</button>
-                                                </form>
-                                            @endif
-                                        </div>
-                                        <div>
-                                            @if (!$isGuestItem)
-                                                <form action="{{ route('cart.delete', $item->id) }}" method="POST" class="d-inline cart-delete-form" data-storefront-confirm="{{ __('cart.remove_confirm') }}" data-storefront-confirm-danger>
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-link text-danger p-0 border-0" aria-label="{{ __('cart.delete') }}">
-                                                        <i class="fa-regular fa-trash-can fs-5"></i>
-                                                    </button>
-                                                </form>
-                                            @else
-                                                <form action="{{ route('cart.guest.delete', $item->key) }}" method="POST" class="d-inline cart-delete-form" data-storefront-confirm="{{ __('cart.remove_confirm') }}" data-storefront-confirm-danger>
-                                                    @csrf
-                                                    <button type="submit" class="btn btn-link text-danger p-0 border-0" aria-label="{{ __('cart.delete') }}">
-                                                        <i class="fa-regular fa-trash-can fs-5"></i>
-                                                    </button>
-                                                </form>
-                                            @endif
-                                        </div>
-                                    </div>
-                                </div>
+                                <p class="bag-price">LE {{ number_format($priceTotal, 2) }}</p>
+                            </div>
+                            <div class="bag-line-actions">
+                                @if (!$isGuestItem)
+                                    <form action="{{ route('cart.update', $item->id) }}" method="POST" class="qty-update-form">
+                                        @csrf
+                                        <button type="button" class="cart-qty-btn qty-minus" data-target="qty-{{ $item->id }}" aria-label="-">−</button>
+                                        <input type="number" name="quantity" id="qty-{{ $item->id }}" value="{{ $quantity }}" min="1" max="{{ $stock }}" data-stock-message="{{ __('cart.stock_limit', ['count' => $stock]) }}">
+                                        <button type="button" class="cart-qty-btn qty-plus" data-target="qty-{{ $item->id }}" aria-label="+">+</button>
+                                        <button type="submit" class="bag-update" formnovalidate>{{ __('cart.update') }}</button>
+                                    </form>
+                                    <form action="{{ route('cart.delete', $item->id) }}" method="POST" class="cart-delete-form" data-storefront-confirm="{{ __('cart.remove_confirm') }}" data-storefront-confirm-danger>
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="bag-remove" aria-label="{{ __('cart.delete') }}">{{ __('cart.delete') }}</button>
+                                    </form>
+                                @else
+                                    <form action="{{ route('cart.guest.update', $item->key) }}" method="POST" class="qty-update-form">
+                                        @csrf
+                                        <button type="button" class="cart-qty-btn qty-minus" data-target="qty-g-{{ $loop->index }}" aria-label="-">−</button>
+                                        <input type="number" name="quantity" id="qty-g-{{ $loop->index }}" value="{{ $quantity }}" min="1" max="{{ $stock }}" data-stock-message="{{ __('cart.stock_limit', ['count' => $stock]) }}">
+                                        <button type="button" class="cart-qty-btn qty-plus" data-target="qty-g-{{ $loop->index }}" aria-label="+">+</button>
+                                        <button type="submit" class="bag-update" formnovalidate>{{ __('cart.update') }}</button>
+                                    </form>
+                                    <form action="{{ route('cart.guest.delete', $item->key) }}" method="POST" class="cart-delete-form" data-storefront-confirm="{{ __('cart.remove_confirm') }}" data-storefront-confirm-danger>
+                                        @csrf
+                                        <button type="submit" class="bag-remove" aria-label="{{ __('cart.delete') }}">{{ __('cart.delete') }}</button>
+                                    </form>
+                                @endif
                             </div>
                         </div>
-                    </div>
+                    </article>
                 @endforeach
 
                 @if (count($cartItems) === 0 && ($featuredProducts ?? collect())->isNotEmpty())
-                    <div class="row g-3 g-md-4 mt-2">
-                        @foreach ($featuredProducts as $product)
-                            <div class="col-6 col-lg-3">
+                    <div class="bag-related">
+                        <div class="bag-related-grid">
+                            @foreach ($featuredProducts as $product)
                                 <x-web.product-card :product="$product" />
-                            </div>
-                        @endforeach
-                    </div>
-                    <div class="text-center mt-4">
-                        <a href="{{ route('product.List') }}" class="btn btn-dark">{{ __('web.shop_now') }}</a>
+                            @endforeach
+                        </div>
                     </div>
                 @endif
             </div>
 
             @if ($total > 0)
-                <div class="col-12 col-lg-5 mb-4">
-                    <div style="position: sticky; top: 100px;">
-                        <h5 class="fw-bolder fs-4 mb-3">{{ __('cart.summary') }}</h5>
-                        <div class="card shadow-sm rounded-3 border-0">
-                            <div class="card-body p-4">
-                                <form action="{{ route('cart.promo') }}" method="POST" class="mb-3">
-                                    @csrf
-                                    <label class="form-label small">{{ __('cart.promo_code') }}</label>
-                                    <div class="input-group">
-                                        <input type="text" name="promo_code" class="form-control" value="{{ $appliedPromo ?? '' }}" placeholder="{{ __('checkout.enter_promo') }}">
-                                        <button class="btn btn-outline-dark" type="submit">{{ __('cart.apply_promo') }}</button>
-                                    </div>
-                                </form>
-
-                                <h6 class="fw-semibold text-muted mb-3">{{ __('cart.your_order') }}</h6>
-                                <div class="d-flex justify-content-between align-items-center pb-2">
-                                    <p class="mb-0 text-muted small">{{ __('cart.subtotal') }}</p>
-                                    <p class="fw-bolder mb-0">LE {{ number_format($subtotal, 2) }}</p>
-                                </div>
-                                @if (($discountPercent ?? 0) > 0)
-                                    <div class="d-flex justify-content-between align-items-center pb-2 text-success">
-                                        <p class="mb-0 small">{{ __('checkout.discount') }} ({{ $discountPercent }}%)</p>
-                                        <p class="fw-bolder mb-0">- LE {{ number_format($discountAmount ?? 0, 2) }}</p>
-                                    </div>
-                                @endif
-                                @if (!empty($freeShippingMin))
-                                    <p class="small mb-2 {{ !empty($freeShippingQualifies) ? 'text-success' : 'text-muted' }}">
-                                        @if (!empty($freeShippingQualifies))
-                                            {{ __('cart.free_shipping_unlocked') }}
-                                        @else
-                                            {{ __('cart.free_shipping_remaining', ['amount' => number_format($freeShippingRemaining ?? 0, 2)]) }}
-                                        @endif
-                                    </p>
-                                @endif
-
-                                <hr>
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <h6 class="fw-bolder mb-0">{{ __('cart.total') }}</h6>
-                                    <h6 class="fw-bolder mb-0">LE {{ number_format($total, 2) }}</h6>
-                                </div>
-
-                                <a href="{{ route('checkout') }}" class="btn btn-primary w-100 mt-3 py-2">
-                                    {{ __('cart.checkout') }}
-                                </a>
-                                <p class="cart-trust-line mb-0">{{ __('cart.trust_line') }}</p>
-                            </div>
+                <aside class="bag-summary">
+                    <h2>{{ __('cart.summary') }}</h2>
+                    <form action="{{ route('cart.promo') }}" method="POST">
+                        @csrf
+                        <label class="bag-kicker" for="cart-promo">{{ __('cart.promo_code') }}</label>
+                        <div class="bag-promo">
+                            <input type="text" id="cart-promo" name="promo_code" value="{{ $appliedPromo ?? '' }}" placeholder="{{ __('checkout.enter_promo') }}">
+                            <button type="submit">{{ __('cart.apply_promo') }}</button>
                         </div>
+                    </form>
+                    <div class="bag-row">
+                        <span>{{ __('cart.subtotal') }}</span>
+                        <span>LE {{ number_format($subtotal, 2) }}</span>
                     </div>
-                </div>
+                    @if (($discountPercent ?? 0) > 0)
+                        <div class="bag-row text-success">
+                            <span>{{ __('checkout.discount') }} ({{ $discountPercent }}%)</span>
+                            <span>- LE {{ number_format($discountAmount ?? 0, 2) }}</span>
+                        </div>
+                    @endif
+                    @if (!empty($freeShippingMin))
+                        <p class="bag-note {{ !empty($freeShippingQualifies) ? 'text-success' : '' }}">
+                            @if (!empty($freeShippingQualifies))
+                                {{ __('cart.free_shipping_unlocked') }}
+                            @else
+                                {{ __('cart.free_shipping_remaining', ['amount' => number_format($freeShippingRemaining ?? 0, 2)]) }}
+                            @endif
+                        </p>
+                    @endif
+                    <div class="bag-row bag-total">
+                        <span>{{ __('cart.total') }}</span>
+                        <span>LE {{ number_format($total, 2) }}</span>
+                    </div>
+                    <a href="{{ route('checkout') }}" class="bag-primary">{{ __('cart.checkout') }}</a>
+                    <p class="bag-trust">{{ __('cart.trust_line') }}</p>
+                </aside>
             @endif
         </div>
 
@@ -263,6 +232,15 @@
         });
         form.addEventListener('submit', function () {
             clamp(parseInt(input.value, 10) > max);
+        });
+    });
+
+    document.querySelectorAll('.cart-delete-form').forEach(function (form) {
+        form.addEventListener('submit', function () {
+            var line = form.closest('.bag-line');
+            if (line && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                line.classList.add('is-leaving');
+            }
         });
     });
 </script>

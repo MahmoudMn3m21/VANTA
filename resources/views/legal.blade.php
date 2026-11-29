@@ -1,16 +1,10 @@
 <x-web.layout :seo="$seo ?? null" :title="__('web.returns_title')">
 
-<div class="container py-5">
-    <div class="legal-layout">
-        <nav class="legal-nav">
-            <div class="nav flex-column">
-                <a class="nav-link active" href="#returns">{{ __('web.returns_title') }}</a>
-            </div>
-        </nav>
-
-        <div class="legal-prose">
-            <x-web.return-policy class="mb-5" anchor />
-        </div>
+<div class="info-page">
+    <p class="info-kicker">{{ $branding->siteName() }}</p>
+    <h1>{{ __('web.returns_title') }}</h1>
+    <div class="info-prose">
+        <x-web.return-policy anchor />
     </div>
 </div>
 

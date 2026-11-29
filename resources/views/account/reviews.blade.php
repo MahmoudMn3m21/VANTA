@@ -13,7 +13,7 @@
                             <div>
                                 <div class="small text-muted">{{ __('account.review_for') }}</div>
                                 @if ($review->product)
-                                    <a href="{{ route('product.show', $review->product_id) }}" class="fw-bold text-dark text-decoration-none">
+                                    <a href="{{ route('product.show', $review->product_id) }}" class="account-review-product">
                                         {{ $review->product->name }}
                                     </a>
                                 @else

@@ -1,9 +1,7 @@
 @props(['product' => null, 'class' => 'img-fluid'])
 
 @php
-    $src = $product?->productImages?->first()?->images
-        ? asset('storage/' . $product->productImages->first()->images)
-        : $branding->placeholderProductUrl();
+    $src = $branding->publicImageUrl($product?->productImages?->first()?->images);
     $alt = $product->name ?? $branding->logoAlt();
 @endphp
 

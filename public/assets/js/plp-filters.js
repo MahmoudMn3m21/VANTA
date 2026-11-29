@@ -40,7 +40,30 @@
         }
     }
 
-    function load(url, push) {
+    function prefersReducedMotion() {
+        return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+
+    function markListingImages(scope) {
+        if (!scope || !scope.querySelectorAll) {
+            return;
+        }
+        scope.querySelectorAll('.product-card .image-wrapper').forEach(function (wrap) {
+            var img = wrap.querySelector('img');
+            if (!img) {
+                wrap.classList.add('is-ready');
+                return;
+            }
+            var done = function () { wrap.classList.add('is-ready'); };
+            if (img.complete) done();
+            else {
+                img.addEventListener('load', done, { once: true });
+                img.addEventListener('error', done, { once: true });
+            }
+        });
+    }
+
+    function load(url, push, shouldScroll) {
         var root = plpRoot();
         if (!root) {
             return;
@@ -73,11 +96,17 @@
             var title = next.getAttribute('data-page-title');
             hideOpenUi();
             root.replaceWith(next);
+            markListingImages(next);
             if (title) {
                 document.title = title;
             }
             if (push) {
                 history.pushState({ plp: true }, '', nextUrl);
+            }
+            if (shouldScroll) {
+                var header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-offset')) || 108;
+                var top = next.getBoundingClientRect().top + window.scrollY - header - 8;
+                window.scrollTo({ top: Math.max(0, top), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
             }
         }).catch(function (error) {
             if (error && error.name === 'AbortError') {
@@ -131,12 +160,19 @@
         var pageLink = event.target.closest('#plp-ajax-root .pagination a');
         if (pageLink && pageLink.href) {
             event.preventDefault();
-            load(pageLink.href, true);
+            load(pageLink.href, true, true);
         }
     });
 
     document.addEventListener('change', function (event) {
         var input = event.target;
+        if (input && input.name === 'on_sale' && input.closest && input.closest('.plp-filter-bar')) {
+            var saleForm = input.closest('form');
+            if (saleForm) {
+                saleForm.requestSubmit();
+            }
+            return;
+        }
         if (!input.classList || !input.classList.contains('plp-filter-option-input')) {
             return;
         }
@@ -221,4 +257,6 @@
         }
         load(window.location.href, false);
     });
+
+    markListingImages(document);
 })();

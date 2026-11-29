@@ -1,16 +1,14 @@
 @props(['status'])
 
 @php
-    $normalized = strtolower($status ?? 'pending');
-    $variant = match ($normalized) {
-        'completed' => 'success',
-        'processing' => 'info',
-        'cancelled' => 'secondary',
-        default => 'warning',
-    };
-    $textClass = in_array($variant, ['warning'], true) ? 'text-dark' : 'text-white';
+    $normalized = strtolower(\App\Support\OrderStatus::normalize($status ?? ''));
+    $labelKey = 'account.status_'.$normalized;
+    $label = __($labelKey);
+    if ($label === $labelKey) {
+        $label = $status;
+    }
 @endphp
 
-<span {{ $attributes->merge(['class' => "badge bg-{$variant} {$textClass} account-status-pill"]) }}>
-    {{ $status }}
+<span {{ $attributes->merge(['class' => 'account-status-pill is-'.$normalized]) }}>
+    {{ $label }}
 </span>

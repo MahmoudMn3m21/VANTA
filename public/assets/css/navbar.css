@@ -1,0 +1,648 @@
+.vnav {
+    position: sticky;
+    top: 0;
+    z-index: 1040;
+    background: rgba(16, 16, 16, 0.94);
+    border-bottom: 1px solid transparent;
+    transition: background 0.25s ease, border-color 0.25s ease, min-height 0.25s ease;
+}
+
+.vnav.is-scrolled {
+    background: #101010;
+    border-bottom-color: #353535;
+}
+
+.vnav-announce {
+    padding: 0.42rem 1.25rem;
+    color: #a3a3a3;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+[dir="rtl"] .vnav-announce {
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 0.82rem;
+}
+
+.vnav-bar {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    justify-content: space-between;
+    min-height: 84px;
+    padding: 0 clamp(1rem, 2.4vw, 2.4rem);
+    transition: min-height 0.25s ease;
+}
+
+.vnav.is-scrolled .vnav-bar {
+    min-height: 68px;
+}
+
+.vnav-side {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    width: calc(50% - 5.5rem);
+    min-width: 0;
+    z-index: 2;
+}
+
+.vnav-end {
+    justify-content: flex-end;
+}
+
+.vnav-mark {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 3;
+    transform: translate(-50%, -50%);
+    line-height: 1;
+    text-decoration: none;
+}
+
+.vnav-mark .vanta-wordmark {
+    display: inline-block;
+    min-height: 1em;
+    color: #f5f5f5;
+    font-size: 1.6rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    line-height: 1;
+}
+
+.vnav-mark .branding-logo-img {
+    height: 40px;
+    width: auto;
+    max-width: 148px;
+}
+
+.vnav-links {
+    display: flex;
+    align-items: stretch;
+    align-self: stretch;
+    gap: 0.15rem;
+    min-width: 0;
+    height: 100%;
+}
+
+.storefront-body .vnav a,
+.storefront-body .vnav-drawer a,
+.storefront-body .vnav-search a,
+.vnav-link,
+.vnav-fold-btn,
+.vnav-drawer-main,
+.vnav-drawer-link,
+.vnav-drawer-btn,
+.vnav-account-menu a,
+.vnav-account-menu button,
+.vnav-panel-link,
+.vnav-panel-shop,
+.vnav-fold-panel a {
+    color: #f5f5f5;
+    text-decoration: none;
+}
+
+.storefront-body .vnav a:hover,
+.storefront-body .vnav-drawer a:hover {
+    color: #c8b8a2;
+}
+
+.vnav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.85rem;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.vnav-link::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0.85rem;
+    bottom: 0.85rem;
+    height: 1px;
+    background: #c8b8a2;
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 0.2s ease;
+}
+
+.vnav-link:hover::after,
+.vnav-link:focus-visible::after,
+.vnav-link.is-current::after,
+.vnav-item.is-open > .vnav-link::after,
+.vnav-item:hover > .vnav-link::after {
+    transform: scaleX(1);
+}
+
+[dir="rtl"] .vnav-link,
+[dir="rtl"] .vnav-kicker,
+[dir="rtl"] .vnav-announce {
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+[dir="rtl"] .vnav-link {
+    font-size: 0.95rem;
+}
+
+.vnav-icon {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: #f5f5f5;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.vnav-icon:hover,
+.vnav-icon:focus-visible,
+.vnav-link:focus-visible,
+.vnav-panel-link:focus-visible,
+.vnav-drawer-link:focus-visible,
+.vnav-fold-btn:focus-visible {
+    outline: 1px solid #c8b8a2;
+    outline-offset: 2px;
+}
+
+.vnav-icon:hover {
+    color: #c8b8a2;
+}
+
+.vnav-icon i,
+.vnav-icon .bi {
+    font-size: 0.95rem;
+    color: inherit;
+}
+
+.vnav-menu-open {
+    display: none;
+}
+
+.vnav-lang {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-inline-end: 0.35rem;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.vnav-lang a {
+    color: #a3a3a3;
+    text-decoration: none;
+}
+
+.vnav-lang a.is-active,
+.vnav-lang a:hover {
+    color: #f5f5f5;
+}
+
+.vnav-lang span {
+    width: 1px;
+    height: 11px;
+    background: #353535;
+}
+
+.vnav-cart {
+    position: relative;
+}
+
+.vnav-item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+}
+
+.vnav-drop {
+    position: absolute;
+    top: 100%;
+    inset-inline-start: 0;
+    z-index: 5;
+    width: max-content;
+    min-width: 220px;
+    max-width: min(320px, 70vw);
+    max-height: min(70vh, 28rem);
+    overflow: auto;
+    padding: 0.45rem 0 0.7rem;
+    background: #191919;
+    border: 1px solid #353535;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(4px);
+    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+}
+
+.vnav-item:hover > .vnav-drop,
+.vnav-item:focus-within > .vnav-drop,
+.vnav-item.is-open > .vnav-drop {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+}
+
+@media (hover: none) {
+    .vnav-item:hover > .vnav-drop {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transform: translateY(4px);
+    }
+
+    .vnav-item:focus-within > .vnav-drop,
+    .vnav-item.is-open > .vnav-drop {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transform: none;
+    }
+}
+
+.vnav-kicker {
+    margin: 0 0 0.75rem;
+    color: #c8b8a2;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.vnav-drop-link,
+.vnav-drop-all,
+.vnav-fold-panel a {
+    display: block;
+    padding: 0.38rem 1rem;
+    color: #f5f5f5;
+    font-size: 0.95rem;
+}
+
+.vnav-drop .vnav-kicker {
+    margin: 0.7rem 1rem 0.2rem;
+}
+
+.vnav-drop-all {
+    font-weight: 600;
+}
+
+.vnav-panel-link:hover,
+.vnav-fold-panel a:hover,
+.vnav-panel-shop:hover {
+    color: #c8b8a2;
+}
+
+.vnav-feature {
+    position: relative;
+    display: block;
+    min-height: 220px;
+    overflow: hidden;
+    background: #2a2a2a;
+    color: #f5f5f5;
+    text-decoration: none;
+}
+
+.vnav-feature img {
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+    display: block;
+}
+
+.vnav-feature span,
+.vnav-panel-shop {
+    display: inline-block;
+    margin-top: 0.75rem;
+    color: #f5f5f5;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border-bottom: 1px solid #c8b8a2;
+}
+
+.vnav-feature span {
+    position: absolute;
+    inset-inline-start: 1rem;
+    bottom: 1rem;
+    margin: 0;
+    color: #f5f5f5;
+}
+
+.vnav-feature.is-text img {
+    display: none;
+}
+
+.vnav-feature.is-text {
+    min-height: 0;
+    background: transparent;
+}
+
+[dir="rtl"] .vnav-feature span,
+[dir="rtl"] .vnav-panel-shop {
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 0.95rem;
+}
+
+.vnav-account {
+    position: relative;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+}
+
+.vnav-account-menu {
+    position: absolute;
+    inset-inline-end: 0;
+    top: 100%;
+    min-width: 210px;
+    padding: 0.35rem 0 0.55rem;
+    background: #191919;
+    border: 1px solid #353535;
+    z-index: 5;
+}
+
+.vnav-account-menu a,
+.vnav-account-menu button {
+    display: block;
+    width: 100%;
+    padding: 0.45rem 1rem;
+    border: 0;
+    background: transparent;
+    text-align: start;
+    font-size: 0.92rem;
+}
+
+.vnav-account-menu a:hover,
+.vnav-account-menu button:hover {
+    color: #c8b8a2;
+}
+
+.vnav-account-name {
+    margin: 0;
+    padding: 0.2rem 1rem 0.55rem;
+    color: #a3a3a3;
+    font-size: 0.78rem;
+}
+
+.vnav-shade {
+    position: fixed;
+    inset: 0;
+    z-index: 1190;
+    background: rgba(0, 0, 0, 0.46);
+}
+
+.vnav-drawer {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 1200;
+    width: min(100%, 420px);
+    display: flex;
+    flex-direction: column;
+    background: #101010;
+    border-inline-end: 1px solid #353535;
+    transform: translateX(-102%);
+    transition: transform 0.28s ease;
+}
+
+[dir="rtl"] .vnav-drawer {
+    transform: translateX(102%);
+}
+
+.vnav-drawer.is-open {
+    transform: none;
+}
+
+.vnav-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 72px;
+    padding: 0 0.8rem 0 1.25rem;
+    border-bottom: 1px solid #353535;
+}
+
+.vnav-drawer-head p {
+    margin: 0;
+    font-family: "El Messiri", Cairo, serif;
+    font-size: 1.35rem;
+    color: #f5f5f5;
+}
+
+.vnav-drawer-body {
+    overflow: auto;
+    padding: 0.5rem 1.25rem 2rem;
+}
+
+.vnav-drawer-main,
+.vnav-fold-btn,
+.vnav-drawer-link,
+.vnav-drawer-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 52px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid #353535;
+    background: transparent;
+    color: #f5f5f5;
+    font-family: "El Messiri", Cairo, serif;
+    font-size: 1.55rem;
+    text-align: start;
+}
+
+.vnav-fold-panel {
+    padding: 0.35rem 0 0.8rem;
+}
+
+.vnav-fold-panel a,
+.vnav-fold-all {
+    font-family: Cairo, sans-serif;
+    font-size: 1rem;
+}
+
+.vnav-fold-btn i {
+    color: #a3a3a3;
+    font-size: 0.75rem;
+}
+
+.vnav-fold.is-open .vnav-fold-btn i {
+    transform: rotate(45deg);
+}
+
+.vnav-drawer-rule {
+    height: 1px;
+    margin: 0.8rem 0;
+    background: #353535;
+}
+
+.vnav-drawer-lang {
+    margin-top: 1.4rem;
+}
+
+.vnav-search {
+    position: fixed;
+    inset: 0;
+    z-index: 1210;
+    display: flex;
+    flex-direction: column;
+    background: rgba(16, 16, 16, 0.96);
+    opacity: 0;
+    transition: opacity 0.22s ease;
+}
+
+.vnav-search.is-open {
+    opacity: 1;
+}
+
+.vnav-search-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 72px;
+    padding: 0 0.8rem 0 1.4rem;
+}
+
+.vnav-search-bar p {
+    margin: 0;
+    color: #a3a3a3;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+[dir="rtl"] .vnav-search-bar p {
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 0.95rem;
+}
+
+.vnav-search-form {
+    width: min(920px, calc(100% - 2.4rem));
+    margin: 8vh auto 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.8rem;
+    align-items: end;
+    border-bottom: 1px solid #353535;
+}
+
+.vnav-search .search-input-full {
+    width: 100%;
+    min-height: 72px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #f5f5f5;
+    font-family: "El Messiri", Cairo, serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    outline: none;
+}
+
+.vnav-search .search-input-full::placeholder {
+    color: #6f6f6f;
+}
+
+.vnav-search-submit {
+    min-height: 44px;
+    margin-bottom: 0.7rem;
+    padding: 0 0.2rem 0.15rem;
+    border: 0;
+    border-bottom: 1px solid #c8b8a2;
+    background: transparent;
+    color: #f5f5f5;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+[dir="rtl"] .vnav-search-submit {
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 1rem;
+}
+
+html.vnav-lock,
+html.vnav-lock body {
+    overflow: hidden;
+}
+
+@media (max-width: 1199.98px) {
+    .vnav-panel-grid {
+        grid-template-columns: repeat(2, minmax(140px, 1fr));
+    }
+
+    .vnav-feature {
+        grid-column: 1 / -1;
+        min-height: 0;
+    }
+
+    .vnav-feature img {
+        height: 180px;
+    }
+}
+
+@media (max-width: 991.98px) {
+    .vnav-bar,
+    .vnav.is-scrolled .vnav-bar {
+        min-height: 68px;
+    }
+
+    .vnav-links,
+    .vnav-locale,
+    .vnav-search-open,
+    .vnav-account,
+    .vnav-account-link,
+    .vnav-fav {
+        display: none;
+    }
+
+    .vnav-menu-open {
+        display: inline-flex;
+    }
+
+    .vnav-side {
+        width: auto;
+    }
+
+    .vnav-mark .vanta-wordmark {
+        font-size: 1.25rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vnav,
+    .vnav-bar,
+    .vnav-panel,
+    .vnav-drawer,
+    .vnav-search,
+    .vnav-link::after {
+        transition: none;
+    }
+}

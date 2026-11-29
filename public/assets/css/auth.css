@@ -1,0 +1,105 @@
+.storefront-auth {
+    background: #101010;
+    color: #f5f5f5;
+    padding: 2.5rem 0 4rem;
+}
+
+.storefront-auth-card {
+    width: min(440px, 100%);
+    margin-inline: auto;
+    background: #191919;
+    border: 1px solid #353535;
+    padding: 1.5rem 1.25rem 1.75rem;
+    animation: auth-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.storefront-auth-title {
+    font-family: "El Messiri", serif;
+    font-weight: 500;
+    font-size: clamp(1.8rem, 4vw, 2.3rem);
+    color: #f5f5f5;
+}
+
+.storefront-auth-subtitle,
+.storefront-auth .text-muted,
+.storefront-auth .form-label {
+    color: #a3a3a3 !important;
+}
+
+.storefront-auth .form-control {
+    min-height: 48px;
+    border: 1px solid #353535;
+    border-radius: 3px;
+    background: #101010;
+    color: #f5f5f5;
+}
+
+.storefront-auth .form-control:focus,
+.storefront-auth .btn:focus-visible,
+.storefront-auth a:focus-visible {
+    border-color: #c8b8a2;
+    outline: 1px solid #c8b8a2;
+    outline-offset: 2px;
+    box-shadow: none;
+}
+
+.storefront-auth .input-group .btn {
+    border: 1px solid #353535;
+    background: #101010;
+    color: #f5f5f5;
+}
+
+.storefront-auth .btn-dark {
+    min-height: 48px;
+    border: 0;
+    border-radius: 3px;
+    background: #f5f5f5;
+    color: #101010;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.storefront-auth .btn-dark:hover {
+    background: #c8b8a2;
+    color: #101010;
+}
+
+.storefront-auth a,
+.storefront-auth .btn-link {
+    color: #c8b8a2;
+}
+
+.storefront-auth .form-check-input {
+    accent-color: #c8b8a2;
+    background-color: #101010;
+    border-color: #353535;
+}
+
+.storefront-auth .is-invalid,
+.storefront-auth .alert-danger {
+    border-color: #c45c4a;
+}
+
+.storefront-auth .alert-danger,
+.storefront-auth .invalid-feedback,
+.storefront-auth .text-danger {
+    color: #c45c4a;
+}
+
+[dir="rtl"] .storefront-auth .btn-dark {
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 1rem;
+}
+
+@keyframes auth-rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .storefront-auth-card {
+        animation: none;
+    }
+}

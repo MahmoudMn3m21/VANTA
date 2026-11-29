@@ -6,6 +6,7 @@
 ])
 
 @php
+    $wordmark = $branding->prefersWordmark((bool) $dark);
     $headerLight = public_path('assets/img/logo-true-label-header.png');
     $headerDark = public_path('assets/img/logo-true-label-header-dark.png');
     $fallbackDark = public_path('assets/img/logo-true-label-dark.png');
@@ -32,9 +33,12 @@
 @else
     <span class="branding-logo-link d-inline-block">
 @endif
-    @if ($dark)
+    @if ($wordmark)
+        <span class="vanta-wordmark">VANTA</span>
+    @elseif ($dark)
         <img src="{{ $hasDark ? $darkUrl : $lightUrl }}" alt="{{ $alt }}"
-            class="{{ $imgClass }} branding-logo-img-on-dark" style="{{ $imgStyle }}">
+            class="{{ $imgClass }} branding-logo-img-on-dark" style="{{ $imgStyle }}"
+            onerror="this.outerHTML='<span class=&quot;vanta-wordmark&quot;>VANTA</span>'">
     @else
         <img src="{{ $lightUrl }}" alt="{{ $alt }}"
             class="{{ $imgClass }} is-theme-light" style="{{ $imgStyle }}">

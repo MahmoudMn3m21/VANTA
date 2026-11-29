@@ -98,6 +98,9 @@
             </button>
             <div class="dropdown-menu plp-filter-menu">
                 @include('product.partials.filter-options', ['group' => $group, 'idPrefix' => $idPrefix, 'selectedValues' => $selectedValues])
+                @if (($group['kind'] ?? '') === 'price_range')
+                    <button type="submit" class="plp-price-apply">{{ __('web.apply') }}</button>
+                @endif
             </div>
         </div>
     @else

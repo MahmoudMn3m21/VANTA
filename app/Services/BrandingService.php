@@ -33,17 +33,25 @@ class BrandingService
 
     public function siteName(): string
     {
-        return $this->settings()->site_name
-            ?: config('branding.defaults.site_name', config('app.name'));
+        $name = trim((string) ($this->settings()->site_name
+            ?: config('branding.defaults.site_name', config('app.name'))));
+
+        if ($name === '' || $this->isLegacyName($name)) {
+            return 'VANTA';
+        }
+
+        return $name;
     }
 
     public function tagline(): string
     {
         $locale = app()->getLocale();
 
-        return $locale === 'ar'
+        $tagline = $locale === 'ar'
             ? ($this->settings()->tagline_ar ?: config('branding.defaults.tagline_ar', ''))
             : ($this->settings()->tagline_en ?: config('branding.defaults.tagline_en', ''));
+
+        return $this->isLegacyTagline($tagline) ? '' : $tagline;
     }
 
     public function heroTitle(): string
@@ -71,16 +79,22 @@ class BrandingService
         $column = $field.'_'.(app()->getLocale() === 'ar' ? 'ar' : 'en');
         $value = trim((string) ($this->settings()->{$column} ?? ''));
 
-        return $value !== '' ? $value : __($fallbackKey);
+        if ($value === '' || $this->isLegacyCopy($value)) {
+            return __($fallbackKey);
+        }
+
+        return $value;
     }
 
     public function logoAlt(): string
     {
         $locale = app()->getLocale();
 
-        return $locale === 'ar'
+        $alt = $locale === 'ar'
             ? ($this->settings()->logo_alt_ar ?: config('branding.defaults.logo_alt_ar', $this->siteName()))
             : ($this->settings()->logo_alt_en ?: config('branding.defaults.logo_alt_en', $this->siteName()));
+
+        return $this->isLegacyName($alt) ? $this->siteName() : $alt;
     }
 
     public function primaryColor(): string
@@ -258,11 +272,18 @@ class BrandingService
 
     public function logoUrl(bool $dark = false): string
     {
-        $path = $dark
-            ? ($this->settings()->logo_dark_path ?: $this->settings()->logo_path)
-            : $this->settings()->logo_path;
+        $path = $this->logoSource($dark);
 
-        return $this->assetUrl($path ?: config('branding.defaults.logo_path'));
+        if ($this->isLegacyAsset($path)) {
+            return '';
+        }
+
+        return $this->assetUrl($path);
+    }
+
+    public function prefersWordmark(bool $dark = true): bool
+    {
+        return $this->isLegacyAsset($this->logoSource($dark));
     }
 
     public function logoPath(bool $dark = false): ?string
@@ -273,41 +294,73 @@ class BrandingService
 
         $path = $path ?: config('branding.defaults.logo_path');
 
+        if ($this->isLegacyAsset($path)) {
+            return null;
+        }
+
         return $this->filesystemPath($path);
     }
 
     public function faviconUrl(): string
     {
-        return $this->assetUrl(
-            $this->settings()->favicon_path ?: config('branding.defaults.favicon_path', config('branding.defaults.logo_path'))
-        );
+        $path = $this->settings()->favicon_path ?: config('branding.defaults.favicon_path', 'assets/img/vanta-mark.svg');
+
+        if ($this->isLegacyAsset($path)) {
+            $path = 'assets/img/vanta-mark.svg';
+        }
+
+        return $this->assetUrl($path);
     }
 
     public function ogImageUrl(): string
     {
-        return $this->assetUrl(
-            $this->settings()->og_image_path ?: config('branding.defaults.og_image_path')
-        );
+        $path = $this->settings()->og_image_path ?: config('branding.defaults.og_image_path');
+
+        if ($this->isLegacyAsset($path)) {
+            $path = 'assets/img/vanta-mark.svg';
+        }
+
+        return $this->assetUrl($path);
     }
 
     public function footerLogoUrl(): string
     {
-        $path = $this->settings()->footer_logo_path ?: $this->settings()->logo_path;
+        $path = $this->settings()->footer_logo_path ?: $this->settings()->logo_path ?: config('branding.defaults.logo_path');
 
-        return $this->assetUrl($path ?: config('branding.defaults.logo_path'));
+        if ($this->isLegacyAsset($path)) {
+            return '';
+        }
+
+        return $this->assetUrl($path);
     }
 
     public function placeholderProductUrl(): string
     {
-        return $this->assetUrl(
-            $this->settings()->placeholder_product_path ?: config('branding.defaults.placeholder_product_path')
-        );
+        $path = $this->settings()->placeholder_product_path ?: config('branding.defaults.placeholder_product_path');
+
+        if (! $this->filesystemPath($path)) {
+            $path = 'assets/img/default.jpg';
+        }
+
+        return $this->assetUrl($path);
+    }
+
+    public function publicImageUrl(?string $path): string
+    {
+        $path = $this->normalizeAssetPath($path);
+
+        if ($path !== '' && $this->filesystemPath($path)) {
+            return $this->assetUrl($path);
+        }
+
+        return $this->placeholderProductUrl();
     }
 
     public function heroImageUrl(): string
     {
-        return $this->assetUrl(
-            $this->settings()->hero_image_path ?: config('branding.defaults.hero_image_path')
+        return $this->existingAssetUrl(
+            $this->settings()->hero_image_path ?: config('branding.defaults.hero_image_path'),
+            ['assets/img/hero.jpg', 'assets/img/main2.jpg', 'assets/img/main.jpg']
         );
     }
 
@@ -315,20 +368,26 @@ class BrandingService
     {
         $path = $this->settings()->hero_image_mobile_path;
 
-        return $path ? $this->assetUrl($path) : null;
+        if (! $path || ! $this->filesystemPath($path)) {
+            return null;
+        }
+
+        return $this->assetUrl($path);
     }
 
     public function categoryImage1Url(): string
     {
-        return $this->assetUrl(
-            $this->settings()->category_image_1_path ?: config('branding.defaults.category_image_1_path')
+        return $this->existingAssetUrl(
+            $this->settings()->category_image_1_path ?: config('branding.defaults.category_image_1_path'),
+            ['assets/img/main.jpg', 'assets/img/man.jpeg']
         );
     }
 
     public function categoryImage2Url(): string
     {
-        return $this->assetUrl(
-            $this->settings()->category_image_2_path ?: config('branding.defaults.category_image_2_path')
+        return $this->existingAssetUrl(
+            $this->settings()->category_image_2_path ?: config('branding.defaults.category_image_2_path'),
+            ['assets/img/main3.jpg', 'assets/img/woman.jpeg']
         );
     }
 
@@ -348,7 +407,7 @@ class BrandingService
             ->orderBy('id')
             ->get()
             ->map(function (HomeCard $card) {
-                $image = $card->image_path ? $this->assetUrl($card->image_path) : '';
+                $image = $card->image_path ? $this->publicImageUrl($card->image_path) : '';
                 if ($image === '') {
                     return null;
                 }
@@ -529,7 +588,9 @@ class BrandingService
 
     public function assetUrl(?string $path): string
     {
-        if (empty($path)) {
+        $path = $this->normalizeAssetPath($path);
+
+        if ($path === '') {
             return '';
         }
 
@@ -582,5 +643,88 @@ class BrandingService
         $updated = $this->settings()->updated_at;
 
         return $updated ? '?v='.$updated->timestamp : '';
+    }
+
+    protected function existingAssetUrl(?string $path, array $fallbacks): string
+    {
+        $path = $this->normalizeAssetPath($path);
+
+        if ($path !== '' && $this->filesystemPath($path)) {
+            return $this->assetUrl($path);
+        }
+
+        foreach ($fallbacks as $fallback) {
+            if (is_file(public_path($fallback))) {
+                return asset($fallback);
+            }
+        }
+
+        return $path !== '' ? $this->assetUrl($path) : '';
+    }
+
+    protected function normalizeAssetPath(?string $path): string
+    {
+        $path = trim(str_replace('\\', '/', (string) $path));
+
+        if ($path === '' || str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+
+        $path = ltrim($path, '/');
+
+        if (str_starts_with($path, 'storage/')) {
+            $path = substr($path, strlen('storage/'));
+        }
+
+        return $path;
+    }
+
+    protected function logoSource(bool $dark = false): string
+    {
+        $path = $dark
+            ? ($this->settings()->logo_dark_path ?: $this->settings()->logo_path)
+            : $this->settings()->logo_path;
+
+        return (string) ($path ?: config('branding.defaults.logo_path'));
+    }
+
+    protected function isLegacyName(string $name): bool
+    {
+        return in_array(mb_strtolower(trim($name)), [
+            'true label egypt',
+            'true label',
+            'ترو ليبل إيجيبت',
+            'hayah',
+            'حياة',
+        ], true);
+    }
+
+    protected function isLegacyCopy(string $value): bool
+    {
+        $value = mb_strtolower(trim($value));
+
+        return $this->isLegacyName($value)
+            || $this->isLegacyTagline($value)
+            || str_contains($value, 'true label')
+            || str_contains($value, 'ترو ليبل');
+    }
+
+    protected function isLegacyTagline(string $tagline): bool
+    {
+        return in_array(trim($tagline), [
+            'Immortal names. Unique pieces.',
+            'أسماء خالدة. قطع فريدة.',
+        ], true);
+    }
+
+    protected function isLegacyAsset(?string $path): bool
+    {
+        $path = strtolower((string) $path);
+
+        return $path === ''
+            || str_contains($path, 'logo-true-label')
+            || str_contains($path, 'favicon-true-label')
+            || str_ends_with($path, 'logo.png')
+            || str_contains($path, 'hayah');
     }
 }

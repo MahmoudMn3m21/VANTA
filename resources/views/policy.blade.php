@@ -1,9 +1,8 @@
 <x-web.layout :title="__('web.privacy_title')">
-    <section class="py-5">
-        <div class="container">
-            <div class="receipt-card mx-auto" style="max-width: 720px; text-align: start;">
-                {!! $policy !!}
-            </div>
+    <div class="info-page">
+        <h1>{{ __('web.privacy_title') }}</h1>
+        <div class="info-prose">
+            {!! $policy ?? '' !!}
         </div>
-    </section>
+    </div>
 </x-web.layout>

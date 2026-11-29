@@ -1,53 +1,117 @@
 <x-web.layout :title="__('confirmation.title')">
+@php
+    $statusLabel = isset($order)
+        ? __('account.status_'.strtolower(\App\Support\OrderStatus::normalize($order->status)))
+        : null;
+    $shipTo = isset($order) ? $order->address : null;
+    $cityName = isset($order) ? ($order->cities->name ?? null) : null;
+    $recipient = $guestName ?? (isset($order) ? ($order->user->name ?? null) : null);
+@endphp
 
-<section class="checkout-page pb-5">
-    <div class="container">
-        <div class="checkout-hero mb-4">
-            <img src="{{ $branding->heroImageUrl() }}" alt="{{ $branding->siteName() }}">
-            <div class="checkout-hero-overlay">
-                <p class="checkout-hero-kicker mb-1">{{ $branding->tagline() ?: __('web.promo_tagline') }}</p>
-                <h1 class="checkout-hero-title mb-0">{{ __('confirmation.heading') }}</h1>
-            </div>
-        </div>
-
+<section class="bag-page checkout-page">
+    <div class="bag-wrap">
         <x-web.checkout-stepper current="confirm" />
 
         <div class="receipt-card">
-            <div class="receipt-icon"><i class="bi bi-check-lg"></i></div>
-            <h2 class="h3 fw-bold mb-2">{{ __('confirmation.thank_you') }}</h2>
-            <p class="text-muted mb-4">{{ __('confirmation.description') }}</p>
+            <div class="receipt-mark" aria-hidden="true"><i class="bi bi-check-lg"></i></div>
+            @if ($statusLabel)
+                <div class="receipt-status">{{ $statusLabel }}</div>
+            @endif
+            <h1 class="bag-title">{{ __('confirmation.thank_you') }}</h1>
+            <p class="bag-lead">{{ __('confirmation.description') }}</p>
 
-            <div class="text-start receipt-totals rounded-3 p-3 mb-4">
-                <p class="mb-2">{{ __('confirmation.order_id') }} <strong>#{{ $orderID }}</strong></p>
-                <p class="mb-2">{{ __('confirmation.delivery_fees') }} <strong>{{ $deliveryFees }} LE</strong></p>
-                <p class="mb-0">{{ __('confirmation.total_price') }} <strong>{{ $totalPrice }} LE</strong></p>
+            <div class="bag-summary bag-panel">
+                <div class="bag-row">
+                    <span>{{ __('confirmation.order_id') }}</span>
+                    <span>#{{ $orderID }}</span>
+                </div>
+                @if (isset($order))
+                    @foreach ($order->orderDiscounts as $discount)
+                        @if ((float) $discount->discount_amount > 0)
+                            <div class="bag-row text-success">
+                                <span>{{ __('checkout.discount') }}</span>
+                                <span>- LE {{ number_format((float) $discount->discount_amount, 2) }}</span>
+                            </div>
+                        @endif
+                    @endforeach
+                @endif
+                <div class="bag-row">
+                    <span>{{ __('confirmation.delivery_fees') }}</span>
+                    <span>{{ $deliveryFees }} LE</span>
+                </div>
+                <div class="bag-row bag-total">
+                    <span>{{ __('confirmation.total_price') }}</span>
+                    <span>{{ $totalPrice }} LE</span>
+                </div>
             </div>
 
-            @if (!empty($emailSent))
-                <p class="small text-muted mb-4">{{ __('confirmation.email_sent') }}</p>
-            @elseif (!empty($emailPending))
-                <p class="small text-muted mb-4">{{ __('confirmation.email_pending') }}</p>
+            @if (isset($order) && $order->orderItems->isNotEmpty())
+                <div class="receipt-lines">
+                    @foreach ($order->orderItems as $item)
+                        <article class="bag-line">
+                            <div class="bag-photo">
+                                @if ($item->product)
+                                    <x-branding.product-image :product="$item->product" />
+                                @endif
+                            </div>
+                            <div class="bag-line-top">
+                                <div>
+                                    <h2 class="bag-name">{{ $item->product->name ?? '' }}</h2>
+                                    <p class="bag-meta">
+                                        {{ __('cart.size') }}: {{ $item->size }}
+                                        · {{ __('web.quantity') }}: {{ $item->quantity }}
+                                    </p>
+                                </div>
+                                <p class="bag-price">LE {{ number_format((float) $item->price, 2) }}</p>
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
             @endif
 
-            <div class="d-flex flex-wrap gap-2 justify-content-center">
+            @if ($shipTo || $cityName || $recipient)
+                <div class="bag-summary bag-panel">
+                    <h2>{{ __('checkout.shipping_address') }}</h2>
+                    @if ($recipient)
+                        <p class="bag-note">{{ $recipient }}</p>
+                    @endif
+                    @if ($shipTo)
+                        <p class="bag-note">{{ $shipTo->address_line1 }}</p>
+                        @if (filled($shipTo->address_line2))
+                            <p class="bag-note">{{ $shipTo->address_line2 }}</p>
+                        @endif
+                    @endif
+                    @if ($cityName || ($shipTo && filled($shipTo->country)))
+                        <p class="bag-note">{{ collect([$cityName, $shipTo->country ?? null])->filter()->implode(' · ') }}</p>
+                    @endif
+                    @if ($shipTo && filled($shipTo->phone_number))
+                        <p class="bag-note">{{ $shipTo->phone_number }}</p>
+                    @endif
+                </div>
+            @endif
+
+            @if (!empty($emailSent))
+                <p class="bag-note bag-panel">{{ __('confirmation.email_sent') }}</p>
+            @elseif (!empty($emailPending))
+                <p class="bag-note bag-panel">{{ __('confirmation.email_pending') }}</p>
+            @endif
+
+            <div class="receipt-actions">
                 @auth
-                    <a href="{{ route('account.orders.show', $orderID) }}" class="btn btn-dark">{{ __('account.view_in_account') }}</a>
+                    <a href="{{ route('account.orders.show', $orderID) }}" class="bag-primary">{{ __('account.view_in_account') }}</a>
                 @else
                     @if (!empty($isGuestCheckout))
-                        <p class="w-100 small text-muted mb-2">{{ __('account.guest_checkout_hint') }}</p>
-                        <a href="{{ route('register', array_filter(['email' => $guestEmail ?? null, 'name' => $guestName ?? null])) }}"
-                           class="btn btn-dark">{{ __('account.create_account_to_track') }}</a>
-                        <a href="{{ route('login') }}" class="btn btn-outline-dark">{{ __('account.login') }}</a>
+                        <p class="bag-note bag-span">{{ __('account.guest_checkout_hint') }}</p>
+                        <a href="{{ route('register', array_filter(['email' => $guestEmail ?? null, 'name' => $guestName ?? null])) }}" class="bag-primary">{{ __('account.create_account_to_track') }}</a>
+                        <a href="{{ route('login') }}" class="bag-ghost">{{ __('account.login') }}</a>
                     @endif
                 @endauth
 
                 @if (!empty($invoiceUrl))
-                    <a href="{{ $invoiceUrl }}" class="btn btn-outline-dark" target="_blank">
-                        <i class="bi bi-file-earmark-pdf me-1"></i>{{ __('confirmation.download_invoice') }}
-                    </a>
+                    <a href="{{ $invoiceUrl }}" class="bag-ghost" target="_blank">{{ __('confirmation.download_invoice') }}</a>
                 @endif
 
-                <a href="{{ route('product.List') }}" class="btn btn-primary">{{ __('confirmation.back_shop') }}</a>
+                <a href="{{ route('product.List') }}" class="bag-ghost">{{ __('confirmation.back_shop') }}</a>
             </div>
         </div>
     </div>

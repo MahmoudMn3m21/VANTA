@@ -1,112 +1,183 @@
-<nav class="navbar navbar-expand-lg navbar-custom sticky-top">
-    <div class="container-fluid navbar-inner">
+@php
+    $departments = $branding->departmentMenus();
+    $shopCategories = ($categories ?? collect())->take(8);
+    $shopActive = request()->routeIs('product.List') && request('type_id') === null && request('id') === null;
+    $homeActive = request()->routeIs('home');
+    $otherLocale = app()->getLocale() === 'ar' ? 'en' : 'ar';
+    $otherLocaleLabel = $otherLocale === 'ar' ? 'العربية' : 'English';
+@endphp
 
-        <div class="navbar-start">
-            <button class="navbar-toggler border-0 d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-label="{{ __('web.menu') }}">
-                <i class="fa-solid fa-bars-staggered"></i>
+<header class="vnav lux-header" data-vnav>
+    @if ($branding->tagline())
+        <div class="vnav-announce">
+            <span>{{ $branding->tagline() }}</span>
+        </div>
+    @endif
+
+    <div class="vnav-bar">
+        <div class="vnav-side vnav-start">
+            <button class="vnav-icon vnav-menu-open" type="button" data-vnav-open="drawer" aria-controls="mobileMenu" aria-expanded="false" aria-label="{{ __('web.menu') }}">
+                <i class="fa-solid fa-bars-staggered" aria-hidden="true"></i>
             </button>
-            <a href="#" class="storefront-icon-btn" data-bs-toggle="modal" data-bs-target="#searchModal" aria-label="{{ __('web.search') }}">
-                <i class="fa-solid fa-magnifying-glass"></i>
-            </a>
+
+            <nav class="vnav-links" aria-label="{{ __('web.footer_shop') }}">
+                <a href="{{ route('home') }}" class="vnav-link {{ $homeActive ? 'is-current' : '' }}" @if ($homeActive) aria-current="page" @endif>{{ __('web.home') }}</a>
+                <a href="{{ route('product.List') }}" class="vnav-link {{ $shopActive ? 'is-current' : '' }}" @if ($shopActive) aria-current="page" @endif>{{ __('web.footer_shop') }}</a>
+
+                @forelse ($departments as $department)
+                    @php
+                        $deptQuery = [];
+                        parse_str((string) parse_url($department['url'], PHP_URL_QUERY), $deptQuery);
+                        $deptActive = isset($deptQuery['type_id']) && (string) request('type_id') === (string) $deptQuery['type_id'];
+                    @endphp
+                    <div class="vnav-item" data-vnav-menu>
+                        <a href="{{ $department['url'] }}" class="vnav-link {{ $deptActive ? 'is-current' : '' }}" aria-expanded="false" aria-haspopup="true" @if ($deptActive) aria-current="page" @endif>{{ $department['label'] }}</a>
+                        @if (count($department['columns']) > 0)
+                            <div class="vnav-drop" id="vnav-menu-{{ $department['key'] }}">
+                                <a href="{{ $department['url'] }}" class="vnav-drop-all">{{ $department['shop_label'] }}</a>
+                                @foreach ($department['columns'] as $column)
+                                    <p class="vnav-kicker">{{ $column['title'] }}</p>
+                                    @foreach ($column['links'] as $link)
+                                        <a href="{{ $link['url'] }}" class="vnav-drop-link">{{ $link['name'] }}</a>
+                                    @endforeach
+                                @endforeach
+                            </div>
+                        @endif
+                    </div>
+                @empty
+                    @foreach ($shopCategories as $category)
+                        <a href="{{ route('product.List', ['id' => $category->id]) }}" class="vnav-link {{ (string) request('id') === (string) $category->id ? 'is-current' : '' }}">{{ $category->name }}</a>
+                    @endforeach
+                @endforelse
+            </nav>
         </div>
 
-        <a class="navbar-brand d-inline-flex align-items-center justify-content-center py-0" href="{{ route('home') }}">
-            <x-branding.logo :link="false" style="width: auto; height: 120px; max-height: 120px; max-width: 320px; object-fit: contain;" />
+        <a class="vnav-mark" href="{{ route('home') }}" aria-label="{{ $branding->siteName() }}">
+            <x-branding.logo :link="false" dark />
         </a>
 
-        <div class="d-flex align-items-center storefront-toolbar">
-            <a href="{{ route('cart.index') }}" class="storefront-icon-btn storefront-cart-btn" aria-label="{{ __('web.footer_cart') }}">
-                <svg class="storefront-cart-svg" xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+        <div class="vnav-side vnav-end">
+            <a href="{{ url('/lang/'.$otherLocale) }}" class="vnav-icon vnav-locale" aria-label="{{ $otherLocaleLabel }}">
+                <i class="bi bi-translate" aria-hidden="true"></i>
+            </a>
+
+            <button type="button" class="vnav-icon vnav-search-open" data-vnav-open="search" aria-controls="searchModal" aria-expanded="false" aria-label="{{ __('web.search') }}">
+                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            </button>
+
+            @auth
+                <div class="vnav-account" data-vnav-account>
+                    <button type="button" class="vnav-icon" data-vnav-account-btn aria-expanded="false" aria-label="{{ __('account.account_menu') }}">
+                        <i class="fa-solid fa-user" aria-hidden="true"></i>
+                    </button>
+                    <div class="vnav-account-menu" hidden>
+                        <p class="vnav-account-name">{{ Auth::user()->name }}</p>
+                        <a href="{{ route('account.dashboard') }}">{{ __('account.dashboard') }}</a>
+                        <a href="{{ route('account.orders') }}">{{ __('account.orders') }}</a>
+                        <a href="{{ route('account.favorites') }}">{{ __('account.favorites') }}</a>
+                        <a href="{{ route('account.profile') }}">{{ __('account.profile') }}</a>
+                        <form action="{{ route('logout') }}" method="POST">
+                            @csrf
+                            <button type="submit">{{ __('account.logout') }}</button>
+                        </form>
+                    </div>
+                </div>
+                <a href="{{ route('account.favorites') }}" class="vnav-icon vnav-fav" aria-label="{{ __('account.favorites') }}">
+                    <i class="bi bi-heart" aria-hidden="true"></i>
+                </a>
+            @else
+                <a href="{{ route('login') }}" class="vnav-icon vnav-account-link" title="{{ __('account.login') }}" aria-label="{{ __('account.login') }}">
+                    <i class="fa-solid fa-user" aria-hidden="true"></i>
+                </a>
+                <a href="{{ route('login') }}" class="vnav-icon vnav-fav" aria-label="{{ __('account.favorites') }}">
+                    <i class="bi bi-heart" aria-hidden="true"></i>
+                </a>
+            @endauth
+
+            <a href="{{ route('cart.index') }}" class="vnav-icon vnav-cart lux-cart storefront-cart-btn" aria-label="{{ __('web.footer_cart') }}">
+                <svg class="storefront-cart-svg" xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
                     <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .49.598l-1 5a.5.5 0 0 1-.465.401l-9.397.472L4.415 11H13a.5.5 0 0 1 0 1H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5M3.102 4l.84 4.479 9.144-.459L13.89 4z"/>
                     <path d="M5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4m7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4m-7 1a1 1 0 1 1 0 2 1 1 0 0 1 0-2m7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
                 </svg>
                 <span class="badge-cart cart-count">{{ $cartCount ?? 0 }}</span>
             </a>
-
-            @auth
-                <div class="dropdown">
-                    <a href="#" class="storefront-icon-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('account.account_menu') }}">
-                        <i class="fa-solid fa-user"></i>
-                    </a>
-                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                        <li class="dropdown-header small">{{ Auth::user()->name }}</li>
-                        <li><a class="dropdown-item" href="{{ route('account.dashboard') }}">{{ __('account.dashboard') }}</a></li>
-                        <li><a class="dropdown-item" href="{{ route('account.orders') }}">{{ __('account.orders') }}</a></li>
-                        <li><a class="dropdown-item" href="{{ route('account.profile') }}">{{ __('account.profile') }}</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li>
-                            <form action="{{ route('logout') }}" method="POST">
-                                @csrf
-                                <button type="submit" class="dropdown-item">{{ __('account.logout') }}</button>
-                            </form>
-                        </li>
-                    </ul>
-                </div>
-            @else
-                <a href="{{ route('login') }}" class="storefront-icon-btn d-none d-md-inline-flex" title="{{ __('account.login') }}">
-                    <i class="fa-solid fa-user"></i>
-                </a>
-            @endauth
-
-            <div class="dropdown">
-                <a href="#" class="storefront-icon-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="{{ __('web.language') }}">
-                    <i class="fa-solid fa-globe"></i>
-                </a>
-                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                    <li>
-                        <a class="dropdown-item {{ app()->getLocale() == 'en' ? 'active' : '' }}" href="{{ url('/lang/en') }}" @if (app()->getLocale() == 'en') aria-current="true" @endif>EN</a>
-                    </li>
-                    <li>
-                        <a class="dropdown-item {{ app()->getLocale() == 'ar' ? 'active' : '' }}" href="{{ url('/lang/ar') }}" @if (app()->getLocale() == 'ar') aria-current="true" @endif>AR</a>
-                    </li>
-                </ul>
-            </div>
         </div>
     </div>
-</nav>
+</header>
 
-<div class="offcanvas offcanvas-start" tabindex="-1" id="mobileMenu">
-    <div class="offcanvas-header border-bottom">
-        <h5 class="offcanvas-title fw-bold">{{ __('web.menu') }}</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+<div class="vnav-drawer" id="mobileMenu" data-vnav-drawer hidden>
+    <div class="vnav-drawer-head">
+        <p id="mobileMenuLabel">{{ __('web.menu') }}</p>
+        <button type="button" class="vnav-icon" data-vnav-close="drawer" aria-label="{{ __('guides.close') }}">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
     </div>
-    <div class="offcanvas-body">
-        <div class="d-flex flex-column gap-3">
-            @auth
-                <p class="text-muted small mb-2 fw-bold text-uppercase">{{ __('account.account_menu') }}</p>
-                <div class="list-group list-group-flush ps-2 mb-3">
-                    <a href="{{ route('account.dashboard') }}" class="list-group-item list-group-item-action border-0">{{ __('account.dashboard') }}</a>
-                    <a href="{{ route('account.orders') }}" class="list-group-item list-group-item-action border-0">{{ __('account.orders') }}</a>
-                    <a href="{{ route('account.profile') }}" class="list-group-item list-group-item-action border-0">{{ __('account.profile') }}</a>
+    <div class="vnav-drawer-body">
+        <a href="{{ route('home') }}" class="vnav-drawer-main">{{ __('web.home') }}</a>
+        <a href="{{ route('product.List') }}" class="vnav-drawer-main">{{ __('web.footer_shop') }}</a>
+        @forelse ($departments as $department)
+            <div class="vnav-fold">
+                <button type="button" class="vnav-fold-btn" aria-expanded="false">
+                    <span>{{ $department['label'] }}</span>
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                </button>
+                <div class="vnav-fold-panel" hidden>
+                    <a href="{{ $department['url'] }}" class="vnav-fold-all">{{ $department['shop_label'] }}</a>
+                    @foreach ($department['columns'] as $column)
+                        <p class="vnav-kicker">{{ $column['title'] }}</p>
+                        @foreach ($column['links'] as $link)
+                            <a href="{{ $link['url'] }}">{{ $link['name'] }}</a>
+                        @endforeach
+                    @endforeach
                 </div>
-            @else
-                <div class="d-flex gap-3 mb-3">
-                    <a href="{{ route('login') }}" class="btn btn-dark btn-sm flex-fill">{{ __('account.login') }}</a>
-                    @if (Route::has('register'))
-                        <a href="{{ route('register') }}" class="btn btn-outline-dark btn-sm flex-fill">{{ __('account.register') }}</a>
-                    @endif
-                </div>
-            @endauth
-            <div class="d-flex justify-content-center gap-3">
-                <a href="{{ url('/lang/en') }}" class="text-decoration-none fw-bold {{ app()->getLocale() == 'en' ? 'text-dark' : 'text-muted' }}">EN</a>
-                <span class="text-muted">|</span>
-                <a href="{{ url('/lang/ar') }}" class="text-decoration-none fw-bold {{ app()->getLocale() == 'ar' ? 'text-dark' : 'text-muted' }}">AR</a>
             </div>
-        </div>
+        @empty
+            @foreach ($shopCategories as $category)
+                <a href="{{ route('product.List', ['id' => $category->id]) }}" class="vnav-drawer-link">{{ $category->name }}</a>
+            @endforeach
+        @endforelse
+
+        <div class="vnav-drawer-rule"></div>
+        <button type="button" class="vnav-drawer-link vnav-drawer-btn" data-vnav-open="search">{{ __('web.search') }}</button>
+        @auth
+            <a href="{{ route('account.favorites') }}" class="vnav-drawer-link">{{ __('account.favorites') }}</a>
+            <a href="{{ route('account.dashboard') }}" class="vnav-drawer-link">{{ __('account.dashboard') }}</a>
+            <a href="{{ route('account.orders') }}" class="vnav-drawer-link">{{ __('account.orders') }}</a>
+            <a href="{{ route('account.profile') }}" class="vnav-drawer-link">{{ __('account.profile') }}</a>
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="vnav-drawer-link vnav-drawer-btn">{{ __('account.logout') }}</button>
+            </form>
+        @else
+            <a href="{{ route('login') }}" class="vnav-drawer-link">{{ __('account.favorites') }}</a>
+            <a href="{{ route('login') }}" class="vnav-drawer-link">{{ __('account.login') }}</a>
+            @if (Route::has('register'))
+                <a href="{{ route('register') }}" class="vnav-drawer-link">{{ __('account.register') }}</a>
+            @endif
+        @endauth
+        <a href="{{ route('contact.show') }}" class="vnav-drawer-link">{{ __('web.title_contact') }}</a>
+        <a href="{{ route('guides.index') }}" class="vnav-drawer-link">{{ __('web.footer_guides') }}</a>
+        <a href="{{ route('legal') }}#returns" class="vnav-drawer-link">{{ __('web.returns_title') }}</a>
+
+        <a href="{{ url('/lang/'.$otherLocale) }}" class="vnav-drawer-link" aria-label="{{ $otherLocaleLabel }}">
+            <i class="bi bi-translate" aria-hidden="true"></i>
+            {{ $otherLocaleLabel }}
+        </a>
     </div>
 </div>
+<div class="vnav-shade" data-vnav-shade hidden></div>
 
-<div class="modal fade modal-search-overlay" id="searchModal" tabindex="-1">
-    <div class="modal-dialog modal-fullscreen">
-        <div class="modal-content bg-transparent border-0">
-            <div class="modal-header border-0"><button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button></div>
-            <div class="modal-body d-flex align-items-center">
-                <form method="POST" action="{{ route('product.List') }}" class="container text-center">
-                    @csrf
-                    <input type="text" name="search" class="search-input-full" placeholder="{{ __('web.search_placeholder') }}" required autofocus>
-                    <button type="submit" class="btn btn-outline-light mt-5 px-5 py-3 rounded-pill fw-bold text-uppercase">{{ __('web.search') }}</button>
-                </form>
-            </div>
-        </div>
+<div class="vnav-search" id="searchModal" data-vnav-search hidden>
+    <div class="vnav-search-bar">
+        <p id="searchModalLabel">{{ __('web.search') }}</p>
+        <button type="button" class="vnav-icon" data-vnav-close="search" aria-label="{{ __('guides.close') }}">
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
     </div>
+    <form method="POST" action="{{ route('product.List') }}" class="vnav-search-form">
+        @csrf
+        <label class="visually-hidden" for="storefront-search">{{ __('web.search') }}</label>
+        <input id="storefront-search" type="search" name="search" class="search-input-full" placeholder="{{ __('web.search_placeholder') }}" autocomplete="off" required>
+        <button type="submit" class="vnav-search-submit">{{ __('web.search') }}</button>
+    </form>
 </div>

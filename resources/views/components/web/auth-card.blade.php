@@ -41,6 +41,8 @@
                     if (icon) {
                         icon.className = hidden ? 'bi bi-eye-slash' : 'bi bi-eye';
                     }
+                    const nextLabel = hidden ? btn.getAttribute('data-hide-label') : btn.getAttribute('data-show-label');
+                    if (nextLabel) btn.setAttribute('aria-label', nextLabel);
                 });
             });
         </script>

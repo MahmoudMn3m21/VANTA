@@ -341,7 +341,14 @@ class CheckoutController extends Controller
         $this->authorizeReceipt($order);
 
         $orderModel = orders::query()
-            ->with(['guestUser:id,email,name', 'cities:id,price', 'orderItems'])
+            ->with([
+                'guestUser:id,email,name',
+                'user:id,name',
+                'cities:id,name,price',
+                'address',
+                'orderItems.product.productImages',
+                'orderDiscounts',
+            ])
             ->findOrFail($order);
 
         $total = session('placed_order_total', $orderModel->total_amount);
@@ -373,6 +380,7 @@ class CheckoutController extends Controller
             'emailSent' => false,
             'emailPending' => true,
             'metaPurchase' => $metaPurchase,
+            'order' => $orderModel,
         ]);
     }
 

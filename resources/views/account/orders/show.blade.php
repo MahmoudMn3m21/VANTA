@@ -1,8 +1,6 @@
 <x-account.layout :title="__('account.order_details')">
     <div class="mb-3">
-        <a href="{{ route('account.orders') }}" class="text-decoration-none text-muted small">
-            <i class="fa-solid fa-arrow-left me-1"></i>{{ __('account.back_to_orders') }}
-        </a>
+        <a href="{{ route('account.orders') }}" class="account-back">{{ __('account.back_to_orders') }}</a>
     </div>
 
     <div class="account-card mb-4">

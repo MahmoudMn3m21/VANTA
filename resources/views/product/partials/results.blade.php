@@ -82,10 +82,36 @@
             'url' => $filterUrlWithout('on_sale', '1'),
         ]);
     }
+    $hasQueryFilters = $activeFilters->isNotEmpty();
+    if (filled($search ?? null)) {
+        $activeFilters->prepend([
+            'label' => $search,
+            'url' => $filterUrlWithout('search', (string) $search),
+        ]);
+    }
     $filterSide = app()->getLocale() === 'ar' ? 'offcanvas-start' : 'offcanvas-end';
 @endphp
+@php
+    $hasSearch = filled($search ?? null);
+    $hasFilters = $activeFilters->isNotEmpty();
+    $emptyMessage = $hasSearch && ! $hasQueryFilters
+        ? __('web.plp_empty_search', ['query' => $search])
+        : ($hasFilters ? __('web.no_products_found') : __('web.plp_empty_catalog'));
+    $emptyAction = $hasSearch && ! $hasFilters ? __('web.plp_clear_search') : __('web.clear_filters');
+    $showReset = $hasSearch || $hasFilters;
+    $showBrowse = $showReset || ! empty($id);
+@endphp
 <div id="plp-ajax-root" data-page-title="{{ $pageTitle }}">
-    <h1 class="plp-title">{{ $listTitle }}</h1>
+    <header class="plp-intro">
+        <h1 class="plp-title">{{ $listTitle }}</h1>
+        <div class="plp-intro-meta">
+            @if ($hasSearch)
+                <p class="plp-lead">{{ __('web.plp_search_lead', ['query' => $search]) }}</p>
+            @endif
+            <p class="plp-count">{{ __('web.products_count', ['count' => $data->total()]) }}</p>
+        </div>
+    </header>
+
     <div class="plp-toolbar">
         <form method="GET" action="{{ $filterAction }}" class="plp-filter-bar d-none d-lg-flex">
             @if (request('sort') && request('sort') !== 'newest')
@@ -98,9 +124,7 @@
         </form>
 
         <div class="plp-toolbar-side">
-            <p class="plp-count">{{ __('web.products_count', ['count' => $data->total()]) }}</p>
-            <span class="plp-toolbar-sep d-none d-md-inline" aria-hidden="true">|</span>
-            <form method="GET" action="{{ route('product.List', ($id && ! request()->has('category_id')) ? ['id' => $id] : []) }}" class="plp-sort-form d-none d-md-flex align-items-center gap-2">
+            <form method="GET" action="{{ route('product.List', ($id && ! request()->has('category_id')) ? ['id' => $id] : []) }}" class="plp-sort-form">
                 @foreach (request()->except('sort', 'page') as $key => $value)
                     @foreach ((array) $value as $item)
                         @if (is_scalar($item) && $item !== '')
@@ -108,7 +132,7 @@
                         @endif
                     @endforeach
                 @endforeach
-                <label for="sort" class="plp-sort-label mb-0">{{ __('web.sort_by') }}</label>
+                <label for="sort" class="plp-sort-label">{{ __('web.sort_by') }}</label>
                 <select name="sort" id="sort" class="plp-sort-select" onchange="this.form.requestSubmit()">
                     <option value="newest" @selected(($sort ?? 'newest') === 'newest')>{{ __('web.sort_newest') }}</option>
                     <option value="price_asc" @selected(($sort ?? '') === 'price_asc')>{{ __('web.sort_price_asc') }}</option>
@@ -116,40 +140,62 @@
                 </select>
             </form>
 
-            <button class="btn btn-dark btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileFilterPanel">
-                <i class="fas fa-sliders-h me-2"></i>{{ __('web.filter') }}
+            <button class="plp-filter-open d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileFilterPanel">
+                <i class="bi bi-sliders" aria-hidden="true"></i>
+                <span>{{ __('web.filter') }}</span>
+                @if ($hasFilters)
+                    <span class="plp-filter-count">{{ $activeFilters->count() }}</span>
+                @endif
             </button>
         </div>
     </div>
 
-    @if ($activeFilters->isNotEmpty())
+    @if ($hasFilters)
         <div class="plp-active-filters">
             @foreach ($activeFilters as $filter)
-                <a href="{{ $filter['url'] }}" class="plp-filter-chip">
-                    {{ $filter['label'] }} <i class="bi bi-x"></i>
+                <a href="{{ $filter['url'] }}" class="plp-filter-chip" aria-label="{{ __('web.remove_filter', ['label' => $filter['label']]) }}">
+                    <span>{{ $filter['label'] }}</span>
+                    <i class="bi bi-x" aria-hidden="true"></i>
                 </a>
             @endforeach
-            <a href="{{ $clearUrl }}" class="plp-filter-chip">{{ __('web.clear_filters') }}</a>
+            <a href="{{ $clearUrl }}" class="plp-filter-chip plp-filter-clear">{{ __('web.clear_filters') }}</a>
         </div>
     @endif
 
-    <div class="row g-3 g-md-4 plp-product-grid">
-        @forelse ($data as $product)
-            <div class="col-6 col-md-4 col-lg-3 mb-3">
-                <x-web.product-card :product="$product" image-class="list-product-img" />
-            </div>
-        @empty
-            <div class="col-12">
-                <div class="plp-empty-state">
-                    <p class="mb-3">{{ __('web.no_products_found') }}</p>
-                    <a href="{{ $clearUrl }}" class="btn btn-dark">{{ __('web.clear_filters') }}</a>
-                    <a href="{{ route('product.List') }}" class="btn btn-outline-dark ms-2">{{ __('web.browse_all_products') }}</a>
+    <div class="plp-stage">
+        <div class="plp-product-grid">
+            @forelse ($data as $product)
+                <div class="plp-cell">
+                    <x-web.product-card :product="$product" image-class="list-product-img" />
                 </div>
-            </div>
-        @endforelse
+            @empty
+                <div class="plp-empty-state">
+                    <p>{{ $emptyMessage }}</p>
+                    @if ($showReset || $showBrowse)
+                        <div class="plp-empty-actions">
+                            @if ($showReset)
+                                <a href="{{ $clearUrl }}" class="btn btn-dark">{{ $emptyAction }}</a>
+                            @endif
+                            @if ($showBrowse)
+                                <a href="{{ route('product.List') }}" class="btn btn-outline-dark">{{ __('web.browse_all_products') }}</a>
+                            @endif
+                        </div>
+                    @endif
+                </div>
+            @endforelse
+        </div>
+        <div class="plp-skeleton" aria-hidden="true">
+            @for ($ghost = 0; $ghost < 8; $ghost++)
+                <div class="plp-skeleton-card">
+                    <span class="plp-skeleton-photo"></span>
+                    <span class="plp-skeleton-line"></span>
+                    <span class="plp-skeleton-line is-short"></span>
+                </div>
+            @endfor
+        </div>
     </div>
 
-    <div class="d-flex justify-content-center mt-5 plp-pagination">
+    <div class="plp-pagination">
         {!! $data->links('pagination::bootstrap-5') !!}
     </div>
 

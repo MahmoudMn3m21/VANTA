@@ -24,6 +24,7 @@
                            class="form-control form-control-lg @error('password') is-invalid @enderror"
                            required autocomplete="new-password">
                     <button type="button" class="btn btn-outline-secondary" data-password-toggle="#password"
+                            data-show-label="{{ __('auth.show_password') }}" data-hide-label="{{ __('auth.hide_password') }}"
                             aria-label="{{ __('auth.show_password') }}">
                         <i class="bi bi-eye"></i>
                     </button>

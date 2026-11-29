@@ -7,7 +7,7 @@
     $isRtl = app()->getLocale() === 'ar';
 @endphp
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}" data-bs-theme="light">
+<html lang="{{ app()->getLocale() }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}" data-bs-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -33,8 +33,25 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"/>
     <link rel="stylesheet" href="{{ asset('assets/css/storefront-shell.css') }}?v={{ filemtime(public_path('assets/css/storefront-shell.css')) }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}?v={{ filemtime(public_path('assets/css/style.css')) }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/storefront-theme.css') }}?v={{ filemtime(public_path('assets/css/storefront-theme.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/navbar.css') }}?v={{ filemtime(public_path('assets/css/navbar.css')) }}">
+    @if (request()->routeIs('home'))
+        <link rel="stylesheet" href="{{ asset('assets/css/home.css') }}?v={{ filemtime(public_path('assets/css/home.css')) }}">
+    @endif
+    @if (request()->routeIs('product.List'))
+        <link rel="stylesheet" href="{{ asset('assets/css/plp.css') }}?v={{ filemtime(public_path('assets/css/plp.css')) }}">
+    @endif
+    @if (request()->routeIs('product.show', 'product.slug'))
+        <link rel="stylesheet" href="{{ asset('assets/css/pdp.css') }}?v={{ filemtime(public_path('assets/css/pdp.css')) }}">
+    @endif
+    @if (request()->routeIs('cart.index', 'checkout', 'checkout.index', 'checkout.receipt'))
+        <link rel="stylesheet" href="{{ asset('assets/css/checkout.css') }}?v={{ filemtime(public_path('assets/css/checkout.css')) }}">
+    @endif
+    @if (request()->is('account', 'account/*'))
+        <link rel="stylesheet" href="{{ asset('assets/css/account.css') }}?v={{ filemtime(public_path('assets/css/account.css')) }}">
+    @endif
+    @if (request()->routeIs('login', 'register', 'password.request', 'password.reset', 'password.confirm', 'verification.notice', 'two-factor.login'))
+        <link rel="stylesheet" href="{{ asset('assets/css/auth.css') }}?v={{ filemtime(public_path('assets/css/auth.css')) }}">
+    @endif
     <script src="{{ asset('assets/js/storefront-theme.js') }}?v={{ filemtime(public_path('assets/js/storefront-theme.js')) }}"></script>
 
     @if (filled(config('meta.pixel_id')))
@@ -66,6 +83,7 @@
     @endif
 </head>
 <body class="storefront-body">
+    <a class="skip-to-content" href="#storefront-main">{{ __('web.skip_to_content') }}</a>
     <x-web.navbar />
 
     <div class="storefront-main" id="storefront-main">
@@ -78,6 +96,7 @@
     <x-web.confirm-dialog />
     <script src="{{ asset('assets/js/storefront-confirm.js') }}?v={{ filemtime(public_path('assets/js/storefront-confirm.js')) }}"></script>
     @stack('scripts')
+    <script src="{{ asset('assets/js/navbar.js') }}?v={{ filemtime(public_path('assets/js/navbar.js')) }}"></script>
     <script src="{{ asset('assets/js/storefront-forms.js') }}?v={{ filemtime(public_path('assets/js/storefront-forms.js')) }}"></script>
     <script>
         window.StorefrontFavorites = {

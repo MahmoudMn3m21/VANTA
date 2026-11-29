@@ -6,35 +6,18 @@
             <a href="{{ route('product.List') }}" class="btn btn-dark mt-2">{{ __('account.shop_now') }}</a>
         </div>
     @else
-        <div class="account-card overflow-hidden">
-            <div class="table-responsive">
-                <table class="table account-table mb-0 align-middle">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>{{ __('account.order_date') }}</th>
-                            <th>{{ __('account.order_status') }}</th>
-                            <th>{{ __('account.order_total') }}</th>
-                            <th></th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach ($orders as $order)
-                            <tr>
-                                <td class="fw-semibold">#{{ $order->id }}</td>
-                                <td class="text-muted small">{{ $order->created_at?->format('Y-m-d H:i') }}</td>
-                                <td><x-account.status-pill :status="$order->status" /></td>
-                                <td class="fw-bold">{{ number_format($order->total_amount, 2) }} {{ __('account.currency') }}</td>
-                                <td class="text-end">
-                                    <a href="{{ route('account.orders.show', $order->id) }}" class="btn btn-sm btn-outline-dark">
-                                        {{ __('account.view_order') }}
-                                    </a>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+        <div class="account-orders">
+            @foreach ($orders as $order)
+                <article class="account-order">
+                    <div>
+                        <h2>{{ __('account.order_number', ['id' => $order->id]) }}</h2>
+                        <p>{{ $order->created_at?->format('Y-m-d H:i') }}</p>
+                    </div>
+                    <x-account.status-pill :status="$order->status" />
+                    <p class="account-order-total">{{ number_format($order->total_amount, 2) }} {{ __('account.currency') }}</p>
+                    <a href="{{ route('account.orders.show', $order->id) }}" class="account-text-btn">{{ __('account.view_order') }}</a>
+                </article>
+            @endforeach
         </div>
 
         <div class="mt-3">

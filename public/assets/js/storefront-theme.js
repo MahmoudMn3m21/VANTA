@@ -1,19 +1,17 @@
 (function () {
-    const STORAGE_KEY = 'hayah-storefront-theme';
-
-    function applyLightTheme() {
-        document.documentElement.setAttribute('data-bs-theme', 'light');
+    function applyDarkTheme() {
+        document.documentElement.setAttribute('data-bs-theme', 'dark');
 
         try {
-            localStorage.setItem(STORAGE_KEY, 'light');
+            localStorage.setItem('hayah-storefront-theme', 'dark');
         } catch (e) {}
     }
 
     window.StorefrontTheme = {
-        get: () => 'light',
-        apply: applyLightTheme,
-        toggle: applyLightTheme,
+        get: function () { return 'dark'; },
+        apply: applyDarkTheme,
+        toggle: applyDarkTheme,
     };
 
-    applyLightTheme();
+    applyDarkTheme();
 })();
