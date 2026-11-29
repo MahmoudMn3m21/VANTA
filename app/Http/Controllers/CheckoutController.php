@@ -259,6 +259,8 @@ class CheckoutController extends Controller
             return redirect()->back()->withInput()->with('error', __('checkout.place_failed'));
         }
 
+        session()->forget('cart');
+
         return $this->completeOrder($order['order']->id, $order['total'], $order['deliveryFee']);
     }
 
