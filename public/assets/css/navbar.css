@@ -298,6 +298,12 @@
     font-size: 0.95rem;
 }
 
+.vnav-drop-link.is-current,
+.vnav-fold-panel a.is-current,
+.vnav-drawer-link.is-current {
+    color: #c8b8a2;
+}
+
 .vnav-drop .vnav-kicker {
     margin: 0.7rem 1rem 0.2rem;
 }

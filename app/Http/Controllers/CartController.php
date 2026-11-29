@@ -301,59 +301,35 @@ class CartController extends Controller
 
     private function renderAuthCart()
     {
-        $cartItems = shoppingCart::with('product.productImages', 'productItems')
+        $cartItems = shoppingCart::with(['product.productImages', 'product.category', 'product.type', 'product.season', 'productItems'])
             ->where('user_id', auth()->id())
             ->get();
 
+        $cartItems->each(function ($item) {
+            $variant = $item->productItems;
+            if ($variant && (int) $variant->products_id !== (int) $item->products_id) {
+                $variant = null;
+            }
+            $item->isUnavailable = ! shoppingCart::isPurchasable($item->product, $variant);
+        });
+
+        $purchasableCount = $cartItems->filter(fn ($item) => empty($item->isUnavailable))->count();
+
         return view('cart.index', array_merge(
             $this->cartTotals(auth()->id()),
-            compact('cartItems')
+            compact('cartItems', 'purchasableCount')
         ));
     }
 
     private function renderGuestCart()
     {
-        [$cartItems] = $this->buildGuestCartViewData();
+        $cartItems = shoppingCart::guestLines();
+        $purchasableCount = $cartItems->filter(fn ($item) => empty($item->isUnavailable))->count();
 
         return view('cart.index', array_merge(
             $this->cartTotals(null),
-            compact('cartItems')
+            compact('cartItems', 'purchasableCount')
         ));
-    }
-
-    private function buildGuestCartViewData(): array
-    {
-        $sessionCart = session()->get('cart', []);
-        $cartItems = collect();
-        $combined = [];
-
-        foreach ($sessionCart as $item) {
-            $key = $item['product_id'].'_'.$item['size_id'];
-
-            if (! isset($combined[$key])) {
-                $combined[$key] = $item;
-            } else {
-                $combined[$key]['quantity'] += $item['quantity'];
-            }
-        }
-
-        $productIds = collect($combined)->pluck('product_id')->unique()->filter()->all();
-        $productsById = products::with(['productImages', 'category', 'type'])->whereIn('id', $productIds)->get()->keyBy('id');
-
-        foreach ($combined as $key => $item) {
-            $product = $productsById->get($item['product_id']);
-
-            if ($product && $product->isSellable()) {
-                $cartItems->push((object) [
-                    'product' => $product,
-                    'quantity' => $item['quantity'],
-                    'size_id' => $item['size_id'],
-                    'key' => $key,
-                ]);
-            }
-        }
-
-        return [$cartItems];
     }
 
     public function delete($id)
@@ -434,8 +410,12 @@ class CartController extends Controller
             ->first();
 
         $product = $productItem?->products;
-        if (! $productItem || ! $product || ! $product->isSellable() || (int) $request->quantity > (int) $productItem->quantity) {
-            return redirect()->back()->with('error', __('cart.stock_limit', ['count' => $productItem->quantity ?? 0]));
+        if (! $productItem || ! $product || ! $product->isSellable()) {
+            return redirect()->back()->with('error', __('cart.unavailable'));
+        }
+
+        if ((int) $request->quantity > (int) $productItem->quantity) {
+            return redirect()->back()->with('error', __('cart.stock_limit', ['count' => (int) $productItem->quantity]));
         }
 
         $guestCart[$key]['quantity'] = $request->quantity;

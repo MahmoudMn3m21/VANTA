@@ -7,6 +7,7 @@ use App\Models\addresses;
 use App\Models\Cities;
 use App\Models\discountCodes;
 use App\Models\GuestUser;
+use App\Models\orderDiscounts;
 use App\Models\orders;
 use App\Models\payments;
 use App\Models\productItems;
@@ -54,6 +55,10 @@ class CheckoutController extends Controller
         } catch (\Throwable) {
         }
 
+        if ($redirect = $this->redirectIfCartUnavailable()) {
+            return $redirect;
+        }
+
         if (auth()->check()) {
             return $this->renderAuthIndex();
         }
@@ -67,6 +72,10 @@ class CheckoutController extends Controller
             return redirect()->route('checkout')->with('error', __('checkout.invalid_submission'));
         }
 
+        if ($redirect = $this->redirectIfCartUnavailable()) {
+            return $redirect;
+        }
+
         if ($redirect = $this->redirectIfCartExceedsStock()) {
             return $redirect;
         }
@@ -76,6 +85,16 @@ class CheckoutController extends Controller
         }
 
         return $this->processGuestOrder($request);
+    }
+
+    protected function redirectIfCartUnavailable()
+    {
+        $userId = Auth::check() ? Auth::id() : null;
+        if (! shoppingCart::hasUnavailableLines($userId)) {
+            return null;
+        }
+
+        return redirect()->route('cart.index')->with('error', __('cart.unavailable_checkout'));
     }
 
     protected function redirectIfCartExceedsStock()
@@ -146,7 +165,9 @@ class CheckoutController extends Controller
                 $cart = new shoppingCart;
                 $promoPercent = $promoCodeValue->discount_percentage ?? 0;
                 $shipping = app(ShippingService::class);
-                $merchandise = $cart->merchandiseTotal($userId, $promoPercent);
+                $subtotal = $cart->subtotal($userId);
+                $discountAmount = $shipping->money($subtotal * ((float) $promoPercent / 100));
+                $merchandise = $shipping->merchandiseAfterDiscount($subtotal, $promoPercent);
                 $deliveryFee = $shipping->resolveFee((float) $city->price, $merchandise);
                 $total = $shipping->money($merchandise + $deliveryFee);
 
@@ -165,15 +186,20 @@ class CheckoutController extends Controller
 
                 $result = $order->addOrderItems($userId);
                 if (! $result['success']) {
-                    throw new RuntimeException('place_failed');
+                    throw new RuntimeException(($result['message'] ?? '') === 'unavailable' ? 'unavailable' : 'place_failed');
                 }
 
+                $this->recordOrderDiscount($order, $promoCodeValue, $discountAmount);
                 payments::createCashPayment($order->id, $total);
 
                 return ['order' => $order, 'total' => $total, 'deliveryFee' => $deliveryFee];
             });
         } catch (RuntimeException $e) {
             session(['checkout_token' => Str::uuid()->toString()]);
+
+            if ($e->getMessage() === 'unavailable') {
+                return redirect()->route('cart.index')->with('error', __('cart.unavailable_checkout'));
+            }
 
             return redirect()->back()->withInput()->with('error', __('checkout.place_failed'));
         } catch (\Throwable $e) {
@@ -221,7 +247,9 @@ class CheckoutController extends Controller
                 $cart = new shoppingCart;
                 $promoPercent = $promoCodeValue->discount_percentage ?? 0;
                 $shipping = app(ShippingService::class);
-                $merchandise = $cart->merchandiseTotal(null, $promoPercent);
+                $subtotal = $cart->subtotal(null);
+                $discountAmount = $shipping->money($subtotal * ((float) $promoPercent / 100));
+                $merchandise = $shipping->merchandiseAfterDiscount($subtotal, $promoPercent);
                 $deliveryFee = $shipping->resolveFee((float) $city->price, $merchandise);
                 $total = $shipping->money($merchandise + $deliveryFee);
 
@@ -241,15 +269,20 @@ class CheckoutController extends Controller
 
                 $result = $order->addOrderItems(null, true);
                 if (! $result['success']) {
-                    throw new RuntimeException('place_failed');
+                    throw new RuntimeException(($result['message'] ?? '') === 'unavailable' ? 'unavailable' : 'place_failed');
                 }
 
+                $this->recordOrderDiscount($order, $promoCodeValue, $discountAmount);
                 payments::createCashPayment($order->id, $total);
 
                 return ['order' => $order, 'total' => $total, 'guest' => $guestUser, 'deliveryFee' => $deliveryFee];
             });
         } catch (RuntimeException $e) {
             session(['checkout_token' => Str::uuid()->toString()]);
+
+            if ($e->getMessage() === 'unavailable') {
+                return redirect()->route('cart.index')->with('error', __('cart.unavailable_checkout'));
+            }
 
             return redirect()->back()->withInput()->with('error', __('checkout.place_failed'));
         } catch (\Throwable $e) {
@@ -353,10 +386,14 @@ class CheckoutController extends Controller
             ])
             ->findOrFail($order);
 
-        $total = session('placed_order_total', $orderModel->total_amount);
-        $deliveryFees = session('placed_order_delivery', $orderModel->resolvedDeliveryFee());
-
         $fromThisCheckout = (int) session('placed_order_id') === (int) $orderModel->id;
+        $total = $fromThisCheckout
+            ? session('placed_order_total', $orderModel->total_amount)
+            : $orderModel->total_amount;
+        $deliveryFees = $fromThisCheckout
+            ? session('placed_order_delivery', $orderModel->resolvedDeliveryFee())
+            : $orderModel->resolvedDeliveryFee();
+
         $alreadySent = (int) session('purchase_pixel_sent') === (int) $orderModel->id;
         $metaPurchase = null;
         if ($fromThisCheckout && ! $alreadySent) {
@@ -498,6 +535,19 @@ class CheckoutController extends Controller
             'freeShippingQualifies',
             'freeShippingRemaining'
         );
+    }
+
+    protected function recordOrderDiscount($order, $promo, float $discountAmount): void
+    {
+        if (! $promo || $discountAmount <= 0) {
+            return;
+        }
+
+        orderDiscounts::create([
+            'order_id' => $order->id,
+            'discount_code_id' => $promo->id,
+            'discount_amount' => $discountAmount,
+        ]);
     }
 
     protected function lineTotal($product, int $quantity): float

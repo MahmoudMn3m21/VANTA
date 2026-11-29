@@ -3,6 +3,14 @@
     $statusLabel = isset($order)
         ? __('account.status_'.strtolower(\App\Support\OrderStatus::normalize($order->status)))
         : null;
+    $discountTotal = isset($order)
+        ? round((float) $order->orderDiscounts->sum(fn ($row) => (float) $row->discount_amount), 2)
+        : 0.0;
+    $lineSubtotal = isset($order) && $order->orderItems->isNotEmpty()
+        ? round((float) $order->orderItems->sum(fn ($item) => (float) $item->price), 2)
+        : null;
+    $deliveryShown = round((float) $deliveryFees, 2);
+    $totalShown = round((float) $totalPrice, 2);
     $shipTo = isset($order) ? $order->address : null;
     $cityName = isset($order) ? ($order->cities->name ?? null) : null;
     $recipient = $guestName ?? (isset($order) ? ($order->user->name ?? null) : null);
@@ -25,23 +33,25 @@
                     <span>{{ __('confirmation.order_id') }}</span>
                     <span>#{{ $orderID }}</span>
                 </div>
-                @if (isset($order))
-                    @foreach ($order->orderDiscounts as $discount)
-                        @if ((float) $discount->discount_amount > 0)
-                            <div class="bag-row text-success">
-                                <span>{{ __('checkout.discount') }}</span>
-                                <span>- LE {{ number_format((float) $discount->discount_amount, 2) }}</span>
-                            </div>
-                        @endif
-                    @endforeach
+                @if ($lineSubtotal !== null)
+                    <div class="bag-row">
+                        <span>{{ __('checkout.subtotal') }}</span>
+                        <span>LE {{ number_format($lineSubtotal, 2) }}</span>
+                    </div>
+                @endif
+                @if ($discountTotal > 0)
+                    <div class="bag-row text-success">
+                        <span>{{ __('checkout.discount') }}</span>
+                        <span>- LE {{ number_format($discountTotal, 2) }}</span>
+                    </div>
                 @endif
                 <div class="bag-row">
                     <span>{{ __('confirmation.delivery_fees') }}</span>
-                    <span>{{ $deliveryFees }} LE</span>
+                    <span>{{ number_format($deliveryShown, 2) }} LE</span>
                 </div>
                 <div class="bag-row bag-total">
                     <span>{{ __('confirmation.total_price') }}</span>
-                    <span>{{ $totalPrice }} LE</span>
+                    <span>{{ number_format($totalShown, 2) }} LE</span>
                 </div>
             </div>
 

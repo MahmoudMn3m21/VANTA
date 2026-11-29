@@ -54,6 +54,15 @@
     border-bottom: 1px solid #353535;
 }
 
+.bag-line.is-unavailable {
+    opacity: 0.72;
+}
+
+.bag-unavailable {
+    margin: 0.35rem 0 0;
+    color: #c45c4a;
+}
+
 .bag-line.is-leaving {
     opacity: 0;
     transform: translateY(6px);

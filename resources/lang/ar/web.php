@@ -132,6 +132,7 @@ return [
     'select_rating' => 'يرجى اختيار تقييم بالنجوم',
     'review_requires_purchase' => 'يمكنك تقييم المنتج بعد إتمام عملية شراء مكتملة فقط.',
     'review_submitted' => 'تم إرسال المراجعة.',
+    'review_already_submitted' => 'لقد قيّمت هذا المنتج من قبل.',
     'add_to_favorites' => 'أضف إلى المفضلة',
     'remove_from_favorites' => 'إزالة من المفضلة',
 ];

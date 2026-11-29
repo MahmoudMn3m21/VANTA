@@ -35,6 +35,15 @@ public function store(ReviewRequest $request)
         return response()->json(['message' => __('web.review_requires_purchase')], 403);
     }
 
+    $alreadyReviewed = Review::query()
+        ->where('user_id', auth()->id())
+        ->where('product_id', $data['product_id'])
+        ->exists();
+
+    if ($alreadyReviewed) {
+        return response()->json(['message' => __('web.review_already_submitted')], 422);
+    }
+
     $review = Review::create([
         'user_id' => auth()->id(),
         'product_id' => $data['product_id'],

@@ -21,7 +21,6 @@ use App\Models\Type;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -47,12 +46,12 @@ class AppServiceProvider extends ServiceProvider
             $cities = Cities::where('is_active', 1)->get();
 
             if (Auth::check()) {
-                $cartCount = shoppingCart::where('user_id', Auth::id())->count();
+                $cartCount = shoppingCart::purchasableLineCount(Auth::id());
                 $favoriteProductIds = Schema::hasTable('favorites')
                     ? Favorite::query()->where('user_id', Auth::id())->pluck('product_id')->all()
                     : [];
             } else {
-                $cartCount = count(Session::get('cart', []));
+                $cartCount = shoppingCart::purchasableLineCount(null);
                 $favoriteProductIds = [];
             }
 

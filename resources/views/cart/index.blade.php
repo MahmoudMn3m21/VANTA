@@ -53,6 +53,8 @@
     <div class="bag-wrap">
         <x-web.checkout-stepper current="cart" />
 
+        @php $hasUnavailable = $cartItems->contains(fn ($item) => ! empty($item->isUnavailable)); @endphp
+
         @if ($isGuestCart && count($cartItems) > 0)
             <div class="bag-guest">
                 {{ __('cart.guest_cart_hint') }}
@@ -60,10 +62,14 @@
             </div>
         @endif
 
+        @if ($hasUnavailable)
+            <p class="bag-unavailable">{{ __('cart.unavailable_checkout') }}</p>
+        @endif
+
         <header class="bag-head">
             @if (count($cartItems) > 0)
                 <h1 class="bag-title">{{ __('cart.your_cart') }}</h1>
-                <p class="bag-count">{{ count($cartItems) }} {{ __('cart.items') }}</p>
+                <p class="bag-count">{{ $purchasableCount ?? 0 }} {{ __('cart.items') }}</p>
             @else
                 <div class="bag-empty">
                     <h1 class="bag-title">{{ __('cart.empty') }}</h1>
@@ -78,32 +84,54 @@
                 @foreach ($cartItems as $key => $item)
                     @php
                         $isGuestItem = !($item instanceof \App\Models\shoppingCart);
+                        $unavailable = ! empty($item->isUnavailable);
                         $product = getProductFromCartItem($item);
                         $quantity = getCartQuantity($item);
-                        $stock = getCartStock($item);
-                        $priceTotal = getCartItemPrice($product, $quantity);
+                        $stock = $unavailable ? 0 : getCartStock($item);
+                        $priceTotal = $product ? getCartItemPrice($product, $quantity) : 0;
                         $size = getProductItemSize($item);
                         $meta = collect([
                             filled($product->color ?? null) ? __('cart.color').': '.$product->color : null,
                             $size !== '-' ? __('cart.size').': '.$size : null,
                         ])->filter()->implode(' · ');
+                        $lineName = $product->name ?? ($item->name ?? __('cart.unavailable'));
                     @endphp
-                    <article class="bag-line">
+                    <article class="bag-line {{ $unavailable ? 'is-unavailable' : '' }}">
                         <div class="bag-photo">
-                            <x-branding.product-image :product="$product" />
+                            @if ($product)
+                                <x-branding.product-image :product="$product" />
+                            @endif
                         </div>
                         <div>
                             <div class="bag-line-top">
                                 <div>
-                                    <h2 class="bag-name">{{ $product->name ?? '' }}</h2>
+                                    <h2 class="bag-name">{{ $lineName }}</h2>
                                     @if ($meta !== '')
                                         <p class="bag-meta">{{ $meta }}</p>
                                     @endif
+                                    @if ($unavailable)
+                                        <p class="bag-unavailable">{{ __('cart.unavailable') }}</p>
+                                    @endif
                                 </div>
-                                <p class="bag-price">LE {{ number_format($priceTotal, 2) }}</p>
+                                @if ($product && ! $unavailable)
+                                    <p class="bag-price">LE {{ number_format($priceTotal, 2) }}</p>
+                                @endif
                             </div>
                             <div class="bag-line-actions">
-                                @if (!$isGuestItem)
+                                @if ($unavailable)
+                                    @if (!$isGuestItem)
+                                        <form action="{{ route('cart.delete', $item->id) }}" method="POST" class="cart-delete-form" data-storefront-confirm="{{ __('cart.remove_confirm') }}" data-storefront-confirm-danger>
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="bag-remove" aria-label="{{ __('cart.delete') }}">{{ __('cart.delete') }}</button>
+                                        </form>
+                                    @else
+                                        <form action="{{ route('cart.guest.delete', $item->key) }}" method="POST" class="cart-delete-form" data-storefront-confirm="{{ __('cart.remove_confirm') }}" data-storefront-confirm-danger>
+                                            @csrf
+                                            <button type="submit" class="bag-remove" aria-label="{{ __('cart.delete') }}">{{ __('cart.delete') }}</button>
+                                        </form>
+                                    @endif
+                                @elseif (!$isGuestItem)
                                     <form action="{{ route('cart.update', $item->id) }}" method="POST" class="qty-update-form">
                                         @csrf
                                         <button type="button" class="cart-qty-btn qty-minus" data-target="qty-{{ $item->id }}" aria-label="-">−</button>
@@ -145,7 +173,7 @@
                 @endif
             </div>
 
-            @if ($total > 0)
+            @if ($total > 0 || $hasUnavailable)
                 <aside class="bag-summary">
                     <h2>{{ __('cart.summary') }}</h2>
                     <form action="{{ route('cart.promo') }}" method="POST">
@@ -179,7 +207,11 @@
                         <span>{{ __('cart.total') }}</span>
                         <span>LE {{ number_format($total, 2) }}</span>
                     </div>
-                    <a href="{{ route('checkout') }}" class="bag-primary">{{ __('cart.checkout') }}</a>
+                    @if ($hasUnavailable)
+                        <p class="bag-unavailable">{{ __('cart.unavailable_checkout') }}</p>
+                    @else
+                        <a href="{{ route('checkout') }}" class="bag-primary">{{ __('cart.checkout') }}</a>
+                    @endif
                     <p class="bag-trust">{{ __('cart.trust_line') }}</p>
                 </aside>
             @endif

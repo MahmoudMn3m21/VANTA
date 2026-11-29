@@ -36,6 +36,7 @@ return [
     'item_deleted' => 'Item removed from cart.',
     'item_not_found' => 'Item not found in cart.',
     'unavailable' => 'This product is not available.',
+    'unavailable_checkout' => 'Remove unavailable items before checkout.',
     'size_not_found' => 'Product size not found.',
     'add_error' => 'An error occurred while adding the product to the cart.',
     'added' => 'Product added to cart successfully.',

@@ -1,7 +1,10 @@
 @php
     $departments = $branding->departmentMenus();
     $shopCategories = ($categories ?? collect())->take(8);
-    $shopActive = request()->routeIs('product.List') && request('type_id') === null && request('id') === null;
+    $routeCategoryId = request()->route('id');
+    $shopActive = request()->routeIs('product.List')
+        && request('type_id') === null
+        && ($routeCategoryId === null || $routeCategoryId === '');
     $homeActive = request()->routeIs('home');
     $otherLocale = app()->getLocale() === 'ar' ? 'en' : 'ar';
     $otherLocaleLabel = $otherLocale === 'ar' ? 'العربية' : 'English';
@@ -38,7 +41,14 @@
                                 @foreach ($department['columns'] as $column)
                                     <p class="vnav-kicker">{{ $column['title'] }}</p>
                                     @foreach ($column['links'] as $link)
-                                        <a href="{{ $link['url'] }}" class="vnav-drop-link">{{ $link['name'] }}</a>
+                                        @php
+                                            $linkCategoryId = null;
+                                            if (preg_match('#/category/([^/?]+)#', (string) $link['url'], $linkMatch)) {
+                                                $linkCategoryId = $linkMatch[1];
+                                            }
+                                            $linkActive = $routeCategoryId !== null && (string) $linkCategoryId === (string) $routeCategoryId;
+                                        @endphp
+                                        <a href="{{ $link['url'] }}" class="vnav-drop-link {{ $linkActive ? 'is-current' : '' }}" @if ($linkActive) aria-current="page" @endif>{{ $link['name'] }}</a>
                                     @endforeach
                                 @endforeach
                             </div>
@@ -46,7 +56,7 @@
                     </div>
                 @empty
                     @foreach ($shopCategories as $category)
-                        <a href="{{ route('product.List', ['id' => $category->id]) }}" class="vnav-link {{ (string) request('id') === (string) $category->id ? 'is-current' : '' }}">{{ $category->name }}</a>
+                        <a href="{{ route('product.List', ['id' => $category->id]) }}" class="vnav-link {{ (string) $routeCategoryId === (string) $category->id ? 'is-current' : '' }}" @if ((string) $routeCategoryId === (string) $category->id) aria-current="page" @endif>{{ $category->name }}</a>
                     @endforeach
                 @endforelse
             </nav>
@@ -126,14 +136,21 @@
                     @foreach ($department['columns'] as $column)
                         <p class="vnav-kicker">{{ $column['title'] }}</p>
                         @foreach ($column['links'] as $link)
-                            <a href="{{ $link['url'] }}">{{ $link['name'] }}</a>
+                            @php
+                                $linkCategoryId = null;
+                                if (preg_match('#/category/([^/?]+)#', (string) $link['url'], $linkMatch)) {
+                                    $linkCategoryId = $linkMatch[1];
+                                }
+                                $linkActive = $routeCategoryId !== null && (string) $linkCategoryId === (string) $routeCategoryId;
+                            @endphp
+                            <a href="{{ $link['url'] }}" class="{{ $linkActive ? 'is-current' : '' }}" @if ($linkActive) aria-current="page" @endif>{{ $link['name'] }}</a>
                         @endforeach
                     @endforeach
                 </div>
             </div>
         @empty
             @foreach ($shopCategories as $category)
-                <a href="{{ route('product.List', ['id' => $category->id]) }}" class="vnav-drawer-link">{{ $category->name }}</a>
+                <a href="{{ route('product.List', ['id' => $category->id]) }}" class="vnav-drawer-link {{ (string) $routeCategoryId === (string) $category->id ? 'is-current' : '' }}" @if ((string) $routeCategoryId === (string) $category->id) aria-current="page" @endif>{{ $category->name }}</a>
             @endforeach
         @endforelse
 

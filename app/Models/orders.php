@@ -150,7 +150,7 @@ class orders extends Model
     }
     public function orderDiscounts()
     {
-        return $this->hasMany(orderDiscounts::class);
+        return $this->hasMany(orderDiscounts::class, 'order_id');
 
     }
     public function orderItems()
@@ -205,6 +205,10 @@ class orders extends Model
                 DB::rollBack();
             }
 
+            if ($e->getMessage() === 'unavailable') {
+                return ['success' => false, 'message' => 'unavailable'];
+            }
+
             return ['success' => false, 'message' => 'Failed to add order items: '.$e->getMessage()];
         }
     }
@@ -220,9 +224,9 @@ class orders extends Model
                 throw new \Exception('Invalid item quantity.');
             }
 
-            $product = products::with(['category', 'type'])->find($productsId);
+            $product = products::with(['category', 'type', 'season'])->find($productsId);
             if (! $product || ! $product->isSellable()) {
-                throw new \Exception('This product is no longer available.');
+                throw new \RuntimeException('unavailable');
             }
 
             $productItem = productItems::where('products_id', $productsId)
@@ -231,7 +235,7 @@ class orders extends Model
                 ->first();
 
             if (! $productItem) {
-                throw new \Exception('Product item not found.');
+                throw new \RuntimeException('unavailable');
             }
 
             if ($productItem->quantity < $quantity) {

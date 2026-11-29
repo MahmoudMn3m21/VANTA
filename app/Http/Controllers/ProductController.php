@@ -600,14 +600,11 @@ class ProductController extends Controller
         $stock_status = count($stockStatuses) === 1 ? $stockStatuses[0] : null;
         if ($stock_status === 'in_stock') {
             $query->whereHas('productItems', function ($q) {
-                $q->where('quantity', '>', 0);
+                $this->whereQuantityPositive($q);
             });
         } elseif ($stock_status === 'out_of_stock') {
-            $query->where(function ($q) {
-                $q->whereDoesntHave('productItems')
-                  ->orWhereHas('productItems', function ($q2) {
-                      $q2->where('quantity', '<=', 0);
-                  });
+            $query->whereDoesntHave('productItems', function ($q) {
+                $this->whereQuantityPositive($q);
             });
         }
 
@@ -682,6 +679,16 @@ class ProductController extends Controller
     /**
      * @return array<int, string>
      */
+    protected function whereQuantityPositive($query): void
+    {
+        $driver = $query->getConnection()->getDriverName();
+        $cast = $driver === 'sqlite'
+            ? 'CAST(quantity AS REAL)'
+            : 'CAST(quantity AS DECIMAL(12,2))';
+
+        $query->whereRaw($cast.' > 0');
+    }
+
     protected function filterValues(Request $request, string $key): array
     {
         $value = $request->input($key);

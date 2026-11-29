@@ -69,7 +69,7 @@ class shoppingCart extends Model
     protected function getCartItems($userId)
     {
         if ($userId) {
-            return $this->with(['product.category', 'product.type'])->where('user_id', $userId)->get();
+            return $this->with(['product.category', 'product.type', 'product.season', 'productItems'])->where('user_id', $userId)->get();
         }
 
         return self::getGuestCartItems();
@@ -79,13 +79,37 @@ class shoppingCart extends Model
     protected function calculateSubtotal($items)
     {
         $total = 0;
+        $sizeIds = [];
 
         foreach ($items as $item) {
-            $product = is_object($item) && isset($item->product) && is_object($item->product)
-                ? $item->product
-                : products::query()->with(['category', 'type'])->find(is_array($item) ? ($item['product_id'] ?? null) : ($item->products_id ?? $item->product_id ?? null));
+            if ($item instanceof self) {
+                continue;
+            }
 
-            if (! $product || ! $product->isSellable()) {
+            $sizeId = is_array($item) ? ($item['size_id'] ?? null) : null;
+            if ($sizeId) {
+                $sizeIds[] = $sizeId;
+            }
+        }
+
+        $variantsById = $sizeIds === []
+            ? collect()
+            : productItems::query()->whereIn('id', array_unique($sizeIds))->get()->keyBy('id');
+
+        foreach ($items as $item) {
+            if ($item instanceof self) {
+                $product = $item->product;
+                $variant = $item->productItems;
+            } elseif (is_array($item)) {
+                $product = ! empty($item['product_id'])
+                    ? products::query()->with(['category', 'type', 'season'])->find($item['product_id'])
+                    : null;
+                $variant = $variantsById->get($item['size_id'] ?? null);
+            } else {
+                continue;
+            }
+
+            if (! self::isPurchasable($product, $variant)) {
                 continue;
             }
 
@@ -106,6 +130,104 @@ class shoppingCart extends Model
         return $amount - ($amount * $promoPercent / 100);
     }
 
+
+    public static function isPurchasable($product, $variant): bool
+    {
+        return $product instanceof products
+            && $product->isSellable()
+            && $variant instanceof productItems
+            && (int) $variant->products_id === (int) $product->id;
+    }
+
+    public static function purchasableLineCount(?int $userId = null): int
+    {
+        if ($userId) {
+            return self::query()
+                ->with(['product.category', 'product.type', 'product.season', 'productItems'])
+                ->where('user_id', $userId)
+                ->get()
+                ->filter(function (self $line) {
+                    $variant = $line->productItems;
+                    if ($variant && (int) $variant->products_id !== (int) $line->products_id) {
+                        $variant = null;
+                    }
+
+                    return self::isPurchasable($line->product, $variant);
+                })
+                ->count();
+        }
+
+        return self::guestLines()->filter(fn ($line) => empty($line->isUnavailable))->count();
+    }
+
+    public static function hasUnavailableLines(?int $userId = null): bool
+    {
+        if ($userId) {
+            $lines = self::query()
+                ->with(['product.category', 'product.type', 'product.season', 'productItems'])
+                ->where('user_id', $userId)
+                ->get();
+
+            foreach ($lines as $line) {
+                $variant = $line->productItems;
+                if ($variant && (int) $variant->products_id !== (int) $line->products_id) {
+                    $variant = null;
+                }
+                if (! self::isPurchasable($line->product, $variant)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        return self::guestLines()->contains(fn ($line) => ! empty($line->isUnavailable));
+    }
+
+    public static function guestLines()
+    {
+        $sessionCart = session()->get('cart', []);
+        $combined = [];
+
+        foreach (is_array($sessionCart) ? $sessionCart : [] as $item) {
+            if (! is_array($item)) {
+                continue;
+            }
+
+            $key = ($item['product_id'] ?? '').'_'.($item['size_id'] ?? '');
+            if (! isset($combined[$key])) {
+                $combined[$key] = $item;
+                $combined[$key]['key'] = $key;
+            } else {
+                $combined[$key]['quantity'] = (int) ($combined[$key]['quantity'] ?? 0) + (int) ($item['quantity'] ?? 0);
+            }
+        }
+
+        $productIds = collect($combined)->pluck('product_id')->filter()->unique()->all();
+        $sizeIds = collect($combined)->pluck('size_id')->filter()->unique()->all();
+        $productsById = products::with(['productImages', 'category', 'type', 'season'])->whereIn('id', $productIds)->get()->keyBy('id');
+        $variantsById = productItems::query()->whereIn('id', $sizeIds)->get()->keyBy('id');
+        $lines = collect();
+
+        foreach ($combined as $key => $item) {
+            $product = $productsById->get($item['product_id'] ?? null);
+            $variant = $variantsById->get($item['size_id'] ?? null);
+            if ($variant && (int) $variant->products_id !== (int) ($item['product_id'] ?? 0)) {
+                $variant = null;
+            }
+
+            $lines->push((object) [
+                'product' => $product,
+                'quantity' => (int) ($item['quantity'] ?? 0),
+                'size_id' => $item['size_id'] ?? null,
+                'key' => $item['key'] ?? $key,
+                'name' => $item['name'] ?? null,
+                'isUnavailable' => ! self::isPurchasable($product, $variant),
+            ]);
+        }
+
+        return $lines;
+    }
 
     public static function getCartItemsByUserId($userId)
     {

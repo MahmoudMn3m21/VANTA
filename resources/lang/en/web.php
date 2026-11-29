@@ -127,6 +127,7 @@ return [
   'select_rating' => 'Please select a star rating',
   'review_requires_purchase' => 'You can review a product only after a completed purchase.',
   'review_submitted' => 'Review submitted.',
+  'review_already_submitted' => 'You have already reviewed this product.',
   'add_to_favorites' => 'Add to favorites',
   'remove_from_favorites' => 'Remove from favorites',
 ];
