@@ -91,12 +91,7 @@ if (toastTrigger) {
   const scrollToStart = () => {
     const { max } = scrollOffset()
     const left = isRtl() && track.scrollLeft < 0 ? 0 : (isRtl() ? max : 0)
-    const first = track.querySelector('.collection-slide')
-    if (first) {
-      first.scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' })
-      return
-    }
-    track.scrollTo({ left: left, behavior: 'smooth' })
+    track.scrollTo({ left, behavior: 'smooth' })
   }
 
   let autoTimer = null
