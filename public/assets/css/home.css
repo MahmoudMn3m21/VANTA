@@ -270,7 +270,40 @@
 .home-feature-grid:not([data-count="1"]) > :first-child .image-wrapper {
     flex: 1;
     aspect-ratio: auto;
-    min-height: 28rem;
+    min-height: min(68vh, 44rem);
+}
+
+.home-feature-grid:not([data-count="1"]) > :first-child .product-img {
+    transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-reveal:not(.is-in) .home-feature-grid:not([data-count="1"]) > :first-child .product-img {
+    transform: scale(1.045);
+}
+
+.home-index {
+    padding: clamp(3rem, 6vw, 5.5rem) clamp(1.15rem, 4vw, 4rem);
+}
+
+.home-index-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.75rem 2.25rem;
+    margin-top: 1.35rem;
+}
+
+.storefront-body .home-index-row a {
+    color: #f5f5f5;
+    font-family: var(--font-display, "El Messiri", serif);
+    font-size: clamp(1.85rem, 3.6vw, 3.2rem);
+    line-height: 1.05;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.storefront-body .home-index-row a:hover {
+    color: #c8b8a2;
 }
 
 .home-feature-grid[data-count="1"] {
@@ -288,7 +321,7 @@
 }
 
 .home-page .collection-slide {
-    flex-basis: calc((100% - 3rem) / 4);
+    flex-basis: calc((100% - 2rem) / 3);
 }
 
 .home-page .custom-ctrl {
@@ -406,6 +439,10 @@
         min-height: 0;
     }
 
+    .home-feature-grid > :nth-child(n+9) {
+        display: none;
+    }
+
     .home-page .collection-slide {
         flex-basis: calc((100% - 1rem) / 2.15);
     }
@@ -413,29 +450,27 @@
 
 @media (max-width: 767.98px) {
     .home-hero {
-        min-height: 0;
-        display: block;
+        min-height: 100svh;
+        display: flex;
+        align-items: flex-end;
     }
 
     .home-hero-media {
-        position: relative;
-        height: 78svh;
-    }
-
-    .home-hero-scrim {
-        background: linear-gradient(to top, rgba(16, 16, 16, 0.28), transparent 40%);
+        position: absolute;
+        inset: 0;
+        height: auto;
     }
 
     .home-hero-copy {
         width: 100%;
-        padding: 1.6rem 1.15rem 0.4rem;
-        color: var(--text, #f5f5f5);
+        padding: 1.6rem 1.15rem 1.8rem;
+        color: #fff;
     }
 
     .home-hero-copy h1 {
         font-size: clamp(2.5rem, 12vw, 3.5rem);
         line-height: 1.02;
-        color: var(--text, #f5f5f5);
+        color: #fff;
     }
 
     .home-hero-lead {
@@ -479,7 +514,8 @@
 
     .home-hero-media img,
     .home-panel-media img,
-    .home-page .product-card .image-wrapper img {
+    .home-page .product-card .image-wrapper img,
+    .home-reveal:not(.is-in) .home-feature-grid:not([data-count="1"]) > :first-child .product-img {
         animation: none;
         transition: none;
         transform: none;

@@ -69,6 +69,14 @@
             return;
         }
         var nextUrl = cleanUrl(url);
+        var place = window.storefrontPlace;
+        if (place) {
+            place.cancel();
+            if (push) {
+                place.save();
+            }
+            place.hold();
+        }
         if (abort) {
             abort.abort();
         }
@@ -90,10 +98,14 @@
             var doc = new DOMParser().parseFromString(html, 'text/html');
             var next = doc.querySelector(rootSelector);
             if (!next) {
+                if (place) {
+                    place.release();
+                }
                 window.location.href = nextUrl;
                 return;
             }
             var title = next.getAttribute('data-page-title');
+            var savedPlace = (!push && !shouldScroll && place) ? place.read() : null;
             hideOpenUi();
             root.replaceWith(next);
             markListingImages(next);
@@ -107,8 +119,16 @@
                 var header = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--header-offset')) || 108;
                 var top = next.getBoundingClientRect().top + window.scrollY - header - 8;
                 window.scrollTo({ top: Math.max(0, top), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+            } else if (!push && place) {
+                place.restore(typeof savedPlace === 'number' ? savedPlace : undefined);
+            }
+            if (place) {
+                place.release();
             }
         }).catch(function (error) {
+            if (window.storefrontPlace) {
+                window.storefrontPlace.release();
+            }
             if (error && error.name === 'AbortError') {
                 return;
             }

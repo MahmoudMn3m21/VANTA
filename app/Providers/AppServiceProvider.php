@@ -81,7 +81,7 @@ class AppServiceProvider extends ServiceProvider
                 ->sellable()
                 ->where('is_highest', 1)
                 ->orderByDesc('name')
-                ->limit(8)
+                ->limit(9)
                 ->get();
             $latestProducts = products::with($with)
                 ->sellable()

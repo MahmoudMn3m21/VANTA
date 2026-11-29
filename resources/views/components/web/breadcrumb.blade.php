@@ -8,7 +8,7 @@
                     <li class="breadcrumb-item active" aria-current="page">{{ $item['label'] }}</li>
                 @else
                     <li class="breadcrumb-item">
-                        <a href="{{ $item['url'] }}" class="text-decoration-none">{{ $item['label'] }}</a>
+                        <a href="{{ $item['url'] }}" class="text-decoration-none" data-return-back>{{ $item['label'] }}</a>
                     </li>
                 @endif
             @endforeach

@@ -27,7 +27,7 @@
         @endif
 
         <a href="{{ $productUrl }}" class="product-card-image-link">
-            <img src="{{ $image }}" class="{{ $imageClass }}" alt="{{ $product->name }}" loading="lazy" decoding="async" data-fallback="{{ $fallbackImage }}" onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback){this.src=this.dataset.fallback}else{this.style.visibility='hidden'}">
+            <img src="{{ $image }}" class="{{ $imageClass }}" alt="{{ $product->name }}" loading="lazy" decoding="async" data-fallback="{{ $fallbackImage }}" onerror="if(this.dataset.fallback&&this.src!==this.dataset.fallback){this.src=this.dataset.fallback}">
         </a>
 
         @if ($showCartOverlay)

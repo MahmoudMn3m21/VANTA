@@ -64,7 +64,7 @@
     display: flex;
     align-items: center;
     gap: 0.65rem;
-    min-height: 42px;
+    min-height: 44px;
     padding: 0.4rem 0.65rem;
     color: #a3a3a3;
     text-decoration: none;
@@ -72,9 +72,15 @@
 }
 
 .account-nav-link:hover,
-.account-nav-link.active {
+.account-nav-link.active,
+.account-nav-link:focus-visible {
     color: #f5f5f5;
     background: #222222;
+}
+
+.account-nav-link:focus-visible {
+    outline: 1px solid #c8b8a2;
+    outline-offset: 2px;
 }
 
 .account-nav-link.active {

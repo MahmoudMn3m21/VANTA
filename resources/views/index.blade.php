@@ -6,6 +6,10 @@
     $featuredProducts = $featuredProducts ?? collect();
     $latestProducts = $latestProducts ?? collect();
     $closeLine = $branding->tagline() ?: $branding->siteName();
+    $categoryIndex = collect($departments)
+        ->flatMap(fn ($department) => collect($department['columns'] ?? [])->flatMap(fn ($column) => $column['links'] ?? []))
+        ->unique('name')
+        ->values();
 @endphp
 
 <div class="home-page">
@@ -83,6 +87,15 @@
                     </a>
                 @endforeach
             </div>
+        </section>
+    @elseif ($categoryIndex->count() >= 2)
+        <section class="home-index home-reveal" aria-label="{{ __('web.category') }}">
+            <p class="home-kicker">{{ __('web.category') }}</p>
+            <nav class="home-index-row">
+                @foreach ($categoryIndex as $link)
+                    <a href="{{ $link['url'] }}">{{ $link['name'] }}</a>
+                @endforeach
+            </nav>
         </section>
     @endif
 

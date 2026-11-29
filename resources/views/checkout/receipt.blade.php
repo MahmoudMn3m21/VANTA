@@ -111,7 +111,7 @@
                     <a href="{{ $invoiceUrl }}" class="bag-ghost" target="_blank">{{ __('confirmation.download_invoice') }}</a>
                 @endif
 
-                <a href="{{ route('product.List') }}" class="bag-ghost">{{ __('confirmation.back_shop') }}</a>
+                <a href="{{ route('product.List') }}" class="bag-ghost" data-return-back>{{ __('confirmation.back_shop') }}</a>
             </div>
         </div>
     </div>
