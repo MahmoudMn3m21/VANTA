@@ -50,11 +50,24 @@ class PdfService
     {
         $subtotal = (float) $order->orderItems->sum('price');
         $delivery = $order->resolvedDeliveryFee();
-        $discountPercent = (float) ($order->discountCodes->discount_percentage ?? 0);
-        $discountAmount = round($subtotal * ($discountPercent / 100), 2);
         $grandTotal = (float) $order->total_amount;
 
-        return compact('subtotal', 'delivery', 'discountPercent', 'discountAmount', 'grandTotal');
+        if (! $order->relationLoaded('orderDiscounts') && $order->exists) {
+            $order->load('orderDiscounts');
+        }
+
+        $discountAmount = 0.0;
+        if ($order->relationLoaded('orderDiscounts')) {
+            $discountAmount = round((float) $order->orderDiscounts->sum(
+                fn ($row) => (float) ($row->discount_amount ?? 0)
+            ), 2);
+        }
+
+        if ($discountAmount < 0) {
+            $discountAmount = 0.0;
+        }
+
+        return compact('subtotal', 'delivery', 'discountAmount', 'grandTotal');
     }
 
     public function saveInvoice(orders $order, ?string $locale = null): string
@@ -205,7 +218,7 @@ class PdfService
 
         if ($order->exists) {
             $order->loadMissing([
-                'user', 'guestUser', 'discountCodes', 'cities', 'address',
+                'user', 'guestUser', 'discountCodes', 'orderDiscounts', 'cities', 'address',
                 'orderItems.product.productImages', 'payments',
             ]);
         }
@@ -353,6 +366,9 @@ class PdfService
         $order->setRelation('payments', collect([$payment]));
         $order->setRelation('cities', $city);
         $order->setRelation('discountCodes', $discount);
+        $order->setRelation('orderDiscounts', collect([
+            (object) ['discount_amount' => $discountAmount],
+        ]));
         $order->setRelation('address', $address);
         $order->setRelation('user', $user);
         $order->setRelation('guestUser', null);

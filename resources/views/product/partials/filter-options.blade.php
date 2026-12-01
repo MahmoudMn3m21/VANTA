@@ -14,18 +14,32 @@
             $group['key'] === 'season' => 'season_id',
             default => $group['key'],
         };
-        $selected = array_slice($selectedValues[$field] ?? [], 0, 1);
+        $isSize = ($group['key'] ?? '') === 'size';
+        $selected = $isSize
+            ? array_map('strval', $selectedValues[$field] ?? [])
+            : array_slice($selectedValues[$field] ?? [], 0, 1);
         $choices = $group['kind'] === 'stock'
             ? [
                 ['value' => 'in_stock', 'label' => __('web.in_stock')],
                 ['value' => 'out_of_stock', 'label' => __('web.out_of_stock')],
             ]
             : $group['choices'];
+
+        if ($isSize) {
+            $known = collect($choices)->pluck('value')->map(fn ($value) => (string) $value)->all();
+            foreach ($selected as $value) {
+                if (! in_array((string) $value, $known, true)) {
+                    $choices[] = ['value' => (string) $value, 'label' => (string) $value];
+                    $known[] = (string) $value;
+                }
+            }
+        }
     @endphp
     @foreach ($choices as $choice)
         @php $isSelected = in_array((string) $choice['value'], $selected, true); @endphp
         <label class="plp-filter-option">
-            <input class="plp-filter-option-input" type="radio" name="{{ $field }}" value="{{ $choice['value'] }}" @checked($isSelected)>
+            <input class="plp-filter-option-input" type="{{ $isSize ? 'checkbox' : 'radio' }}"
+                   name="{{ $isSize ? 'size[]' : $field }}" value="{{ $choice['value'] }}" @checked($isSelected)>
             <span>{{ $choice['label'] }}</span>
         </label>
     @endforeach

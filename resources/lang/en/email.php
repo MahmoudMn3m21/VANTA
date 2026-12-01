@@ -24,6 +24,7 @@ return [
     'invoice' => 'See Your Invoice',
     'money' => ':amount LE',
     'footer' => 'Questions? Write to us at',
+    'footer_brand' => 'Questions? Contact VANTA.',
     'contact_reply_subject' => 'We received your message — :site',
     'contact_reply_preheader' => 'Thank you for contacting :site.',
     'contact_reply_body' => 'Thank you for reaching out. We have received your message and will get back to you shortly.',

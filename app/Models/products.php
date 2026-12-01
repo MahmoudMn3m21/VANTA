@@ -80,6 +80,17 @@ class products extends Model
         return round($price - ($price * $sale / 100), 2);
     }
 
+    /**
+     * Fixed SQL expression for catalogue filtering and sorting.
+     *
+     * This must remain mathematically aligned with discountedUnitPrice().
+     * The products table is queried without an alias in the catalogue query.
+     */
+    public static function effectivePriceSql(): string
+    {
+        return 'ROUND(products.price - (products.price * COALESCE(products.sale, 0) / 100), 2)';
+    }
+
  // Define the relationship with the User model
  public function category()
  {

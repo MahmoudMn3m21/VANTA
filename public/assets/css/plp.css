@@ -229,6 +229,7 @@
 }
 
 .plp-price-apply,
+.plp-size-apply,
 .btn-filter.apply {
     min-height: 42px;
     border: 0;
@@ -241,12 +242,14 @@
     text-transform: uppercase;
 }
 
-.plp-price-apply {
+.plp-price-apply,
+.plp-size-apply {
     width: 100%;
     margin-top: 0.45rem;
 }
 
 .plp-price-apply:hover,
+.plp-size-apply:hover,
 .btn-filter.apply:hover {
     background: #c8b8a2;
     color: #101010;
@@ -607,6 +610,7 @@
 .plp-filter-chip:focus-visible,
 .filter-section-toggle:focus-visible,
 .plp-price-apply:focus-visible,
+.plp-size-apply:focus-visible,
 .btn-filter:focus-visible,
 .price-inputs input:focus-visible,
 .filter-section input[type="number"]:focus-visible {
@@ -619,6 +623,7 @@
 [dir="rtl"] .plp-filter-check,
 [dir="rtl"] .plp-filter-open,
 [dir="rtl"] .plp-price-apply,
+[dir="rtl"] .plp-size-apply,
 [dir="rtl"] .btn-filter,
 [dir="rtl"] .plp-empty-state .btn {
     letter-spacing: 0;

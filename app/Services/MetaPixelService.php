@@ -29,10 +29,7 @@ class MetaPixelService
 
     public function productValue(products $product): float
     {
-        $price = (float) ($product->price ?? 0);
-        $sale = (float) ($product->sale ?? 0);
-
-        return round($price - ($price * $sale / 100), 2);
+        return $product->discountedUnitPrice();
     }
 
     public function customData(array $contents, float $value, ?string $eventId = null): array

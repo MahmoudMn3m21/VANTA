@@ -24,6 +24,7 @@ return [
     'invoice' => 'شوف فاتورتك',
     'money' => ':amount جنيه',
     'footer' => 'لأي استفسار راسلنا على',
+    'footer_brand' => 'لأي استفسار تواصل مع VANTA.',
     'contact_reply_subject' => 'استلمنا رسالتك — :site',
     'contact_reply_preheader' => 'شكراً لتواصلك مع :site.',
     'contact_reply_body' => 'شكراً لتواصلك معنا. استلمنا رسالتك وسنرد عليك قريباً.',

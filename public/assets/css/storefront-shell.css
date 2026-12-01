@@ -1132,6 +1132,24 @@ form.product-fav-form:has(.product-page-fav) {
     text-transform: uppercase;
 }
 
+.product-card-sizes {
+    margin-block: 0.2rem 0;
+    color: var(--muted);
+    font-size: 0.72rem;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+.product-card-sizes.is-out-of-stock {
+    font-weight: 600;
+}
+
+[dir="rtl"] .product-card-sizes {
+    letter-spacing: 0;
+}
+
 [dir="rtl"] .product-card-catalog {
     letter-spacing: 0;
     text-transform: none;
@@ -2006,4 +2024,345 @@ body.storefront-confirm-open {
 .info-form button:focus {
     background: #c8b8a2;
     color: #101010;
+}
+
+/* ---------------------------------------------------------------
+   Contact page — editorial layout (Phase B)
+   Logical properties keep the layout correct in LTR and RTL.
+   --------------------------------------------------------------- */
+
+.contact-page {
+    width: min(1180px, calc(100% - 2rem));
+    margin-inline: auto;
+    padding-block: clamp(2.5rem, 5vw, 4.5rem) clamp(3.5rem, 7vw, 6rem);
+}
+
+.contact-hero {
+    max-width: 640px;
+}
+
+.contact-kicker {
+    margin: 0 0 0.75rem;
+    color: #c8b8a2;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.contact-title {
+    margin: 0 0 1rem;
+    color: #f5f5f5;
+    font-family: "El Messiri", Cairo, serif;
+    font-size: clamp(2.4rem, 5.5vw, 4rem);
+    font-weight: 600;
+    line-height: 1.05;
+}
+
+.contact-lead {
+    margin: 0;
+    max-width: 56ch;
+    color: #a3a3a3;
+    font-size: 1rem;
+    line-height: 1.8;
+}
+
+.contact-grid {
+    display: grid;
+    gap: clamp(2rem, 5vw, 4rem);
+    margin-block-start: clamp(2.5rem, 6vw, 4.5rem);
+    align-items: start;
+}
+
+@media (min-width: 992px) {
+    .contact-grid {
+        grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+        gap: clamp(2.5rem, 5vw, 5rem);
+    }
+}
+
+.contact-section-title {
+    margin: 0 0 1.25rem;
+    color: #f5f5f5;
+    font-family: "El Messiri", Cairo, serif;
+    font-size: clamp(1.3rem, 2vw, 1.6rem);
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.contact-channel-list {
+    margin: 0;
+    padding: 0;
+    border-block-start: 1px solid #353535;
+}
+
+.contact-channel {
+    display: grid;
+    gap: 0.3rem;
+    padding-block: 1.05rem;
+    border-block-end: 1px solid #353535;
+}
+
+.contact-channel dt {
+    color: #a3a3a3;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.contact-channel dd {
+    margin: 0;
+    color: #f5f5f5;
+    font-size: 1.02rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    text-align: start;
+}
+
+.contact-channel a {
+    display: inline-block;
+    padding-block: 0.4rem;
+    color: #f5f5f5;
+    text-decoration: none;
+    border-block-end: 1px solid transparent;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.contact-channel a:hover,
+.contact-channel a:focus-visible {
+    color: #c8b8a2;
+    border-block-end-color: #c8b8a2;
+}
+
+.contact-social {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-block-start: 0.2rem;
+}
+
+.contact-social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    color: #a3a3a3;
+    border: 1px solid #353535;
+    border-radius: 3px;
+    transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.contact-social-link:hover,
+.contact-social-link:focus-visible {
+    color: #c8b8a2;
+    border-color: #c8b8a2;
+}
+
+.contact-social-link:focus-visible {
+    outline: 2px solid #c8b8a2;
+    outline-offset: 2px;
+}
+
+.contact-aside-note {
+    margin-block-start: 1.25rem;
+    margin-block-end: 0;
+    color: #a3a3a3;
+    font-size: 0.86rem;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.contact-form-panel {
+    padding: clamp(1.25rem, 3.2vw, 2.75rem);
+    background: #222222;
+    border: 1px solid #353535;
+    border-radius: 4px;
+}
+
+.contact-form-intro {
+    margin: -0.5rem 0 1.5rem;
+    color: #a3a3a3;
+    font-size: 0.92rem;
+    line-height: 1.7;
+}
+
+.contact-form {
+    display: grid;
+    gap: 1.1rem;
+}
+
+.contact-row {
+    display: grid;
+    gap: 1.1rem;
+}
+
+@media (min-width: 768px) {
+    .contact-row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+.contact-field {
+    display: grid;
+    gap: 0.45rem;
+    min-width: 0;
+}
+
+.contact-field label {
+    color: #a3a3a3;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.contact-input {
+    width: 100%;
+    min-height: 48px;
+    padding: 0.7rem 0.9rem;
+    color: #f5f5f5;
+    background: #101010;
+    border: 1px solid #353535;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+    transition: border-color 0.2s ease;
+}
+
+.contact-input::placeholder {
+    color: #8a8a8a;
+    opacity: 1;
+}
+
+.contact-input:hover {
+    border-color: #4a4a4a;
+}
+
+.contact-input:focus-visible {
+    border-color: #c8b8a2;
+    outline: 2px solid #c8b8a2;
+    outline-offset: 2px;
+}
+
+.contact-input.is-invalid,
+.contact-input[aria-invalid="true"] {
+    border-color: #c45c4a;
+}
+
+.contact-input.is-invalid:focus-visible,
+.contact-input[aria-invalid="true"]:focus-visible {
+    outline-color: #c45c4a;
+}
+
+textarea.contact-input {
+    min-height: 180px;
+    resize: vertical;
+}
+
+.contact-field-error {
+    margin: 0;
+    color: #c45c4a;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.contact-error-summary {
+    margin-block-end: 1.25rem;
+    padding-inline-start: 0.9rem;
+    border-inline-start: 2px solid #c45c4a;
+}
+
+.contact-error-summary p {
+    margin: 0 0 0.35rem;
+    color: #f5f5f5;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.contact-error-summary ul {
+    margin: 0;
+    padding-inline-start: 1rem;
+    color: #c45c4a;
+    font-size: 0.85rem;
+    line-height: 1.6;
+}
+
+.contact-submit {
+    justify-self: start;
+    min-height: 50px;
+    padding-inline: 2.4rem;
+    color: #101010;
+    background: #f5f5f5;
+    border: 1px solid #f5f5f5;
+    border-radius: 3px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.contact-submit:hover {
+    color: #101010;
+    background: #c8b8a2;
+    border-color: #c8b8a2;
+}
+
+.contact-submit:focus-visible {
+    outline: 2px solid #c8b8a2;
+    outline-offset: 3px;
+}
+
+.contact-submit:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.contact-form-note {
+    margin: 0;
+    color: #a3a3a3;
+    font-size: 0.8rem;
+    line-height: 1.6;
+}
+
+[dir="rtl"] .contact-kicker,
+[dir="rtl"] .contact-channel dt,
+[dir="rtl"] .contact-field label,
+[dir="rtl"] .contact-submit {
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+@media (max-width: 991.98px) {
+    .contact-form-panel {
+        padding: clamp(1.15rem, 4vw, 1.75rem);
+    }
+}
+
+@media (max-width: 767.98px) {
+    .contact-page {
+        width: calc(100% - 1.6rem);
+        padding-block-start: 2rem;
+    }
+
+    .contact-submit {
+        justify-self: stretch;
+        width: 100%;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .contact-input {
+        font-size: 16px;
+    }
+
+    .contact-title {
+        font-size: clamp(2rem, 9vw, 2.6rem);
+    }
 }

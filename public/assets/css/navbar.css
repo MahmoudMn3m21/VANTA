@@ -300,7 +300,8 @@
 
 .vnav-drop-link.is-current,
 .vnav-fold-panel a.is-current,
-.vnav-drawer-link.is-current {
+.vnav-drawer-link.is-current,
+.vnav-drawer-main.is-current {
     color: #c8b8a2;
 }
 

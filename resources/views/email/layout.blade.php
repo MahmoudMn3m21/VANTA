@@ -1,7 +1,7 @@
 @php
     $emailDir = app()->getLocale() === 'ar' ? 'rtl' : 'ltr';
     $emailAlign = $emailDir === 'rtl' ? 'right' : 'left';
-    $emailSupport = config('hayah.admin_email') ?: 'support@truelabelegypt.com';
+    $emailSupport = app(\App\Services\BrandingService::class)->supportEmail();
 @endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $emailDir }}">
@@ -28,8 +28,12 @@
                     </tr>
                     <tr>
                         <td align="center" style="padding:8px 32px 28px;font-family:Tahoma,Arial,sans-serif;font-size:13px;line-height:1.6;color:#6b645b;">
-                            {{ __('email.footer') }}<br>
-                            <a href="mailto:{{ $emailSupport }}" style="color:#1b2740;text-decoration:none;">{{ $emailSupport }}</a>
+                            @if (filled($emailSupport))
+                                {{ __('email.footer') }}<br>
+                                <a href="mailto:{{ $emailSupport }}" style="color:#1b2740;text-decoration:none;">{{ $emailSupport }}</a>
+                            @else
+                                {{ __('email.footer_brand') }}
+                            @endif
                         </td>
                     </tr>
                 </table>

@@ -71,7 +71,7 @@
         <tr><td>{{ __('pdf.subtotal') }}</td><td>{{ number_format($totals['subtotal'], 2) }} {{ __('pdf.currency') }}</td></tr>
         @if ($totals['discountAmount'] > 0)
             <tr>
-                <td>{{ __('pdf.discount') }} @if($order->discountCodes)({{ $order->discountCodes->code }} {{ $totals['discountPercent'] }}%)@endif</td>
+                <td>{{ __('pdf.discount') }} @if($order->discountCodes)({{ $order->discountCodes->code }})@endif</td>
                 <td>-{{ number_format($totals['discountAmount'], 2) }} {{ __('pdf.currency') }}</td>
             </tr>
         @endif

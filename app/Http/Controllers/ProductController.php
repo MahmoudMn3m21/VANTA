@@ -481,10 +481,15 @@ class ProductController extends Controller
     public function productWebList(Request $request, CatalogFilterService $catalogFilters, $id = null)
     {
         $search = $request->input('search');
+        $search = is_string($search) ? trim($search) : '';
+        $search = mb_substr($search, 0, 100);
+        $search = trim($search);
+        $search = $search === '' ? null : $search;
+
         $typeIds = array_slice($this->filterValues($request, 'type_id'), 0, 1);
         $seasonIds = array_slice($this->filterValues($request, 'season_id'), 0, 1);
         $colors = array_slice($this->filterValues($request, 'color'), 0, 1);
-        $sizes = array_slice($this->filterValues($request, 'size'), 0, 1);
+        $sizes = $this->filterValues($request, 'size');
         $minPrice = $request->input('min_price');
         $maxPrice = $request->input('max_price');
         $stockStatuses = array_slice(array_values(array_intersect(
@@ -507,6 +512,8 @@ class ProductController extends Controller
             'productItems',
             'productImages',
         ])->sellable();
+
+        $effectivePriceSql = products::effectivePriceSql();
 
         $categoryName = null;
         $categories = collect();
@@ -541,11 +548,14 @@ class ProductController extends Controller
             }
         }
 
-        if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+        if ($search !== null) {
+            $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search).'%';
+
+            $query->where(function ($q) use ($like) {
+                $q->whereRaw("name LIKE ? ESCAPE '!'", [$like])
+                  ->orWhereRaw("description LIKE ? ESCAPE '!'", [$like]);
             });
+
             app(AnalyticsService::class)->recordSearch($request, $search);
         }
 
@@ -569,14 +579,14 @@ class ProductController extends Controller
             $minPrice = null;
             $maxPrice = null;
             if ($boundedBands !== []) {
-                $query->where(function ($q) use ($boundedBands) {
+                $query->where(function ($q) use ($boundedBands, $effectivePriceSql) {
                     foreach ($boundedBands as $band) {
-                        $q->orWhere(function ($inner) use ($band) {
+                        $q->orWhere(function ($inner) use ($band, $effectivePriceSql) {
                             if ($band['min'] !== null && $band['min'] !== '') {
-                                $inner->where('price', '>=', $band['min']);
+                                $inner->whereRaw($effectivePriceSql.' >= ?', [$band['min']]);
                             }
                             if ($band['max'] !== null && $band['max'] !== '') {
-                                $inner->where('price', '<=', $band['max']);
+                                $inner->whereRaw($effectivePriceSql.' <= ?', [$band['max']]);
                             }
                         });
                     }
@@ -584,21 +594,22 @@ class ProductController extends Controller
             }
         } else {
             if ($minPrice !== null && $minPrice !== '') {
-                $query->where('price', '>=', $minPrice);
+                $query->whereRaw($effectivePriceSql.' >= ?', [$minPrice]);
             }
             if ($maxPrice !== null && $maxPrice !== '') {
-                $query->where('price', '<=', $maxPrice);
+                $query->whereRaw($effectivePriceSql.' <= ?', [$maxPrice]);
             }
         }
 
         if ($sizes !== []) {
             $query->whereHas('productItems', function ($q) use ($sizes) {
                 $q->whereIn('size', $sizes);
+                $this->whereQuantityPositive($q);
             });
         }
 
         $stock_status = count($stockStatuses) === 1 ? $stockStatuses[0] : null;
-        if ($stock_status === 'in_stock') {
+        if ($stock_status === 'in_stock' && $sizes === []) {
             $query->whereHas('productItems', function ($q) {
                 $this->whereQuantityPositive($q);
             });
@@ -613,8 +624,8 @@ class ProductController extends Controller
         }
 
         match ($sort) {
-            'price_asc' => $query->orderBy('price'),
-            'price_desc' => $query->orderByDesc('price'),
+            'price_asc' => $query->orderByRaw($effectivePriceSql.' ASC')->orderBy('products.id'),
+            'price_desc' => $query->orderByRaw($effectivePriceSql.' DESC')->orderBy('products.id'),
             default => $query->orderByDesc('is_highest')->orderByDesc('created_at'),
         };
 
@@ -643,7 +654,6 @@ class ProductController extends Controller
 
         $types = Type::where('is_active', 1)->get();
         $seasons = Schema::hasTable('seasons') ? Season::where('is_active', 1)->orderBy('name')->get() : collect();
-        $maxProductPrice = products::sellable()->max('price');
         $filterBar = $catalogFilters->forStorefront();
         $type_id = count($typeIds) === 1 ? $typeIds[0] : null;
         $season_id = count($seasonIds) === 1 ? $seasonIds[0] : null;
@@ -661,7 +671,7 @@ class ProductController extends Controller
         $clearUrl = route('product.List', $listRouteParams);
 
         $viewData = compact(
-            'data', 'types', 'seasons', 'maxProductPrice', 'filterBar', 'priceBand', 'priceBands',
+            'data', 'types', 'seasons', 'filterBar', 'priceBand', 'priceBands',
             'id', 'categoryName', 'selectedCategories', 'search', 'type_id', 'typeIds', 'season_id', 'seasonIds', 'color', 'colors',
             'size', 'sizes', 'minPrice', 'maxPrice', 'stock_status', 'stockStatuses', 'onSale', 'sort',
             'listTitle', 'filterAction', 'clearUrl'

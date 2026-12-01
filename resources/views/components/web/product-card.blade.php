@@ -9,7 +9,7 @@
     $fallbackImage = $branding->placeholderProductUrl();
     $image = $branding->publicImageUrl($imagePath);
     $salePrice = $product->sale
-        ? $product->price - ($product->price * $product->sale / 100)
+        ? $product->discountedUnitPrice()
         : null;
     $discountAmount = $salePrice !== null ? $product->price - $salePrice : 0;
     $discountLabel = abs($discountAmount - round($discountAmount)) < 0.001
@@ -18,6 +18,12 @@
     $productUrl = filled($product->slug ?? null)
         ? route('product.slug', $product->slug)
         : route('product.show', $product->id);
+    $availableSizes = $product->productItems
+        ->filter(fn ($item) => (int) $item->quantity > 0)
+        ->pluck('size')
+        ->filter(fn ($size) => $size !== null && trim((string) $size) !== '')
+        ->unique()
+        ->values();
 @endphp
 
 <div {{ $attributes->merge(['class' => 'product-card h-100']) }}>
@@ -31,7 +37,7 @@
         </a>
 
         @if ($showCartOverlay)
-            <a href="{{ $productUrl }}" class="btn-cart-overlay" aria-label="{{ __('web.add_to_cart') }}">
+            <a href="{{ $productUrl }}" class="btn-cart-overlay" aria-label="{{ __('web.view_product', ['name' => $product->name]) }}">
                 <i class="bi bi-bag-plus-fill"></i>
             </a>
         @endif
@@ -55,16 +61,14 @@
         <h6 class="fw-bold mb-1 product-card-title">
             <a href="{{ $productUrl }}" class="product-card-name">{{ $product->name }}</a>
         </h6>
-        @php
-            $catalogMeta = collect([
-                $product->category->name ?? null,
-                $product->type->name ?? null,
-                $product->season->name ?? null,
-            ])->filter()->implode(' · ');
-        @endphp
-        @if ($catalogMeta !== '')
-            <div class="product-card-catalog small text-muted mb-1">{{ $catalogMeta }}</div>
-        @endif
+        <p class="product-card-sizes{{ $availableSizes->isEmpty() ? ' is-out-of-stock' : '' }}">
+            @if ($availableSizes->isNotEmpty())
+                <span class="visually-hidden">{{ __('web.available_sizes') }}:</span>
+                {{ $availableSizes->implode(' · ') }}
+            @else
+                {{ __('web.out_of_stock') }}
+            @endif
+        </p>
         <div class="d-flex align-items-center gap-2 flex-wrap">
             @if ($salePrice !== null)
                 <span class="price-current">{{ number_format($salePrice, 2) }} LE</span>

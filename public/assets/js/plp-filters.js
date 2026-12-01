@@ -142,6 +142,43 @@
             : null;
     }
 
+    function sizeSelectionLabel(toggle, group, count) {
+        if (!toggle) {
+            return '';
+        }
+        if (count === 1) {
+            var checked = group ? group.querySelector('input[name="size[]"]:checked') : null;
+            var text = checked && checked.closest('.plp-filter-option')
+                ? checked.closest('.plp-filter-option').querySelector('span')
+                : null;
+            return text ? text.textContent.trim() : (toggle.dataset.sizeLabelOne || '');
+        }
+        if (count === 2) {
+            return toggle.dataset.sizeLabelTwo || '';
+        }
+        if (count >= 11) {
+            return (toggle.dataset.sizeLabelEleven || '').replace(':count', String(count));
+        }
+        return (toggle.dataset.sizeLabelMany || '').replace(':count', String(count));
+    }
+
+    function updateSizeSelection(input) {
+        var group = input.closest('.dropdown') || input.closest('.filter-section');
+        if (!group) {
+            return;
+        }
+        var toggle = group.querySelector('.plp-filter-btn, .filter-section-toggle');
+        if (!toggle) {
+            return;
+        }
+        var label = toggle.querySelector('.plp-filter-btn-label, .filter-chosen-label');
+        var count = group.querySelectorAll('input[name="size[]"]:checked').length;
+        if (label) {
+            label.textContent = count > 0 ? sizeSelectionLabel(toggle, group, count) : (toggle.dataset.emptyLabel || '');
+        }
+        toggle.classList.toggle('is-active', count > 0);
+    }
+
     document.addEventListener('pointerdown', function (event) {
         var input = plpFilterOptionInput(event);
         if (!input || input.type !== 'radio') {
@@ -194,6 +231,10 @@
             return;
         }
         if (!input.classList || !input.classList.contains('plp-filter-option-input')) {
+            return;
+        }
+        if (input.type === 'checkbox' && input.name === 'size[]') {
+            updateSizeSelection(input);
             return;
         }
         var text = input.closest('.plp-filter-option') && input.closest('.plp-filter-option').querySelector('span')

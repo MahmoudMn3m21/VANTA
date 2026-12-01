@@ -1,47 +1,48 @@
 @php
     $locale = app()->getLocale();
 
-    function getProductFromCartItem($item)
-    {
-        if ($item instanceof \App\Models\shoppingCart) {
-            return $item->product;
-        } elseif (is_array($item)) {
-            return \App\Models\products::find($item['product_id']);
-        } elseif (is_object($item)) {
-            return \App\Models\products::find($item->product->id ?? null);
+    // Guarded: a Blade view may be rendered more than once per PHP process
+    // (notably in feature tests), and redeclaring these helpers is fatal.
+    if (! function_exists('getProductFromCartItem')) {
+        function getProductFromCartItem($item)
+        {
+            if ($item instanceof \App\Models\shoppingCart) {
+                return $item->product;
+            } elseif (is_array($item)) {
+                return \App\Models\products::find($item['product_id']);
+            } elseif (is_object($item)) {
+                return \App\Models\products::find($item->product->id ?? null);
+            }
+
+            return null;
         }
 
-        return null;
-    }
-
-    function getProductItemSize($item) {
-        $sizeId = is_array($item) ? ($item['size_id'] ?? null) : ($item->size_id ?? null);
-        $productItem = \App\Models\productItems::find($sizeId);
-        return $productItem?->size ?? '-';
-    }
-
-    function getCartQuantity($item) {
-        return $item instanceof \App\Models\shoppingCart
-            ? $item->quantity
-            : ($item->quantity ?? 1);
-    }
-
-    function getCartStock($item) {
-        if ($item instanceof \App\Models\shoppingCart) {
-            return max(0, (int) ($item->productItems->quantity ?? 0));
+        function getProductItemSize($item) {
+            $sizeId = is_array($item) ? ($item['size_id'] ?? null) : ($item->size_id ?? null);
+            $productItem = \App\Models\productItems::find($sizeId);
+            return $productItem?->size ?? '-';
         }
 
-        $sizeId = is_array($item) ? ($item['size_id'] ?? null) : ($item->size_id ?? null);
-        $productItem = \App\Models\productItems::find($sizeId);
+        function getCartQuantity($item) {
+            return $item instanceof \App\Models\shoppingCart
+                ? $item->quantity
+                : ($item->quantity ?? 1);
+        }
 
-        return max(0, (int) ($productItem->quantity ?? 0));
-    }
+        function getCartStock($item) {
+            if ($item instanceof \App\Models\shoppingCart) {
+                return max(0, (int) ($item->productItems->quantity ?? 0));
+            }
 
-    function getCartItemPrice($product, $quantity) {
-        $price = $product->price ?? 0;
-        $sale = $product->sale ?? 0;
-        $discounted = $price - ($price * $sale / 100);
-        return $discounted * $quantity;
+            $sizeId = is_array($item) ? ($item['size_id'] ?? null) : ($item->size_id ?? null);
+            $productItem = \App\Models\productItems::find($sizeId);
+
+            return max(0, (int) ($productItem->quantity ?? 0));
+        }
+
+        function getCartItemPrice($product, $quantity) {
+            return $product->discountedUnitPrice() * $quantity;
+        }
     }
 
     $isGuestCart = ! auth()->check();
@@ -204,9 +205,12 @@
                         </p>
                     @endif
                     <div class="bag-row bag-total">
-                        <span>{{ __('cart.total') }}</span>
+                        <span>{{ !empty($freeShippingQualifies) ? __('cart.total') : __('checkout.total_before_delivery') }}</span>
                         <span>LE {{ number_format($total, 2) }}</span>
                     </div>
+                    @if (empty($freeShippingQualifies))
+                        <p class="bag-note">{{ __('checkout.total_after_city') }}</p>
+                    @endif
                     @if ($hasUnavailable)
                         <p class="bag-unavailable">{{ __('cart.unavailable_checkout') }}</p>
                     @else

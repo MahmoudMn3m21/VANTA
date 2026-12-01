@@ -1,7 +1,5 @@
 (function () {
-    var SEARCH_DELAY = 400;
     var LOCK_MS = 8000;
-    var searchTimer = null;
 
     function formMethod(form) {
         var methodField = form.querySelector('input[name="_method"]');
@@ -39,6 +37,16 @@
         if (form.dataset.noDebounce === '1' || form.hasAttribute('data-no-debounce')) {
             return;
         }
+        var searchField = form.querySelector('#storefront-search');
+        if (searchField) {
+            var query = String(searchField.value || '').trim();
+            if (query === '') {
+                event.preventDefault();
+                searchField.focus();
+                return;
+            }
+            searchField.value = query;
+        }
         var method = formMethod(form);
         if (method === 'GET' || method === '') {
             return;
@@ -47,49 +55,6 @@
             event.preventDefault();
             return;
         }
-        if (searchTimer) {
-            clearTimeout(searchTimer);
-            searchTimer = null;
-        }
         lockForm(form);
     }, true);
-
-    var searchInput = document.querySelector('#searchModal .search-input-full');
-    if (!searchInput) {
-        return;
-    }
-
-    var searchForm = searchInput.closest('form');
-    if (!searchForm) {
-        return;
-    }
-
-    searchInput.addEventListener('input', function () {
-        var query = String(searchInput.value || '').trim();
-        if (searchTimer) {
-            clearTimeout(searchTimer);
-            searchTimer = null;
-        }
-        if (query.length < 2) {
-            return;
-        }
-        searchTimer = setTimeout(function () {
-            searchTimer = null;
-            if (searchForm.dataset.storefrontSubmitting === '1') {
-                return;
-            }
-            if (typeof searchForm.requestSubmit === 'function') {
-                searchForm.requestSubmit();
-            } else {
-                searchForm.submit();
-            }
-        }, SEARCH_DELAY);
-    });
-
-    searchForm.addEventListener('submit', function () {
-        if (searchTimer) {
-            clearTimeout(searchTimer);
-            searchTimer = null;
-        }
-    });
 })();

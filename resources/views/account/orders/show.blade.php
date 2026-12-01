@@ -30,9 +30,21 @@
                 </div>
             </div>
 
-            @if ($order->discountCodes)
+            @php
+                $discountAmount = round((float) $order->orderDiscounts->sum(
+                    fn ($row) => (float) ($row->discount_amount ?? 0)
+                ), 2);
+                if ($discountAmount < 0) {
+                    $discountAmount = 0.0;
+                }
+            @endphp
+            @if ($discountAmount > 0)
                 <p class="mb-0 small text-muted">
-                    {{ __('account.discount') }}: <strong>{{ $order->discountCodes->code }}</strong>
+                    {{ __('account.discount') }}
+                    @if ($order->discountCodes)
+                        ({{ $order->discountCodes->code }})
+                    @endif
+                    : <strong>-{{ number_format($discountAmount, 2) }} {{ __('account.currency') }}</strong>
                 </p>
             @endif
         </div>
@@ -49,16 +61,23 @@
                                 <th>{{ __('account.product') }}</th>
                                 <th>{{ __('account.size') }}</th>
                                 <th>{{ __('account.quantity') }}</th>
-                                <th>{{ __('account.price') }}</th>
+                                <th>{{ __('pdf.unit_price') }}</th>
+                                <th>{{ __('pdf.line_total') }}</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach ($order->orderItems as $item)
+                                @php
+                                    $quantity = (int) $item->quantity;
+                                    $lineTotal = (float) $item->price;
+                                    $unitPrice = round($lineTotal / max(1, $quantity), 2);
+                                @endphp
                                 <tr>
                                     <td>{{ $item->product->name ?? '—' }}</td>
                                     <td>{{ $item->size ?? '—' }}</td>
-                                    <td>{{ $item->quantity }}</td>
-                                    <td class="fw-semibold">{{ number_format($item->price, 2) }} {{ __('account.currency') }}</td>
+                                    <td>{{ $quantity }}</td>
+                                    <td>{{ number_format($unitPrice, 2) }} {{ __('account.currency') }}</td>
+                                    <td class="fw-semibold">{{ number_format($lineTotal, 2) }} {{ __('account.currency') }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -75,7 +94,19 @@
                         @if ($order->address->address_line2)
                             <p class="mb-1 text-muted">{{ $order->address->address_line2 }}</p>
                         @endif
-                        <p class="mb-1">{{ $order->address->city }} {{ $order->address->postal_code }}</p>
+                        @php
+                            $storedCity = trim((string) ($order->address->city ?? ''));
+                            $addressCityName = null;
+                            if ($order->cities && $storedCity !== '' && $storedCity === (string) $order->cities->id) {
+                                $addressCityName = $order->cities->name;
+                            } else {
+                                $addressCityName = $order->address->cityRecord()?->name;
+                                if (! $addressCityName && $storedCity !== '' && ! is_numeric($storedCity)) {
+                                    $addressCityName = $storedCity;
+                                }
+                            }
+                        @endphp
+                        <p class="mb-1">{{ $addressCityName ?: '—' }}@if (filled($order->address->postal_code)) {{ $order->address->postal_code }}@endif</p>
                         <p class="mb-1">{{ $order->address->country }}</p>
                         <p class="mb-0"><i class="fa-solid fa-phone me-1"></i>{{ $order->address->phone_number }}</p>
                     @else

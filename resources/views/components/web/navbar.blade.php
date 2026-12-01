@@ -124,7 +124,7 @@
     </div>
     <div class="vnav-drawer-body">
         <a href="{{ route('home') }}" class="vnav-drawer-main">{{ __('web.home') }}</a>
-        <a href="{{ route('product.List') }}" class="vnav-drawer-main">{{ __('web.footer_shop') }}</a>
+        <a href="{{ route('product.List') }}" class="vnav-drawer-main {{ $shopActive ? 'is-current' : '' }}" @if ($shopActive) aria-current="page" @endif>{{ __('web.footer_shop') }}</a>
         @forelse ($departments as $department)
             <div class="vnav-fold">
                 <button type="button" class="vnav-fold-btn" aria-expanded="false">
@@ -191,10 +191,9 @@
             <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
     </div>
-    <form method="POST" action="{{ route('product.List') }}" class="vnav-search-form">
-        @csrf
+    <form method="GET" action="{{ route('product.List') }}" class="vnav-search-form">
         <label class="visually-hidden" for="storefront-search">{{ __('web.search') }}</label>
-        <input id="storefront-search" type="search" name="search" class="search-input-full" placeholder="{{ __('web.search_placeholder') }}" autocomplete="off" required>
+        <input id="storefront-search" type="search" name="search" class="search-input-full" placeholder="{{ __('web.search_placeholder') }}" autocomplete="off" maxlength="100" required>
         <button type="submit" class="vnav-search-submit">{{ __('web.search') }}</button>
     </form>
 </div>

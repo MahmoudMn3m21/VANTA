@@ -18,7 +18,7 @@
             @php $heroMobileUrl = $branding->heroImageMobileUrl(); @endphp
             <img src="{{ $branding->heroImageUrl() }}" class="{{ $heroMobileUrl ? 'd-none d-md-block' : '' }}" alt="{{ $branding->siteName() }}" fetchpriority="high" decoding="async">
             @if ($heroMobileUrl)
-                <img src="{{ $heroMobileUrl }}" class="d-md-none" alt="" fetchpriority="high" decoding="async">
+                <img src="{{ $heroMobileUrl }}" class="d-md-none" alt="{{ $branding->siteName() }}" fetchpriority="high" decoding="async">
             @endif
             <div class="home-hero-scrim" aria-hidden="true"></div>
         </div>
@@ -30,7 +30,7 @@
             @endif
             <div class="home-hero-actions home-hero-item">
                 @forelse ($departments as $department)
-                    <a href="{{ $department['url'] }}" class="{{ $loop->first ? 'home-btn' : 'home-text-link' }}">{{ $department['shop_label'] }}</a>
+                    <a href="{{ $department['url'] }}" class="home-btn">{{ $department['shop_label'] }}</a>
                 @empty
                     <a href="{{ route('product.List') }}" class="home-btn">{{ __('web.discover') }}</a>
                 @endforelse

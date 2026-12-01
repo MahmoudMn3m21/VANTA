@@ -1,11 +1,17 @@
 @php
     $pageTitle = $listTitle.' | '.$branding->siteName();
+    $search = $search ?? null;
     $keepPath = $id && ! request()->has('category_id');
-    $filterUrlWithout = function (string $key, string $value) use ($id, $keepPath) {
+    $filterUrlWithout = function (string $key, string $value) use ($id, $keepPath, $search) {
         $params = request()->except(['page']);
+        if (filled($search ?? null)) {
+            $params['search'] = $search;
+        } else {
+            unset($params['search']);
+        }
         $current = collect((array) ($params[$key] ?? []))
             ->filter(fn ($item) => is_scalar($item) && trim((string) $item) !== '')
-            ->map(fn ($item) => (string) $item)
+            ->map(fn ($item) => trim((string) $item))
             ->reject(fn ($item) => $item === $value)
             ->values()
             ->all();
@@ -117,15 +123,18 @@
             @if (request('sort') && request('sort') !== 'newest')
                 <input type="hidden" name="sort" value="{{ request('sort') }}">
             @endif
-            @if (request()->filled('search'))
-                <input type="hidden" name="search" value="{{ request('search') }}">
+            @if (filled($search ?? null))
+                <input type="hidden" name="search" value="{{ $search }}">
             @endif
             @include('product.partials.filters', ['mode' => 'bar', 'idPrefix' => 'd'])
         </form>
 
         <div class="plp-toolbar-side">
             <form method="GET" action="{{ route('product.List', ($id && ! request()->has('category_id')) ? ['id' => $id] : []) }}" class="plp-sort-form">
-                @foreach (request()->except('sort', 'page') as $key => $value)
+                @if (filled($search ?? null))
+                    <input type="hidden" name="search" value="{{ $search }}">
+                @endif
+                @foreach (request()->except('sort', 'page', 'search') as $key => $value)
                     @foreach ((array) $value as $item)
                         @if (is_scalar($item) && $item !== '')
                             <input type="hidden" name="{{ is_array($value) ? $key.'[]' : $key }}" value="{{ $item }}">
@@ -209,8 +218,8 @@
                 @if (request('sort') && request('sort') !== 'newest')
                     <input type="hidden" name="sort" value="{{ request('sort') }}">
                 @endif
-                @if (request()->filled('search'))
-                    <input type="hidden" name="search" value="{{ request('search') }}">
+                @if (filled($search ?? null))
+                    <input type="hidden" name="search" value="{{ $search }}">
                 @endif
                 @include('product.partials.filters', ['mode' => 'stack', 'idPrefix' => 'm'])
                 <div class="filter-buttons p-3 border-top">

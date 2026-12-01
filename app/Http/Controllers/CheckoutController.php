@@ -504,37 +504,191 @@ class CheckoutController extends Controller
             return $this->lineTotal($item->product ?? null, (int) ($item->quantity ?? 1));
         });
 
-        $shipping = app(ShippingService::class);
-        $cityId = old('city');
-        $city = $cityId ? Cities::find($cityId) : null;
+        // Mirrors the cart page: an unusable session code is purged on render so
+        // it can never be re-submitted from the hidden field, including when
+        // JavaScript is unavailable. Valid codes are untouched.
+        $sessionPromo = session('promo_code');
+        if ($sessionPromo && ! discountCodes::findUsable($sessionPromo)) {
+            session()->forget('promo_code');
+        }
+
         $promoCode = old('promo_code') ?? session('promo_code');
+
+        $totals = $this->checkoutTotals((float) $subtotal, old('city'), $promoCode);
+
+        $checkoutToken = session('checkout_token') ?? Str::uuid()->toString();
+        session(['checkout_token' => $checkoutToken]);
+
+        return array_merge($totals, [
+            'cartItems' => $cartItems,
+            'checkoutToken' => $checkoutToken,
+        ]);
+    }
+
+    /**
+     * Authoritative checkout arithmetic, shared by the checkout page and the
+     * promo preview endpoint.
+     *
+     * A code is only ever resolved through discountCodes::findUsable() (the
+     * same lookup the cart page and order placement use) and every money
+     * operation goes through ShippingService, so the preview and the final
+     * order cannot drift apart.
+     */
+    protected function checkoutTotals(float $subtotal, $cityId, ?string $promoCode): array
+    {
+        $shipping = app(ShippingService::class);
+        $city = $cityId ? Cities::find($cityId) : null;
         $promo = $promoCode ? discountCodes::findUsable($promoCode) : null;
-        $discountPercent = $promo->discount_percentage ?? 0;
-        $subtotal = $shipping->money((float) $subtotal);
+        $discountPercent = (float) ($promo->discount_percentage ?? 0);
+
+        $subtotal = $shipping->money($subtotal);
         $discountAmount = $shipping->money($subtotal * ($discountPercent / 100));
         $merchandise = $shipping->merchandiseAfterDiscount($subtotal, $discountPercent);
         $cityPrice = (float) ($city->price ?? 0);
         $deliveryFee = $shipping->resolveFee($cityPrice, $merchandise);
         $total = $shipping->money($merchandise + $deliveryFee);
-        $freeShippingMin = $shipping->threshold();
-        $freeShippingQualifies = $shipping->qualifies($merchandise);
-        $freeShippingRemaining = $shipping->remainingUntilFree($merchandise);
 
-        $checkoutToken = session('checkout_token') ?? Str::uuid()->toString();
-        session(['checkout_token' => $checkoutToken]);
+        return [
+            'subtotal' => $subtotal,
+            'discountPercent' => $discountPercent,
+            'discountAmount' => $discountAmount,
+            'merchandise' => $merchandise,
+            'deliveryFee' => $deliveryFee,
+            'total' => $total,
+            'promoCode' => $promo?->code,
+            'freeShippingMin' => $shipping->threshold(),
+            'freeShippingQualifies' => $shipping->qualifies($merchandise),
+            'freeShippingRemaining' => $shipping->remainingUntilFree($merchandise),
+        ];
+    }
 
-        return compact(
-            'cartItems',
-            'subtotal',
-            'total',
-            'deliveryFee',
-            'discountPercent',
-            'discountAmount',
-            'checkoutToken',
-            'freeShippingMin',
-            'freeShippingQualifies',
-            'freeShippingRemaining'
-        );
+    /**
+     * Preview a promo code against the current cart.
+     *
+     * This endpoint is read-only with respect to orders, stock and
+     * order_discounts. It only records the customer's resolved choice in the
+     * session (the same `promo_code` key the cart page uses) so a page reload
+     * keeps showing the previewed discount. Any money value returned here is
+     * calculated server-side; the client never submits an amount.
+     */
+    public function previewPromo(Request $request)
+    {
+        $validated = $request->validate([
+            'promo_code' => ['nullable', 'string', 'max:50'],
+            'city' => ['nullable', 'integer', Cities::activeIdRule()],
+        ]);
+
+        $userId = Auth::check() ? Auth::id() : null;
+
+        if (shoppingCart::hasUnavailableLines($userId)) {
+            return $this->promoPreviewResponse(null, [
+                'ok' => false,
+                'state_valid' => false,
+                'message' => __('cart.unavailable_checkout'),
+            ], 422);
+        }
+
+        [$cartItems, $guestSubtotal] = $this->cartLinesForCheckout($userId);
+
+        if ($cartItems->isEmpty()) {
+            return $this->promoPreviewResponse(null, [
+                'ok' => false,
+                'state_valid' => false,
+                'message' => __('checkout.cart_empty'),
+            ], 422);
+        }
+
+        $subtotal = $guestSubtotal ?? $cartItems->sum(function ($item) {
+            return $this->lineTotal($item->product ?? null, (int) ($item->quantity ?? 1));
+        });
+
+        $cityId = $validated['city'] ?? null;
+        $code = trim((string) ($validated['promo_code'] ?? ''));
+
+        if ($code === '') {
+            session()->forget('promo_code');
+
+            return $this->promoPreviewResponse($this->checkoutTotals((float) $subtotal, $cityId, null), [
+                'ok' => true,
+                'state_valid' => true,
+                'code' => null,
+                'message' => __('checkout.promo_removed'),
+            ]);
+        }
+
+        $promo = discountCodes::findUsable($code);
+
+        if (! $promo) {
+            // An unusable attempt must not replace a code that is already applied.
+            // Totals are omitted so this cannot be read as a zero-discount success.
+            return $this->promoPreviewResponse(null, [
+                'ok' => false,
+                'state_valid' => false,
+                'message' => __('checkout.invalid_promo'),
+            ], 422);
+        }
+
+        session(['promo_code' => $code]);
+
+        $totals = $this->checkoutTotals((float) $subtotal, $cityId, $code);
+
+        return $this->promoPreviewResponse($totals, [
+            'ok' => true,
+            'state_valid' => true,
+            'code' => $promo->code,
+            'message' => __('checkout.promo_applied', [
+                'code' => $promo->code,
+                'amount' => number_format($totals['discountAmount'], 2),
+            ]),
+        ]);
+    }
+
+    /**
+     * Cart lines used by the preview, mirroring what the checkout page renders.
+     *
+     * @return array{0: \Illuminate\Support\Collection, 1: float|null}
+     */
+    protected function cartLinesForCheckout(?int $userId): array
+    {
+        if ($userId) {
+            return [
+                shoppingCart::with('product.productImages', 'productItems')
+                    ->where('user_id', $userId)
+                    ->get(),
+                null,
+            ];
+        }
+
+        return $this->buildGuestCartViewData();
+    }
+
+    protected function promoPreviewResponse(?array $totals, array $meta, int $status = 200)
+    {
+        $payload = [
+            'ok' => (bool) ($meta['ok'] ?? false),
+            'state_valid' => (bool) ($meta['state_valid'] ?? false),
+            'code' => $meta['code'] ?? null,
+            'message' => $meta['message'] ?? null,
+        ];
+
+        if ($totals !== null) {
+            $payload = array_merge($payload, [
+                'subtotal' => $totals['subtotal'],
+                'discount_percent' => $totals['discountPercent'],
+                'discount_amount' => $totals['discountAmount'],
+                'merchandise' => $totals['merchandise'],
+                'delivery_fee' => $totals['deliveryFee'],
+                'total' => $totals['total'],
+                'free_shipping' => [
+                    'threshold' => $totals['freeShippingMin'],
+                    'qualified' => $totals['freeShippingQualifies'],
+                    'remaining' => $totals['freeShippingRemaining'],
+                ],
+                'currency' => 'LE',
+            ]);
+        }
+
+        return response()->json($payload, $status);
     }
 
     protected function recordOrderDiscount($order, $promo, float $discountAmount): void

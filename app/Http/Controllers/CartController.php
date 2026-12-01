@@ -291,7 +291,7 @@ class CartController extends Controller
 
     private function featuredProducts()
     {
-        return products::with('productImages')
+        return products::with(['productImages', 'productItems'])
             ->sellable()
             ->orderByDesc('is_highest')
             ->orderByDesc('created_at')

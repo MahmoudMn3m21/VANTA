@@ -112,8 +112,6 @@
                 @else
                     @if (!empty($isGuestCheckout))
                         <p class="bag-note bag-span">{{ __('account.guest_checkout_hint') }}</p>
-                        <a href="{{ route('register', array_filter(['email' => $guestEmail ?? null, 'name' => $guestName ?? null])) }}" class="bag-primary">{{ __('account.create_account_to_track') }}</a>
-                        <a href="{{ route('login') }}" class="bag-ghost">{{ __('account.login') }}</a>
                     @endif
                 @endauth
 

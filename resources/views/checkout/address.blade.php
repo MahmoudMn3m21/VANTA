@@ -26,9 +26,7 @@
         <form action="{{ route('checkout.order') }}" method="POST" id="checkout-order-form">
             @csrf
             <input type="hidden" name="checkout_token" value="{{ $checkoutToken }}">
-            @if (session('promo_code'))
-                <input type="hidden" name="promo_code" value="{{ session('promo_code') }}">
-            @endif
+            <input type="hidden" name="promo_code" id="applied_promo_code" value="{{ session('promo_code') }}">
             <input type="hidden" name="saved_address_id" id="saved_address_id" value="{{ old('saved_address_id') }}">
 
             <div class="bag-layout">
@@ -100,7 +98,7 @@
                         <div>
                             <label for="city" class="form-label">{{ __('checkout.city') }}</label>
                             <select name="city" id="city" class="form-select @error('city') is-invalid @enderror" required>
-                                <option value="" disabled {{ old('city') ? '' : 'selected' }}>{{ __('checkout.select_city') }}</option>
+                                <option value="" {{ old('city') ? '' : 'selected' }}>{{ __('checkout.select_city') }}</option>
                                 @foreach ($cities as $cityOption)
                                     <option value="{{ $cityOption->id }}"
                                         data-fee="{{ $cityOption->price }}"
@@ -134,22 +132,25 @@
                             @error('phone_number')<div class="bag-error">{{ $message }}</div>@enderror
                         </div>
 
-                        <div>
+                        <div class="bag-span">
                             <label for="promo_code" class="form-label">{{ __('checkout.promo_code') }}</label>
-                            <input type="text" name="promo_code" id="promo_code"
-                                   class="form-control @error('promo_code') is-invalid @enderror"
-                                   value="{{ old('promo_code', session('promo_code')) }}" placeholder="{{ __('checkout.enter_promo') }}" />
-                            @error('promo_code')<div class="bag-error">{{ $message }}</div>@enderror
-                        </div>
-
-                        @guest
-                            <div class="bag-span">
-                                <div class="bag-check">
-                                    <input type="checkbox" name="create_account" value="1" id="create_account" {{ old('create_account') ? 'checked' : '' }}>
-                                    <label for="create_account">{{ __('checkout.create_account_after') }}</label>
-                                </div>
+                            <div class="bag-promo" id="checkout-promo">
+                                <input type="text" id="promo_code"
+                                       class="form-control @error('promo_code') is-invalid @enderror"
+                                       value="{{ old('promo_code', session('promo_code')) }}"
+                                       placeholder="{{ __('checkout.enter_promo') }}"
+                                       autocomplete="off" />
+                                <button type="button" class="bag-text-btn" id="checkout-promo-apply">
+                                    {{ __('checkout.apply_promo') }}
+                                </button>
+                                <button type="button" class="bag-text-btn d-none" id="checkout-promo-remove">
+                                    {{ __('checkout.remove_promo') }}
+                                </button>
                             </div>
-                        @endguest
+                            <p id="checkout-promo-message" class="bag-note mt-2 d-none"
+                               role="status" aria-live="polite"></p>
+                            @error('promo_code')<div class="bag-error" id="checkout-promo-error">{{ $message }}</div>@enderror
+                        </div>
                     </div>
                 </div>
 
@@ -160,7 +161,7 @@
                             $product = $item->product ?? null;
                             $qty = $item->quantity ?? 1;
                             $unit = $product
-                                ? ($product->price - ($product->price * ($product->sale ?? 0) / 100))
+                                ? $product->discountedUnitPrice()
                                 : 0;
                         @endphp
                         @if ($product)
@@ -174,19 +175,19 @@
                         <span>{{ __('checkout.subtotal') }}</span>
                         <span id="checkout-subtotal">LE {{ number_format($subtotal, 2) }}</span>
                     </div>
-                    @if (($discountPercent ?? 0) > 0)
-                        <div class="bag-row text-success">
-                            <span>{{ __('checkout.discount') }} ({{ $discountPercent }}%)</span>
-                            <span id="checkout-discount">- LE {{ number_format($discountAmount ?? 0, 2) }}</span>
-                        </div>
-                    @endif
+                    <div class="bag-row text-success {{ ($discountPercent ?? 0) > 0 ? '' : 'd-none' }}" id="checkout-discount-row">
+                        <span id="checkout-discount-label">{{ __('checkout.discount') }} ({{ (float) ($discountPercent ?? 0) }}%)</span>
+                        <span id="checkout-discount">- LE {{ number_format($discountAmount ?? 0, 2) }}</span>
+                    </div>
                     <div class="bag-row">
                         <span>{{ __('checkout.delivery_fees') }}</span>
                         <span id="checkout-delivery">
                             @if (!empty($freeShippingQualifies))
                                 {{ __('checkout.free_shipping') }}
-                            @else
+                            @elseif (old('city'))
                                 LE {{ number_format($deliveryFee ?? 0, 2) }}
+                            @else
+                                {{ __('checkout.select_city') }}
                             @endif
                         </span>
                     </div>
@@ -198,9 +199,17 @@
                         @endif
                     </p>
                     <div class="bag-row bag-total">
-                        <span>{{ __('checkout.total') }}</span>
+                        <span id="checkout-total-label">
+                            @if (!empty($freeShippingQualifies) || old('city'))
+                                {{ __('checkout.total') }}
+                            @else
+                                {{ __('checkout.total_before_delivery') }}
+                            @endif
+                        </span>
                         <span id="checkout-total">LE {{ number_format($total, 2) }}</span>
                     </div>
+                    <p id="checkout-total-note" class="bag-note mt-2 {{ (!empty($freeShippingQualifies) || old('city')) ? 'd-none' : '' }}">{{ __('checkout.total_after_city') }}</p>
+                    <p class="bag-note mt-2">{{ __('checkout.cash_on_delivery') }}</p>
                     <x-web.return-policy class="mt-3" />
                     <button type="submit" id="checkout-submit-btn">{{ __('checkout.confirm') }}</button>
                     <p class="bag-trust">{{ __('checkout.placing_hint') }}</p>
@@ -213,19 +222,44 @@
 <script>
     (function () {
         const citySelect = document.getElementById('city');
-        const subtotal = {{ (float) $subtotal }};
-        const discountPercent = {{ (float) ($discountPercent ?? 0) }};
-        const threshold = {{ (float) ($freeShippingMin ?? 0) }};
+        let subtotal = {{ (float) $subtotal }};
+        let discountPercent = {{ (float) ($discountPercent ?? 0) }};
+        let discountAmount = {{ (float) ($discountAmount ?? 0) }};
+        let threshold = {{ (float) ($freeShippingMin ?? 0) }};
         const freeLabel = @json(__('checkout.free_shipping'));
+        const selectCityLabel = @json(__('checkout.select_city'));
+        const totalLabelText = @json(__('checkout.total'));
+        const provisionalLabel = @json(__('checkout.total_before_delivery'));
         const deliveryLabel = @json(__('checkout.delivery_fees'));
         const unlockedLabel = @json(__('checkout.free_shipping_unlocked'));
         const remainingTpl = @json(__('checkout.free_shipping_remaining', ['amount' => '__AMOUNT__']));
         const subtotalEl = document.getElementById('checkout-subtotal');
         const deliveryEl = document.getElementById('checkout-delivery');
         const totalEl = document.getElementById('checkout-total');
+        const totalLabelEl = document.getElementById('checkout-total-label');
+        const totalNoteEl = document.getElementById('checkout-total-note');
         const hintEl = document.getElementById('checkout-free-hint');
         const form = document.getElementById('checkout-order-form');
         const submitBtn = document.getElementById('checkout-submit-btn');
+        const discountLabel = @json(__('checkout.discount'));
+        const promoUrl = @json(route('checkout.promo'));
+        const promoCheckingLabel = @json(__('checkout.promo_checking'));
+        const promoEnterLabel = @json(__('checkout.promo_enter_code'));
+        const promoFailedLabel = @json(__('checkout.promo_apply_failed'));
+        const promoSessionExpiredLabel = @json(__('checkout.promo_session_expired'));
+        const promoTooManyLabel = @json(__('checkout.promo_too_many'));
+        const PROMO_TIMEOUT_MS = 10000;
+        const promoInput = document.getElementById('promo_code');
+        const appliedPromoInput = document.getElementById('applied_promo_code');
+        const promoApplyBtn = document.getElementById('checkout-promo-apply');
+        const promoRemoveBtn = document.getElementById('checkout-promo-remove');
+        const promoMessageEl = document.getElementById('checkout-promo-message');
+        const promoErrorEl = document.getElementById('checkout-promo-error');
+        const discountRow = document.getElementById('checkout-discount-row');
+        const discountLabelEl = document.getElementById('checkout-discount-label');
+        const discountValueEl = document.getElementById('checkout-discount');
+        const csrfToken = form ? (form.querySelector('input[name="_token"]')?.value || '') : '';
+        let appliedCode = @json(($discountPercent ?? 0) > 0 ? session('promo_code') : null);
 
         function round2(n) {
             return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
@@ -236,8 +270,7 @@
         }
 
         function merchandise() {
-            const discount = round2(subtotal * (discountPercent / 100));
-            return round2(subtotal - discount);
+            return round2(subtotal - discountAmount);
         }
 
         function qualifies() {
@@ -256,13 +289,30 @@
             });
         }
 
+        function selectedCity() {
+            const option = citySelect?.selectedOptions[0];
+            if (!option || option.value === '') {
+                return null;
+            }
+
+            return option;
+        }
+
         function recalc() {
             updateCityLabels();
-            const base = round2(citySelect?.selectedOptions[0]?.dataset.baseFee || citySelect?.selectedOptions[0]?.dataset.fee || 0);
-            const fee = qualifies() ? 0 : base;
-            const total = round2(merchandise() + fee);
-            if (deliveryEl) deliveryEl.textContent = fee === 0 && qualifies() ? freeLabel : format(fee);
-            if (totalEl) totalEl.textContent = format(total);
+            const option = selectedCity();
+            const goods = merchandise();
+            const pendingDelivery = !option && !qualifies();
+            let fee = 0;
+            if (totalLabelEl) totalLabelEl.textContent = pendingDelivery ? provisionalLabel : totalLabelText;
+            if (totalNoteEl) totalNoteEl.classList.toggle('d-none', !pendingDelivery);
+            if (!option) {
+                if (deliveryEl) deliveryEl.textContent = qualifies() ? freeLabel : selectCityLabel;
+            } else {
+                fee = qualifies() ? 0 : round2(option.dataset.baseFee || option.dataset.fee || 0);
+                if (deliveryEl) deliveryEl.textContent = fee === 0 && qualifies() ? freeLabel : format(fee);
+            }
+            if (totalEl) totalEl.textContent = format(round2(goods + fee));
             if (hintEl && threshold > 0) {
                 hintEl.classList.remove('d-none');
                 if (qualifies()) {
@@ -272,16 +322,209 @@
                 } else {
                     hintEl.classList.remove('text-success');
                     hintEl.classList.add('text-muted');
-                    hintEl.textContent = remainingTpl.replace('__AMOUNT__', round2(threshold - merchandise()).toFixed(2));
+                    hintEl.textContent = remainingTpl.replace('__AMOUNT__', round2(threshold - goods).toFixed(2));
                 }
             }
         }
 
         citySelect?.addEventListener('change', recalc);
 
+        let promoBusy = false;
+        let promoSequence = 0;
+        let promoController = null;
+
+        function clearServerPromoError() {
+            if (promoErrorEl) promoErrorEl.classList.add('d-none');
+            if (promoInput) promoInput.classList.remove('is-invalid');
+        }
+
+        function setCheckoutSubmitLocked(locked) {
+            if (!submitBtn) return;
+
+            if (locked) {
+                if (submitBtn.dataset.promoLocked === undefined) {
+                    submitBtn.dataset.promoLocked = submitBtn.disabled ? '1' : '0';
+                }
+                submitBtn.disabled = true;
+
+                return;
+            }
+
+            const wasDisabled = submitBtn.dataset.promoLocked === '1';
+            delete submitBtn.dataset.promoLocked;
+            submitBtn.disabled = wasDisabled;
+        }
+
+        function setPromoBusy(busy) {
+            promoBusy = busy;
+            if (promoApplyBtn) {
+                promoApplyBtn.disabled = busy;
+                promoApplyBtn.setAttribute('aria-busy', busy ? 'true' : 'false');
+            }
+            if (promoRemoveBtn) promoRemoveBtn.disabled = busy;
+            setCheckoutSubmitLocked(busy);
+        }
+
+        function setPromoMessage(text, state) {
+            if (!promoMessageEl) return;
+            promoMessageEl.textContent = text || '';
+            promoMessageEl.classList.toggle('d-none', !text);
+            promoMessageEl.classList.remove('text-danger', 'text-success');
+            if (text && state === 'error') promoMessageEl.classList.add('text-danger');
+            if (text && state === 'success') promoMessageEl.classList.add('text-success');
+        }
+
+        function hasPromo() {
+            return discountAmount > 0 && discountPercent > 0 && !!appliedCode;
+        }
+
+        function renderPromoState() {
+            const active = hasPromo();
+            if (discountRow) discountRow.classList.toggle('d-none', !active);
+            if (discountLabelEl) {
+                discountLabelEl.textContent = discountLabel + ' (' + round2(discountPercent) + '%)';
+            }
+            if (discountValueEl) {
+                discountValueEl.textContent = '- LE ' + round2(discountAmount).toFixed(2);
+            }
+            if (promoRemoveBtn) promoRemoveBtn.classList.toggle('d-none', !active);
+            if (appliedPromoInput) appliedPromoInput.value = active ? appliedCode : '';
+        }
+
+        function adoptPromoState(data) {
+            if (!data) return;
+            subtotal = round2(data.subtotal ?? subtotal);
+            discountPercent = round2(data.discount_percent ?? 0);
+            discountAmount = round2(data.discount_amount ?? 0);
+            appliedCode = data.code || null;
+            if (data.free_shipping) {
+                threshold = round2(data.free_shipping.threshold ?? threshold);
+            }
+            renderPromoState();
+            recalc();
+        }
+
+        async function requestPromo(code) {
+            if (promoBusy) return;
+
+            const sequence = ++promoSequence;
+            const controller = new AbortController();
+            promoController = controller;
+
+            setPromoBusy(true);
+            setPromoMessage(promoCheckingLabel, 'muted');
+
+            let payload = null;
+            let status = 0;
+            let timedOut = false;
+            const timeoutId = window.setTimeout(function () {
+                timedOut = true;
+                controller.abort();
+            }, PROMO_TIMEOUT_MS);
+
+            try {
+                const response = await fetch(promoUrl, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({
+                        promo_code: code,
+                        city: citySelect && citySelect.value !== '' ? citySelect.value : null,
+                    }),
+                    signal: controller.signal,
+                });
+
+                status = response.status;
+
+                try {
+                    payload = await response.json();
+                } catch (error) {
+                    payload = null;
+                }
+            } catch (error) {
+                payload = null;
+            } finally {
+                window.clearTimeout(timeoutId);
+            }
+
+            if (sequence !== promoSequence) return;
+
+            promoController = null;
+            setPromoBusy(false);
+
+            if (timedOut) {
+                setPromoMessage(promoFailedLabel, 'error');
+                return;
+            }
+
+            if (status === 419) {
+                setPromoMessage(promoSessionExpiredLabel, 'error');
+                return;
+            }
+
+            if (status === 429) {
+                setPromoMessage(promoTooManyLabel, 'error');
+                return;
+            }
+
+            if (payload && payload.errors) {
+                const first = Object.values(payload.errors)[0];
+                setPromoMessage(Array.isArray(first) ? first[0] : String(first), 'error');
+                return;
+            }
+
+            if (!payload || typeof payload.ok !== 'boolean') {
+                setPromoMessage(promoFailedLabel, 'error');
+                return;
+            }
+
+            if (payload.ok && payload.state_valid) adoptPromoState(payload);
+
+            if (payload.ok) {
+                if (promoInput) promoInput.value = payload.code || '';
+                clearServerPromoError();
+                setPromoMessage(payload.message || '', 'success');
+                saveDraft();
+                return;
+            }
+
+            setPromoMessage(payload.message || promoFailedLabel, 'error');
+        }
+
+        promoApplyBtn?.addEventListener('click', function () {
+            const code = (promoInput?.value || '').trim();
+            if (code === '') {
+                setPromoMessage(promoEnterLabel, 'error');
+                promoInput?.focus();
+                return;
+            }
+            requestPromo(code);
+        });
+
+        promoRemoveBtn?.addEventListener('click', function () {
+            if (promoInput) promoInput.value = '';
+            requestPromo('');
+        });
+
+        promoInput?.addEventListener('keydown', function (event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                promoApplyBtn?.click();
+            }
+        });
+
+        promoInput?.addEventListener('input', function () {
+            clearServerPromoError();
+            setPromoMessage('', '');
+        });
+
         const draftKey = 'checkout-address-draft';
         const skipDraftRestore = @json(session()->hasOldInput());
-        const draftFields = ['email', 'full_name', 'address_line_1', 'address_line_2', 'city', 'country', 'phone_number', 'promo_code', 'saved_address_id'];
+        const draftFields = ['email', 'full_name', 'address_line_1', 'address_line_2', 'city', 'country', 'phone_number', 'saved_address_id'];
 
         function collectDraft() {
             const data = {};
@@ -289,8 +532,6 @@
                 const field = document.getElementById(id);
                 if (field) data[id] = field.value;
             });
-            const account = document.getElementById('create_account');
-            if (account) data.create_account = account.checked;
             const savedAddress = document.getElementById('saved_address');
             if (savedAddress) data.saved_address = savedAddress.value;
             return data;
@@ -311,12 +552,14 @@
                     });
                     const savedAddress = document.getElementById('saved_address');
                     if (savedAddress && saved.saved_address) savedAddress.value = saved.saved_address;
-                    const account = document.getElementById('create_account');
-                    if (account && saved.create_account) account.checked = true;
-                    recalc();
                 }
             } catch (error) {}
         }
+
+        if (promoInput) promoInput.value = appliedCode || '';
+
+        renderPromoState();
+        recalc();
 
         form?.addEventListener('input', saveDraft);
         form?.addEventListener('change', saveDraft);
@@ -336,11 +579,16 @@
             document.getElementById('phone_number').value = opt.dataset.phone || '';
             if (opt.dataset.city && citySelect) {
                 citySelect.value = opt.dataset.city;
-                recalc();
             }
+            recalc();
         });
 
-        form?.addEventListener('submit', function () {
+        form?.addEventListener('submit', function (event) {
+            if (promoBusy) {
+                event.preventDefault();
+                return;
+            }
+
             if (!submitBtn) return;
             submitBtn.disabled = true;
             submitBtn.classList.add('is-busy');

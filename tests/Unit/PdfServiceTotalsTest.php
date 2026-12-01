@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Models\orderDiscounts;
 use App\Models\orderItems;
 use App\Models\orders;
 use App\Services\BrandingService;
@@ -29,15 +30,19 @@ class PdfServiceTotalsTest extends TestCase
             new orderItems(['price' => 50, 'quantity' => 2]),
         ]));
         $order->setRelation('cities', (object) ['price' => 30]);
-        $order->setRelation('discountCodes', (object) ['discount_percentage' => 10]);
+        $order->setRelation('discountCodes', (object) ['discount_percentage' => 50]);
+        $order->setRelation('orderDiscounts', new Collection([
+            new orderDiscounts(['discount_amount' => 12]),
+            new orderDiscounts(['discount_amount' => 8]),
+        ]));
 
         $totals = $service->invoiceTotals($order);
 
         $this->assertSame(150.0, $totals['subtotal']);
         $this->assertSame(30.0, $totals['delivery']);
-        $this->assertSame(15.0, $totals['discountAmount']);
-        $this->assertSame(10.0, $totals['discountPercent']);
+        $this->assertSame(20.0, $totals['discountAmount']);
         $this->assertSame(180.0, $totals['grandTotal']);
+        $this->assertArrayNotHasKey('discountPercent', $totals);
     }
 
     public function test_invoice_totals_uses_zero_delivery_fee_snapshot(): void

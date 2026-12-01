@@ -77,7 +77,7 @@ Route::get('product/show/{id}', [ProductController::class, 'productWebShow'])->n
 Route::get('p/{slug}', [ProductController::class, 'productBySlug'])->name('product.slug');
 Route::get('/sitemap.xml', [SeoPublicController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoPublicController::class, 'robots'])->name('robots');
-Route::match(['get', 'post'], 'product/list/category/{id?}', [ProductController::class, 'productWebList'])->name('product.List');
+Route::get('product/list/category/{id?}', [ProductController::class, 'productWebList'])->name('product.List');
 Route::post('/analytics/presence', [AnalyticsController::class, 'pingPresence'])
     ->middleware('throttle:30,1')
     ->name('analytics.presence');
@@ -205,33 +205,7 @@ Route::middleware(['admin'])->group(function () {
 
     Route::get('admin/guest/list', [GuestUserController::class, 'list'])->name('admin.guest.list');
     Route::get('/admin/guest/edit/{id}', [GuestUserController::class, 'guestShow'])->name('admin.guest.show');
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    // Other admin routes...
 });
-// Route::get('/admin/dashboard', function () {
-//     return view('admin.index');
-// });
-
-
-
-
-
-
 
 Route::post('/cart/add', [CartController::class, 'add']);
 Route::post('/cart/promo', [CartController::class, 'applyPromo'])->name('cart.promo');
@@ -243,6 +217,7 @@ Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
 Route::delete('/cart/{id}', [CartController::class, 'delete'])->middleware('auth')->name('cart.delete');
 Route::get('/checkout/address', [CheckoutController::class, 'index'])->name('checkout.index');
 Route::post('/checkout/order', [CheckoutController::class, 'order'])->middleware('throttle:10,1')->name('checkout.order');
+Route::post('/checkout/promo', [CheckoutController::class, 'previewPromo'])->middleware('throttle:30,1,promo-preview')->name('checkout.promo');
 Route::post('/checkout/receipt/{order}/notify', [CheckoutController::class, 'notifyReceipt'])->middleware('throttle:12,1')->name('checkout.receipt.notify');
 Route::get('/checkout/receipt/{order}/invoice/{expires}/{hmac}', [CheckoutController::class, 'receiptInvoice'])->name('checkout.receipt.invoice.signed');
 Route::get('/checkout/receipt/{order}/invoice', [CheckoutController::class, 'receiptInvoice'])->name('checkout.receipt.invoice');
@@ -282,5 +257,4 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified',
     // cart routes & checkout routes
 
     Route::post('/reviews', [ReviewController::class, 'store'])->name('reviews.store');
-
 });

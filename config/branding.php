@@ -18,7 +18,9 @@ return [
         'logo_alt_en' => env('BRAND_LOGO_ALT_EN', 'VANTA'),
         'logo_alt_ar' => env('BRAND_LOGO_ALT_AR', 'VANTA'),
         'primary_color' => env('BRAND_PRIMARY_COLOR', '#193049'),
-        'support_email' => env('HAYAH_ADMIN_EMAIL', env('MAIL_FROM_ADDRESS')),
+        // Public support email is configured in Admin → Branding only. No env
+        // fallback, so mail-delivery addresses can never leak into the storefront.
+        'support_email' => null,
         'support_phone' => env('BRAND_SUPPORT_PHONE'),
         'instagram_url' => env('BRAND_INSTAGRAM_URL'),
         'facebook_url' => env('BRAND_FACEBOOK_URL'),

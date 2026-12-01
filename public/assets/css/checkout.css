@@ -283,6 +283,16 @@
     padding: 0 0.85rem;
 }
 
+.checkout-page .bag-promo .bag-text-btn {
+    min-height: 46px;
+    white-space: nowrap;
+}
+
+.bag-promo button[disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
 .bag-row {
     padding: 0.35rem 0;
 }

@@ -78,7 +78,7 @@
             }
         @endif
 
-        @if($errors->any())
+        @if($errors->any() && ! request()->routeIs('contact.show'))
             @foreach ($errors->all() as $error)
                 if (!window.__flashShown['err_{{ md5($error) }}']) {
                     toastr.error(@json($error));

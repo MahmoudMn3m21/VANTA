@@ -75,7 +75,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer('index', function ($view) use ($shareNavData) {
             $shareNavData($view);
 
-            $with = ['productImages', 'category', 'type', 'season'];
+            $with = ['productImages', 'category', 'type', 'season', 'productItems'];
             $featuredProducts = products::with($with)
                 ->sellable()
                 ->where('is_highest', 1)

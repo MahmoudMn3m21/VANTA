@@ -7,7 +7,7 @@
         return $branding->publicImageUrl($path);
     };
     $salePrice = $product->sale
-        ? $product->price - ($product->price * $product->sale / 100)
+        ? $product->discountedUnitPrice()
         : null;
     $discountAmount = $salePrice !== null ? $product->price - $salePrice : 0;
     $discountLabel = abs($discountAmount - round($discountAmount)) < 0.001
@@ -82,14 +82,20 @@
             </div>
 
             <div class="pdp-info">
-                <span class="stock-badge {{ $totalQuantity <= 0 ? 'is-out' : '' }}"
+                @php $awaitingSize = $product->productItems->isNotEmpty() && $totalQuantity > 0; @endphp
+                <span class="stock-badge {{ !$awaitingSize && $totalQuantity <= 0 ? 'is-out' : '' }}"
                       id="stock-badge"
                       data-in-stock="{{ __('web.in_stock') }}"
                       data-out-of-stock="{{ __('web.out_of_stock') }}"
+                      data-select-size="{{ __('web.select_size') }}"
                       data-only="{{ __('web.only_in_stock') }}"
                       data-threshold="5"
                       data-total="{{ $totalQuantity }}">
-                    {{ $totalQuantity > 0 ? __('web.in_stock') : __('web.out_of_stock') }}
+                    @if ($awaitingSize)
+                        {{ __('web.select_size') }}
+                    @else
+                        {{ $totalQuantity > 0 ? __('web.in_stock') : __('web.out_of_stock') }}
+                    @endif
                 </span>
 
                 <h1 class="pdp-title">{{ $product->name }}</h1>
@@ -112,21 +118,21 @@
                 @if (filled($product->description))
                     <div class="pdp-block">
                         <p class="pdp-kicker">{{ __('web.description') }}</p>
-                        <p class="pdp-copy">{{ $product->description }}</p>
+                        <p class="pdp-copy pdp-description">{{ $product->description }}</p>
                     </div>
                 @endif
 
                 @if ($product->productItems->isNotEmpty())
                     <div class="pdp-block">
                         <div class="d-flex align-items-center justify-content-between gap-3 mb-2">
-                            <p class="pdp-kicker mb-0">{{ __('web.size') }}</p>
+                            <p class="pdp-kicker mb-0" id="pdp-size-label">{{ __('web.size') }}</p>
                             @if ($sizeChartUrl)
                                 <button type="button" class="size-guide-link" data-bs-toggle="modal" data-bs-target="#sizeChartModal">
                                     {{ __('guides.size_guide') }}
                                 </button>
                             @endif
                         </div>
-                        <div class="pdp-sizes">
+                        <div class="pdp-sizes" id="pdp-sizes" role="radiogroup" tabindex="-1" aria-labelledby="pdp-size-label" aria-describedby="size-error">
                             @foreach ($product->productItems as $productItem)
                                 <input type="radio" class="btn-check" name="productItem_id" id="size_{{ $productItem->id }}"
                                        value="{{ $productItem->id }}" data-qty="{{ (int) $productItem->quantity }}"
@@ -134,6 +140,7 @@
                                 <label class="selector-label" for="size_{{ $productItem->id }}">{{ $productItem->size }}</label>
                             @endforeach
                         </div>
+                        <p id="size-error" class="pdp-size-error" role="alert" hidden></p>
                     </div>
                 @endif
 
@@ -181,6 +188,48 @@
             </div>
         </div>
 
+        <section class="pdp-reviews" aria-labelledby="pdp-reviews-title">
+            <h2 id="pdp-reviews-title">{{ __('web.customer_reviews') }}</h2>
+            @if (($reviewCount ?? 0) > 0)
+                <p class="pdp-review-summary">
+                    <span class="pdp-stars" aria-hidden="true">
+                        @for ($star = 1; $star <= 5; $star++)
+                            <i class="bi {{ $star <= round($avgRating) ? 'bi-star-fill' : 'bi-star' }}"></i>
+                        @endfor
+                    </span>
+                    <span>{{ number_format((float) $avgRating, 1) }}</span>
+                    <span>{{ __('web.reviews_count', ['count' => $reviewCount]) }}</span>
+                    <span class="visually-hidden">{{ __('web.rating_value', ['rating' => number_format((float) $avgRating, 1)]) }}</span>
+                </p>
+                <div class="pdp-review-list">
+                    @foreach ($product->reviews->sortByDesc('created_at') as $review)
+                        @php $stars = max(0, min(5, (int) round((float) $review->rating))); @endphp
+                        <article class="pdp-review">
+                            <div class="pdp-review-meta">
+                                @if (filled($review->user->name ?? null))
+                                    <span>{{ $review->user->name }}</span>
+                                @endif
+                                <span class="pdp-stars" aria-hidden="true">
+                                    @for ($star = 1; $star <= 5; $star++)
+                                        <i class="bi {{ $star <= $stars ? 'bi-star-fill' : 'bi-star' }}"></i>
+                                    @endfor
+                                </span>
+                                <span class="visually-hidden">{{ __('web.rating_value', ['rating' => $stars]) }}</span>
+                                @if ($review->created_at)
+                                    <time datetime="{{ $review->created_at->toDateString() }}">{{ $review->created_at->locale(app()->getLocale())->translatedFormat('j M Y') }}</time>
+                                @endif
+                            </div>
+                            @if (filled($review->comment))
+                                <p class="pdp-copy">{{ $review->comment }}</p>
+                            @endif
+                        </article>
+                    @endforeach
+                </div>
+            @else
+                <p class="pdp-copy">{{ __('web.no_reviews_yet') }}</p>
+            @endif
+        </section>
+
         @if (($relatedProducts ?? collect())->isNotEmpty())
             <div class="pdp-related">
                 <h2>{{ __('web.related_products') }}</h2>
@@ -214,11 +263,17 @@
 
 <div class="pdp-sticky-bar d-lg-none">
     <div class="container d-flex align-items-center justify-content-between gap-3">
-        <div>
+        <div class="pdp-sticky-meta">
             @if ($salePrice !== null)
                 <span class="price-current">{{ number_format($salePrice, 2) }} LE</span>
             @else
                 <span class="fw-bold">{{ number_format($product->price, 2) }} LE</span>
+            @endif
+            @if ($product->productItems->isNotEmpty())
+                <span class="pdp-sticky-size" aria-live="polite" aria-atomic="true">
+                    <span class="visually-hidden">{{ __('web.size') }}: </span>
+                    <span data-selected-size-value data-select-size="{{ __('web.select_size') }}">{{ __('web.select_size') }}</span>
+                </span>
             @endif
         </div>
         <button type="button" class="js-add-to-cart" onclick="addToCart({{ $product->id }})" @if ($totalQuantity <= 0) disabled aria-disabled="true" @endif>
@@ -315,9 +370,13 @@
     }
 
     function selectedStock() {
+        const sizes = document.querySelector('input[name="productItem_id"]');
         const selected = document.querySelector('input[name="productItem_id"]:checked');
         if (selected) {
             return parseInt(selected.getAttribute('data-qty'), 10) || 0;
+        }
+        if (sizes) {
+            return 0;
         }
         const badge = document.getElementById('stock-badge');
         return parseInt(badge?.getAttribute('data-total'), 10) || 0;
@@ -326,9 +385,24 @@
     function updateStockBadge() {
         const badge = document.getElementById('stock-badge');
         if (!badge) return;
+        const hasSizes = document.querySelector('input[name="productItem_id"]') !== null;
+        const selected = document.querySelector('input[name="productItem_id"]:checked');
+        badge.classList.remove('is-low', 'is-out');
+        if (hasSizes && !selected) {
+            const total = parseInt(badge.getAttribute('data-total'), 10) || 0;
+            if (total <= 0) {
+                badge.textContent = badge.getAttribute('data-out-of-stock') || '';
+                badge.classList.add('is-out');
+                syncAddToCartButtons(true);
+            } else {
+                badge.textContent = badge.getAttribute('data-select-size') || '';
+                syncAddToCartButtons(false);
+            }
+            syncQtyButtons();
+            return;
+        }
         const qty = selectedStock();
         const threshold = parseInt(badge.getAttribute('data-threshold'), 10) || 5;
-        badge.classList.remove('is-low', 'is-out');
         if (qty <= 0) {
             badge.textContent = badge.getAttribute('data-out-of-stock') || '';
             badge.classList.add('is-out');
@@ -367,10 +441,18 @@
     }
 
     function syncQtyButtons() {
-        const stock = selectedStock();
+        const hasSizes = document.querySelector('input[name="productItem_id"]') !== null;
+        const selected = document.querySelector('input[name="productItem_id"]:checked');
         const qty = parseInt(document.getElementById('quantity')?.value, 10) || 1;
         const minus = document.getElementById('qty-minus');
         const plus = document.getElementById('qty-plus');
+        if (hasSizes && !selected) {
+            const total = parseInt(document.getElementById('stock-badge')?.getAttribute('data-total'), 10) || 0;
+            if (minus) minus.disabled = true;
+            if (plus) plus.disabled = total <= 0;
+            return;
+        }
+        const stock = selectedStock();
         const outOfStock = stock <= 0;
         const cap = maxQuantity();
         if (minus) {
@@ -382,6 +464,13 @@
     }
 
     function changeQuantity(val) {
+        const hasSizes = document.querySelector('input[name="productItem_id"]') !== null;
+        const selected = document.querySelector('input[name="productItem_id"]:checked');
+        if (hasSizes && !selected) {
+            if (val > 0) showSizeError();
+            syncQtyButtons();
+            return;
+        }
         const stock = selectedStock();
         if (stock <= 0) {
             $('#quantity').val(1);
@@ -402,8 +491,46 @@
         }
     }
 
+    function clearSizeError() {
+        var error = document.getElementById('size-error');
+        var sizes = document.getElementById('pdp-sizes');
+        if (error) {
+            error.hidden = true;
+            error.textContent = '';
+        }
+        if (sizes) sizes.removeAttribute('aria-invalid');
+    }
+
+    function showSizeError() {
+        var error = document.getElementById('size-error');
+        var sizes = document.getElementById('pdp-sizes');
+        if (error) {
+            error.hidden = false;
+            error.textContent = @json(__('web.select_size_first'));
+        }
+        if (sizes) {
+            sizes.setAttribute('aria-invalid', 'true');
+            sizes.focus();
+        }
+    }
+
+    function updateSelectedSizeSummary() {
+        var target = document.querySelector('[data-selected-size-value]');
+        if (!target) return;
+        var selected = document.querySelector('input[name="productItem_id"]:checked');
+        var label = null;
+        if (selected) {
+            label = selected.labels && selected.labels.length
+                ? selected.labels[0]
+                : document.querySelector('label[for="' + selected.id + '"]');
+        }
+        var value = label ? label.textContent.trim() : '';
+        target.textContent = value || target.dataset.selectSize || '';
+    }
+
     document.querySelectorAll('input[name="productItem_id"]').forEach(function (input) {
         input.addEventListener('change', function () {
+            if (input.checked && !input.disabled) clearSizeError();
             const max = maxQuantity();
             const current = parseInt($('#quantity').val(), 10) || 1;
             if (max <= 0) {
@@ -412,9 +539,12 @@
                 $('#quantity').val(max);
             }
             updateStockBadge();
+            updateSelectedSizeSummary();
         });
     });
     updateStockBadge();
+    updateSelectedSizeSummary();
+    window.addEventListener('pageshow', updateSelectedSizeSummary);
 
     $('#submitStars i').on('click', function() {
         let rating = $(this).data('value');
@@ -448,6 +578,7 @@
 
         let selectedSize = $('input[name="productItem_id"]:checked').val();
         if (!selectedSize) {
+            showSizeError();
             if (window.toastr) {
                 toastr.error(@json(__('web.select_size_first')));
             }

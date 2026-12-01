@@ -184,7 +184,7 @@ class AccountController extends Controller
 
         if (Schema::hasTable('favorites')) {
             $favorites = Favorite::query()
-                ->with(['product.productImages', 'product.category', 'product.type'])
+                ->with(['product.productImages', 'product.category', 'product.type', 'product.productItems'])
                 ->where('user_id', Auth::id())
                 ->latest()
                 ->get()
