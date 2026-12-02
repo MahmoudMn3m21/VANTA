@@ -4,8 +4,8 @@
     ]);
 @endphp
 <x-web.layout :title="$listTitle">
-<section class="plp-page">
-    <div class="plp-wrap">
+<section class="plp-page tw-bg-vanta-bg tw-pb-20 tw-text-vanta-text">
+    <div class="plp-wrap tw-mx-auto tw-w-full tw-max-w-page tw-px-5 tw-pt-8 md:tw-px-10 lg:tw-px-16">
         @php
             $breadcrumbItems = [
                 ['label' => __('web.home_breadcrumb'), 'url' => route('home')],

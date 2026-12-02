@@ -108,18 +108,18 @@
     $showBrowse = $showReset || ! empty($id);
 @endphp
 <div id="plp-ajax-root" data-page-title="{{ $pageTitle }}">
-    <header class="plp-intro">
-        <h1 class="plp-title">{{ $listTitle }}</h1>
-        <div class="plp-intro-meta">
+    <header class="plp-intro tw-mb-8 tw-flex tw-flex-col tw-gap-3 md:tw-mb-12">
+        <h1 class="plp-title tw-m-0 tw-font-display tw-text-5xl tw-font-medium tw-leading-none tw-text-vanta-text md:tw-text-6xl">{{ $listTitle }}</h1>
+        <div class="plp-intro-meta tw-flex tw-flex-wrap tw-items-baseline tw-gap-x-6 tw-gap-y-2">
             @if ($hasSearch)
-                <p class="plp-lead">{{ __('web.plp_search_lead', ['query' => $search]) }}</p>
+                <p class="plp-lead tw-m-0 tw-font-sans tw-text-sm tw-leading-7 tw-text-vanta-muted">{{ __('web.plp_search_lead', ['query' => $search]) }}</p>
             @endif
-            <p class="plp-count">{{ __('web.products_count', ['count' => $data->total()]) }}</p>
+            <p class="plp-count tw-m-0 tw-font-sans tw-text-kicker tw-uppercase tw-text-vanta-accent rtl:tw-normal-case rtl:tw-text-sm rtl:tw-tracking-normal">{{ __('web.products_count', ['count' => $data->total()]) }}</p>
         </div>
     </header>
 
-    <div class="plp-toolbar">
-        <form method="GET" action="{{ $filterAction }}" class="plp-filter-bar d-none d-lg-flex">
+    <div class="plp-toolbar tw-mb-6 tw-flex tw-flex-wrap tw-items-center tw-justify-between tw-gap-4">
+        <form method="GET" action="{{ $filterAction }}" class="plp-filter-bar tw-hidden tw-flex-wrap tw-items-center tw-gap-2 lg:tw-flex">
             @if (request('sort') && request('sort') !== 'newest')
                 <input type="hidden" name="sort" value="{{ request('sort') }}">
             @endif
@@ -141,15 +141,15 @@
                         @endif
                     @endforeach
                 @endforeach
-                <label for="sort" class="plp-sort-label">{{ __('web.sort_by') }}</label>
-                <select name="sort" id="sort" class="plp-sort-select" onchange="this.form.requestSubmit()">
+                <label for="sort" class="plp-sort-label tw-font-sans tw-text-kicker tw-uppercase tw-text-vanta-muted rtl:tw-normal-case rtl:tw-text-sm rtl:tw-tracking-normal">{{ __('web.sort_by') }}</label>
+                <select name="sort" id="sort" class="plp-sort-select tw-border-0 tw-border-b tw-border-vanta-line tw-bg-transparent tw-py-2 tw-font-sans tw-text-sm tw-text-vanta-text focus:tw-border-vanta-accent focus:tw-outline-none" onchange="this.form.requestSubmit()">
                     <option value="newest" @selected(($sort ?? 'newest') === 'newest')>{{ __('web.sort_newest') }}</option>
                     <option value="price_asc" @selected(($sort ?? '') === 'price_asc')>{{ __('web.sort_price_asc') }}</option>
                     <option value="price_desc" @selected(($sort ?? '') === 'price_desc')>{{ __('web.sort_price_desc') }}</option>
                 </select>
             </form>
 
-            <button class="plp-filter-open d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileFilterPanel">
+            <button class="plp-filter-open tw-inline-flex tw-min-h-11 tw-items-center tw-gap-2 tw-border tw-border-vanta-line tw-bg-transparent tw-px-4 tw-font-sans tw-text-kicker tw-uppercase tw-text-vanta-text lg:tw-hidden rtl:tw-normal-case rtl:tw-text-sm rtl:tw-tracking-normal" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileFilterPanel">
                 <i class="bi bi-sliders" aria-hidden="true"></i>
                 <span>{{ __('web.filter') }}</span>
                 @if ($hasFilters)
@@ -160,30 +160,30 @@
     </div>
 
     @if ($hasFilters)
-        <div class="plp-active-filters">
+        <div class="plp-active-filters tw-mb-8 tw-flex tw-flex-wrap tw-items-center tw-gap-2">
             @foreach ($activeFilters as $filter)
-                <a href="{{ $filter['url'] }}" class="plp-filter-chip" aria-label="{{ __('web.remove_filter', ['label' => $filter['label']]) }}">
+                <a href="{{ $filter['url'] }}" class="plp-filter-chip tw-inline-flex tw-items-center tw-gap-2 tw-border tw-border-vanta-line tw-px-3 tw-py-1.5 tw-font-sans tw-text-xs tw-text-vanta-text tw-no-underline hover:tw-border-vanta-accent" aria-label="{{ __('web.remove_filter', ['label' => $filter['label']]) }}">
                     <span>{{ $filter['label'] }}</span>
                     <i class="bi bi-x" aria-hidden="true"></i>
                 </a>
             @endforeach
-            <a href="{{ $clearUrl }}" class="plp-filter-chip plp-filter-clear">{{ __('web.clear_filters') }}</a>
+            <a href="{{ $clearUrl }}" class="plp-filter-chip plp-filter-clear tw-inline-flex tw-items-center tw-px-3 tw-py-1.5 tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-accent tw-no-underline rtl:tw-normal-case rtl:tw-tracking-normal">{{ __('web.clear_filters') }}</a>
         </div>
     @endif
 
     <div class="plp-stage">
-        <div class="plp-product-grid">
+        <div class="plp-product-grid tw-grid tw-grid-cols-2 tw-gap-x-4 tw-gap-y-12 md:tw-gap-x-6 lg:tw-grid-cols-3">
             @forelse ($data as $product)
                 <div class="plp-cell">
                     <x-web.product-card :product="$product" image-class="list-product-img" />
                 </div>
             @empty
-                <div class="plp-empty-state">
-                    <p>{{ $emptyMessage }}</p>
+                <div class="plp-empty-state tw-col-span-full tw-border tw-border-vanta-line tw-px-6 tw-py-16 tw-text-center">
+                    <p class="tw-m-0 tw-font-display tw-text-3xl tw-text-vanta-text">{{ $emptyMessage }}</p>
                     @if ($showReset || $showBrowse)
                         <div class="plp-empty-actions">
                             @if ($showReset)
-                                <a href="{{ $clearUrl }}" class="btn btn-dark">{{ $emptyAction }}</a>
+                                <a href="{{ $clearUrl }}" class="btn btn-dark tw-mt-6 tw-inline-flex tw-min-h-11 tw-items-center tw-border tw-border-vanta-text tw-bg-vanta-text tw-px-6 tw-font-sans tw-text-kicker tw-uppercase tw-text-vanta-bg tw-no-underline rtl:tw-normal-case rtl:tw-text-sm rtl:tw-tracking-normal">{{ $emptyAction }}</a>
                             @endif
                             @if ($showBrowse)
                                 <a href="{{ route('product.List') }}" class="btn btn-outline-dark">{{ __('web.browse_all_products') }}</a>
@@ -204,7 +204,7 @@
         </div>
     </div>
 
-    <div class="plp-pagination">
+    <div class="plp-pagination tw-mt-14">
         {!! $data->links('pagination::bootstrap-5') !!}
     </div>
 

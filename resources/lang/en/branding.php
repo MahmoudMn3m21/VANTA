@@ -2,6 +2,14 @@
 
 return [
     'title' => 'Branding & Media',
+    'nav_store' => 'Store',
+    'nav_hero' => 'Hero',
+    'nav_collection' => 'Collection',
+    'nav_social' => 'Social',
+    'nav_assets' => 'Assets',
+    'nav_hero_images' => 'Images',
+    'nav_invoice' => 'Invoice',
+    'nav_legal' => 'Legal',
     'breadcrumb_main' => 'Dashboard',
     'breadcrumb_active' => 'Branding',
     'site_name' => 'Site name',

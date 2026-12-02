@@ -37,6 +37,7 @@ return [
     'size_col' => 'Size',
     'size_enabled' => 'On',
     'product_details' => 'Product details',
+    'classification' => 'Classification',
     'price_section' => 'Price',
     'images_section' => 'Images',
     'custom_size' => 'Add a new size',

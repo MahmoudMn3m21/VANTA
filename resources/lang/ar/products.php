@@ -38,6 +38,7 @@ return [
     'size_col' => 'المقاس',
     'size_enabled' => 'تفعيل',
     'product_details' => 'بيانات المنتج',
+    'classification' => 'التصنيف',
     'price_section' => 'السعر',
     'images_section' => 'الصور',
     'custom_size' => 'إضافة مقاس جديد',

@@ -7,8 +7,23 @@
 @endphp
 
 <aside id="sidebar"
-    class="sidebar pt-4 d-flex flex-column"
+    class="sidebar admin-sidebar d-flex flex-column"
     dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
+
+    <div class="admin-sidebar-brand">
+        <a href="{{ route('admin.dashboard') }}" class="admin-sidebar-brand-link">
+            <x-branding.logo
+                compact
+                dark
+                :link="false"
+                style="width: auto; height: 28px; max-height: 28px; max-width: 108px; object-fit: contain;"
+            />
+            <span class="admin-sidebar-brand-copy">
+                <span class="admin-sidebar-brand-kicker">{{ __('admin.panel') }}</span>
+                <span class="admin-sidebar-brand-name">{{ $branding->siteName() }}</span>
+            </span>
+        </a>
+    </div>
 
     <ul class="sidebar-nav flex-grow-1" id="sidebar-nav">
         @foreach ($sections as $section)
@@ -21,7 +36,7 @@
                     <li class="nav-item">
                         <a class="nav-link {{ $item['active'] ? 'active' : 'collapsed' }}"
                             href="{{ $item['url'] }}">
-                            <i class="bi {{ $item['icon'] }} mx-2"></i>
+                            <i class="bi {{ $item['icon'] }}"></i>
                             <span>{{ __($item['label']) }}</span>
                             <x-admin.notification-badge :count="$item['badge']" :variant="$item['badge_variant']" :key="$item['badge_key'] ?? null" />
                         </a>
@@ -32,7 +47,7 @@
                             data-bs-target="#{{ $item['id'] }}"
                             data-bs-toggle="collapse"
                             href="#">
-                            <i class="bi {{ $item['icon'] }} mx-2"></i>
+                            <i class="bi {{ $item['icon'] }}"></i>
                             <span>{{ __($item['label']) }}</span>
                             <i class="bi bi-chevron-{{ $chevron }} {{ $chevronAuto }}"></i>
                         </a>
@@ -55,11 +70,11 @@
         @endforeach
     </ul>
 
-    <div class="sidebar-footer pb-2">
+    <div class="sidebar-footer">
         <form action="{{ route('admin.logout') }}" method="POST" class="admin-logout-form">
             @csrf
             <button type="submit" class="btn admin-sidebar-logout w-100">
-                <i class="bi bi-box-arrow-right me-2"></i>{{ __('admin_sidebar.logout') }}
+                <i class="bi bi-box-arrow-right"></i>{{ __('admin_sidebar.logout') }}
             </button>
         </form>
     </div>

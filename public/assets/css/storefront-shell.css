@@ -1390,16 +1390,35 @@ a.checkout-step-link {
     text-decoration: none;
 }
 
-.storefront-auth-password {
+.storefront-body .storefront-auth-password {
     display: flex;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    min-height: 3rem;
     border: 1px solid var(--line);
     border-radius: var(--radius-control);
     overflow: hidden;
-    background: var(--bg-card);
+    background: var(--bg);
 }
 
-.storefront-auth-password .form-control,
-.storefront-auth-password .btn {
+.storefront-body .storefront-auth-password .form-control {
+    width: 1% !important;
+    min-width: 0;
+    flex: 1 1 auto;
+    height: auto;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: transparent;
+    color: var(--text);
+}
+
+.storefront-body .storefront-auth-password .btn {
+    flex: 0 0 3rem;
+    width: 3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;

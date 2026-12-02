@@ -15,13 +15,13 @@
 <x-admin.navbar />
 
 <main id="main">
-    <div class="container-fluid admin-page pt-3 pt-md-4">
+    <div class="container-fluid admin-page admin-analytics pt-3 pt-md-4">
             <div class="pagetitle d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                 <div class="min-w-0">
                     <h1>{{ __('analytics.title') }}</h1>
                     <p class="text-muted mb-0">{{ $start->format('Y-m-d') }} — {{ $end->format('Y-m-d') }}</p>
                 </div>
-                <div id="live-badge" class="badge bg-success fs-6 px-3 py-2">
+                <div id="live-badge" class="admin-badge is-success">
                     {{ __('analytics.live_now') }}: <span id="live-count">{{ $liveCount }}</span>
                 </div>
             </div>
@@ -43,7 +43,7 @@
                             <div class="col-6 col-lg-2"><input type="date" name="to" class="form-control" value="{{ $to }}"></div>
                         @endif
                         <div class="col-12 col-sm-6 col-lg-2">
-                            <a href="{{ route('admin.analytics.export', array_merge(request()->query(), ['type' => $tab === 'customers' ? 'customers' : 'products'])) }}" class="btn btn-outline-secondary w-100">{{ __('analytics.export') }}</a>
+                            <a href="{{ route('admin.analytics.export', array_merge(request()->query(), ['type' => $tab === 'customers' ? 'customers' : 'products'])) }}" class="admin-btn-secondary w-100">{{ __('analytics.export') }}</a>
                         </div>
                     </form>
                 </div>
@@ -81,7 +81,7 @@
                     <div class="col-6 col-md-3">
                         <div class="card admin-card admin-kpi-card h-100"><div class="card-body">
                             <h6 class="text-muted">{{ __('analytics.revenue') }}</h6>
-                            <h3 class="mb-0 text-break">{{ number_format($sales['revenue'], 2) }} EGP</h3>
+                            <h3 class="mb-0 text-break">{{ number_format($sales['revenue'], 2) }} {{ __('dashboard.currency') }}</h3>
                             {!! $changeBadge($change['revenue'] ?? 0) !!}
                         </div></div>
                     </div>
@@ -241,7 +241,7 @@
                 <div class="row g-3 mb-4">
                     <div class="col-12 col-sm-4"><div class="card admin-card admin-kpi-card p-3"><h6>{{ __('analytics.orders') }}</h6><h3 class="text-break">{{ $sales['orders'] }} {!! $changeBadge($change['orders'] ?? 0) !!}</h3></div></div>
                     <div class="col-12 col-sm-4"><div class="card admin-card admin-kpi-card p-3"><h6>{{ __('analytics.completed') }}</h6><h3 class="text-break">{{ $sales['completed_orders'] }}</h3></div></div>
-                    <div class="col-12 col-sm-4"><div class="card admin-card admin-kpi-card p-3"><h6>{{ __('analytics.aov') }}</h6><h3 class="text-break">{{ number_format($sales['aov'], 2) }} EGP</h3></div></div>
+                    <div class="col-12 col-sm-4"><div class="card admin-card admin-kpi-card p-3"><h6>{{ __('analytics.aov') }}</h6><h3 class="text-break">{{ number_format($sales['aov'], 2) }} {{ __('dashboard.currency') }}</h3></div></div>
                 </div>
                 <div class="card admin-card">
                     <div class="card-header">{{ __('analytics.sales_by_city') }}</div>
@@ -250,7 +250,7 @@
                         <thead><tr><th>{{ __('analytics.city') }}</th><th>{{ __('analytics.orders') }}</th><th>{{ __('analytics.revenue') }}</th></tr></thead>
                         <tbody>
                             @forelse ($salesByCity as $c)
-                                <tr><td>{{ $c->city_name }}</td><td>{{ $c->orders_count }}</td><td>{{ number_format($c->revenue, 2) }} EGP</td></tr>
+                                <tr><td>{{ $c->city_name }}</td><td>{{ $c->orders_count }}</td><td>{{ number_format($c->revenue, 2) }} {{ __('dashboard.currency') }}</td></tr>
                             @empty
                                 <tr><td colspan="3" class="text-center text-muted">{{ __('analytics.no_data') }}</td></tr>
                             @endforelse
@@ -327,7 +327,7 @@
                                                 <td>{{ $c->customer_name }}</td>
                                                 <td>{{ __('analytics.type_'.$c->customer_type) }}</td>
                                                 <td>{{ $c->orders_count }}</td>
-                                                <td>{{ number_format($c->revenue, 2) }} EGP</td>
+                                                <td>{{ number_format($c->revenue, 2) }} {{ __('dashboard.currency') }}</td>
                                             </tr>
                                         @empty
                                             <tr><td colspan="4" class="text-center text-muted">{{ __('analytics.no_data') }}</td></tr>
@@ -360,7 +360,7 @@
                                 <thead><tr><th>{{ __('analytics.payment_method') }}</th><th>{{ __('analytics.orders') }}</th><th>{{ __('analytics.revenue') }}</th></tr></thead>
                                 <tbody>
                                     @forelse ($paymentMethods as $p)
-                                        <tr><td>{{ $p->payment_method ?: '—' }}</td><td>{{ $p->cnt }}</td><td>{{ number_format($p->amount, 2) }} EGP</td></tr>
+                                        <tr><td>{{ $p->payment_method ?: '—' }}</td><td>{{ $p->cnt }}</td><td>{{ number_format($p->amount, 2) }} {{ __('dashboard.currency') }}</td></tr>
                                     @empty
                                         <tr><td colspan="3" class="text-center text-muted">{{ __('analytics.no_data') }}</td></tr>
                                     @endforelse
@@ -441,9 +441,9 @@
             data: {
                 labels: traffic.labels,
                 datasets: [
-                    { label: '{{ __('analytics.page_views') }}', data: traffic.pageViews, borderColor: '#0d6efd', tension: 0.3 },
-                    { label: '{{ __('analytics.product_views') }}', data: traffic.productViews, borderColor: '#198754', tension: 0.3 },
-                    { label: '{{ __('analytics.orders') }}', data: traffic.orders, borderColor: '#fd7e14', tension: 0.3 },
+                    { label: '{{ __('analytics.page_views') }}', data: traffic.pageViews, borderColor: '#C8B8A2', tension: 0.3 },
+                    { label: '{{ __('analytics.product_views') }}', data: traffic.productViews, borderColor: '#6B7D62', tension: 0.3 },
+                    { label: '{{ __('analytics.orders') }}', data: traffic.orders, borderColor: '#C45C4A', tension: 0.3 },
                 ]
             },
             options: { responsive: true, maintainAspectRatio: false }
@@ -454,7 +454,7 @@
             type: 'bar',
             data: {
                 labels: Array.from({length:24}, (_,i)=>i+':00'),
-                datasets: [{ label: '{{ __('analytics.page_views') }}', data: hours, backgroundColor: '#6c757d' }]
+                datasets: [{ label: '{{ __('analytics.page_views') }}', data: hours, backgroundColor: '#A3A3A3' }]
             },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
         });
@@ -464,7 +464,7 @@
             type: 'bar',
             data: {
                 labels: revenue.labels,
-                datasets: [{ label: '{{ __('analytics.revenue') }} (EGP)', data: revenue.revenue, backgroundColor: '#0d6efd' }]
+                datasets: [{ label: '{{ __('analytics.revenue') }} ({{ __('dashboard.currency') }})', data: revenue.revenue, backgroundColor: '#C8B8A2' }]
             },
             options: { responsive: true, maintainAspectRatio: false }
         });
@@ -474,7 +474,7 @@
             type: 'bar',
             data: {
                 labels: Object.keys(funnel),
-                datasets: [{ label: '{{ __('analytics.sessions') }}', data: Object.values(funnel), backgroundColor: '#20c997' }]
+                datasets: [{ label: '{{ __('analytics.sessions') }}', data: Object.values(funnel), backgroundColor: '#6B7D62' }]
             },
             options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
         });
@@ -484,7 +484,7 @@
             type: 'doughnut',
             data: {
                 labels: Object.keys(categories),
-                datasets: [{ data: Object.values(categories), backgroundColor: ['#0d6efd','#6610f2','#6f42c1','#d63384','#fd7e14','#198754'] }]
+                datasets: [{ data: Object.values(categories), backgroundColor: ['#C8B8A2','#8C8278','#6B7D62','#A3A3A3','#C45C4A','#D4C6B3'] }]
             },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
         });
@@ -494,7 +494,7 @@
             type: 'doughnut',
             data: {
                 labels: Object.keys(devices),
-                datasets: [{ data: Object.values(devices), backgroundColor: ['#0d6efd','#198754','#fd7e14','#6c757d'] }]
+                datasets: [{ data: Object.values(devices), backgroundColor: ['#C8B8A2','#6B7D62','#C45C4A','#A3A3A3'] }]
             },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
         });
@@ -504,7 +504,7 @@
             type: 'bar',
             data: {
                 labels: Object.keys(sources),
-                datasets: [{ label: '{{ __('analytics.sessions') }}', data: Object.values(sources), backgroundColor: '#6610f2' }]
+                datasets: [{ label: '{{ __('analytics.sessions') }}', data: Object.values(sources), backgroundColor: '#8C8278' }]
             },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
         });
@@ -514,7 +514,7 @@
             type: 'bar',
             data: {
                 labels: weekdayLabels,
-                datasets: [{ label: '{{ __('analytics.orders') }}', data: weekday, backgroundColor: '#20c997' }]
+                datasets: [{ label: '{{ __('analytics.orders') }}', data: weekday, backgroundColor: '#6B7D62' }]
             },
             options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
         });

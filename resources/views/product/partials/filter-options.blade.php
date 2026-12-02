@@ -37,8 +37,8 @@
     @endphp
     @foreach ($choices as $choice)
         @php $isSelected = in_array((string) $choice['value'], $selected, true); @endphp
-        <label class="plp-filter-option">
-            <input class="plp-filter-option-input" type="{{ $isSize ? 'checkbox' : 'radio' }}"
+        <label class="plp-filter-option tw-flex tw-cursor-pointer tw-items-center tw-gap-2 tw-py-1.5 tw-font-sans tw-text-sm tw-text-vanta-muted">
+            <input class="plp-filter-option-input tw-accent-vanta-accent" type="{{ $isSize ? 'checkbox' : 'radio' }}"
                    name="{{ $isSize ? 'size[]' : $field }}" value="{{ $choice['value'] }}" @checked($isSelected)>
             <span>{{ $choice['label'] }}</span>
         </label>

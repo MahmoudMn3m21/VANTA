@@ -3,7 +3,7 @@
         <a href="{{ route('account.orders') }}" class="account-back" data-return-back>{{ __('account.back_to_orders') }}</a>
     </div>
 
-    <div class="account-card mb-4">
+    <div class="account-card tw-mb-8 tw-border tw-border-vanta-line tw-bg-vanta-raised tw-p-6">
         <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2 py-3 px-4">
             <span class="fw-bold">{{ __('account.order_number', ['id' => $order->id]) }}</span>
             <div class="d-flex gap-2">
@@ -52,7 +52,7 @@
 
     <div class="row g-4">
         <div class="col-lg-7">
-            <div class="account-card">
+            <div class="account-card tw-border tw-border-vanta-line tw-bg-vanta-raised">
                 <div class="card-header py-3 px-4">{{ __('account.order_items') }}</div>
                 <div class="table-responsive">
                     <table class="table account-table mb-0">
@@ -86,7 +86,7 @@
             </div>
         </div>
         <div class="col-lg-5">
-            <div class="account-card">
+            <div class="account-card tw-border tw-border-vanta-line tw-bg-vanta-raised">
                 <div class="card-header py-3 px-4">{{ __('account.shipping_address') }}</div>
                 <div class="card-body p-4">
                     @if ($order->address)

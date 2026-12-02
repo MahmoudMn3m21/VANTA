@@ -15,6 +15,25 @@ class TrustProxies extends Middleware
     protected $proxies;
 
     /**
+     * Trust the calling proxy while developing so a public tunnel
+     * (Cloudflare, ngrok) keeps HTTPS and the real host on generated URLs.
+     *
+     * @return array<int, string>|string|null
+     */
+    protected function proxies()
+    {
+        if ($this->proxies !== null) {
+            return $this->proxies;
+        }
+
+        if (app()->environment('local')) {
+            return '*';
+        }
+
+        return null;
+    }
+
+    /**
      * The headers that should be used to detect proxies.
      *
      * @var int

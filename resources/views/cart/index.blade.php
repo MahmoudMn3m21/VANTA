@@ -50,8 +50,8 @@
 
 <x-web.layout :seo="$seo ?? null" :title="__('cart.title')">
 
-<section id="cart-page" class="bag-page">
-    <div class="bag-wrap">
+<section id="cart-page" class="bag-page tw-bg-vanta-bg tw-pb-20 tw-text-vanta-text">
+    <div class="bag-wrap tw-mx-auto tw-w-full tw-max-w-page tw-px-5 tw-pt-8 md:tw-px-10 lg:tw-px-16">
         <x-web.checkout-stepper current="cart" />
 
         @php $hasUnavailable = $cartItems->contains(fn ($item) => ! empty($item->isUnavailable)); @endphp
@@ -69,18 +69,18 @@
 
         <header class="bag-head">
             @if (count($cartItems) > 0)
-                <h1 class="bag-title">{{ __('cart.your_cart') }}</h1>
-                <p class="bag-count">{{ $purchasableCount ?? 0 }} {{ __('cart.items') }}</p>
+                <h1 class="bag-title tw-m-0 tw-font-display tw-text-5xl tw-font-medium tw-leading-none tw-text-vanta-text md:tw-text-6xl">{{ __('cart.your_cart') }}</h1>
+                <p class="bag-count tw-mt-3 tw-font-sans tw-text-kicker tw-uppercase tw-text-vanta-muted rtl:tw-normal-case rtl:tw-text-sm rtl:tw-tracking-normal">{{ $purchasableCount ?? 0 }} {{ __('cart.items') }}</p>
             @else
                 <div class="bag-empty">
-                    <h1 class="bag-title">{{ __('cart.empty') }}</h1>
-                    <p class="bag-lead">{{ __('cart.empty_cta') }}</p>
-                    <a href="{{ route('product.List') }}" class="bag-primary">{{ __('web.shop_now') }}</a>
+                    <h1 class="bag-title tw-m-0 tw-font-display tw-text-5xl tw-font-medium tw-leading-none tw-text-vanta-text">{{ __('cart.empty') }}</h1>
+                    <p class="bag-lead tw-mt-4 tw-max-w-md tw-font-sans tw-text-sm tw-leading-7 tw-text-vanta-muted">{{ __('cart.empty_cta') }}</p>
+                    <a href="{{ route('product.List') }}" class="bag-primary tw-mt-6 tw-inline-flex tw-min-h-12 tw-items-center tw-justify-center tw-border tw-border-vanta-text tw-px-8 tw-font-sans tw-text-kicker tw-uppercase tw-text-vanta-text tw-no-underline hover:tw-bg-vanta-text hover:tw-text-vanta-bg rtl:tw-normal-case rtl:tw-text-sm rtl:tw-tracking-normal">{{ __('web.shop_now') }}</a>
                 </div>
             @endif
         </header>
 
-        <div class="bag-layout">
+        <div class="bag-layout tw-grid tw-items-start tw-gap-10 lg:tw-grid-cols-[minmax(0,1.4fr)_minmax(18rem,0.7fr)] lg:tw-gap-16">
             <div>
                 @foreach ($cartItems as $key => $item)
                     @php
@@ -97,8 +97,8 @@
                         ])->filter()->implode(' · ');
                         $lineName = $product->name ?? ($item->name ?? __('cart.unavailable'));
                     @endphp
-                    <article class="bag-line {{ $unavailable ? 'is-unavailable' : '' }}">
-                        <div class="bag-photo">
+                    <article class="bag-line tw-grid tw-grid-cols-[6.5rem_1fr] tw-gap-4 tw-border-b tw-border-vanta-line tw-py-6 sm:tw-grid-cols-[8rem_1fr] {{ $unavailable ? 'is-unavailable tw-opacity-60' : '' }}">
+                        <div class="bag-photo tw-aspect-[3/4] tw-overflow-hidden tw-bg-vanta-photo">
                             @if ($product)
                                 <x-branding.product-image :product="$product" />
                             @endif
@@ -106,7 +106,7 @@
                         <div>
                             <div class="bag-line-top">
                                 <div>
-                                    <h2 class="bag-name">{{ $lineName }}</h2>
+                                    <h2 class="bag-name tw-m-0 tw-font-display tw-text-2xl tw-font-medium tw-text-vanta-text">{{ $lineName }}</h2>
                                     @if ($meta !== '')
                                         <p class="bag-meta">{{ $meta }}</p>
                                     @endif
@@ -118,44 +118,44 @@
                                     <p class="bag-price">LE {{ number_format($priceTotal, 2) }}</p>
                                 @endif
                             </div>
-                            <div class="bag-line-actions">
+                            <div class="bag-line-actions tw-mt-4 tw-flex tw-flex-wrap tw-items-center tw-gap-4">
                                 @if ($unavailable)
                                     @if (!$isGuestItem)
                                         <form action="{{ route('cart.delete', $item->id) }}" method="POST" class="cart-delete-form" data-storefront-confirm="{{ __('cart.remove_confirm') }}" data-storefront-confirm-danger>
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="bag-remove" aria-label="{{ __('cart.delete') }}">{{ __('cart.delete') }}</button>
+                                            <button type="submit" class="bag-remove tw-border-0 tw-bg-transparent tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted tw-underline rtl:tw-normal-case rtl:tw-tracking-normal" aria-label="{{ __('cart.delete') }}">{{ __('cart.delete') }}</button>
                                         </form>
                                     @else
                                         <form action="{{ route('cart.guest.delete', $item->key) }}" method="POST" class="cart-delete-form" data-storefront-confirm="{{ __('cart.remove_confirm') }}" data-storefront-confirm-danger>
                                             @csrf
-                                            <button type="submit" class="bag-remove" aria-label="{{ __('cart.delete') }}">{{ __('cart.delete') }}</button>
+                                            <button type="submit" class="bag-remove tw-border-0 tw-bg-transparent tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted tw-underline rtl:tw-normal-case rtl:tw-tracking-normal" aria-label="{{ __('cart.delete') }}">{{ __('cart.delete') }}</button>
                                         </form>
                                     @endif
                                 @elseif (!$isGuestItem)
-                                    <form action="{{ route('cart.update', $item->id) }}" method="POST" class="qty-update-form">
+                                    <form action="{{ route('cart.update', $item->id) }}" method="POST" class="qty-update-form tw-inline-flex tw-items-center tw-border tw-border-vanta-line">
                                         @csrf
-                                        <button type="button" class="cart-qty-btn qty-minus" data-target="qty-{{ $item->id }}" aria-label="-">−</button>
-                                        <input type="number" name="quantity" id="qty-{{ $item->id }}" value="{{ $quantity }}" min="1" max="{{ $stock }}" data-stock-message="{{ __('cart.stock_limit', ['count' => $stock]) }}">
-                                        <button type="button" class="cart-qty-btn qty-plus" data-target="qty-{{ $item->id }}" aria-label="+">+</button>
-                                        <button type="submit" class="bag-update" formnovalidate>{{ __('cart.update') }}</button>
+                                        <button type="button" class="cart-qty-btn qty-minus tw-h-11 tw-w-11 tw-border-0 tw-bg-transparent tw-text-vanta-text" data-target="qty-{{ $item->id }}" aria-label="-">−</button>
+                                        <input type="number" name="quantity" id="qty-{{ $item->id }}" class="tw-h-11 tw-w-12 tw-border-0 tw-bg-transparent tw-text-center tw-text-vanta-text" value="{{ $quantity }}" min="1" max="{{ $stock }}" data-stock-message="{{ __('cart.stock_limit', ['count' => $stock]) }}">
+                                        <button type="button" class="cart-qty-btn qty-plus tw-h-11 tw-w-11 tw-border-0 tw-bg-transparent tw-text-vanta-text" data-target="qty-{{ $item->id }}" aria-label="+">+</button>
+                                        <button type="submit" class="bag-update tw-border-0 tw-bg-transparent tw-px-3 tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-accent rtl:tw-normal-case rtl:tw-tracking-normal" formnovalidate>{{ __('cart.update') }}</button>
                                     </form>
                                     <form action="{{ route('cart.delete', $item->id) }}" method="POST" class="cart-delete-form" data-storefront-confirm="{{ __('cart.remove_confirm') }}" data-storefront-confirm-danger>
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="bag-remove" aria-label="{{ __('cart.delete') }}">{{ __('cart.delete') }}</button>
+                                        <button type="submit" class="bag-remove tw-border-0 tw-bg-transparent tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted tw-underline rtl:tw-normal-case rtl:tw-tracking-normal" aria-label="{{ __('cart.delete') }}">{{ __('cart.delete') }}</button>
                                     </form>
                                 @else
-                                    <form action="{{ route('cart.guest.update', $item->key) }}" method="POST" class="qty-update-form">
+                                    <form action="{{ route('cart.guest.update', $item->key) }}" method="POST" class="qty-update-form tw-inline-flex tw-items-center tw-border tw-border-vanta-line">
                                         @csrf
-                                        <button type="button" class="cart-qty-btn qty-minus" data-target="qty-g-{{ $loop->index }}" aria-label="-">−</button>
-                                        <input type="number" name="quantity" id="qty-g-{{ $loop->index }}" value="{{ $quantity }}" min="1" max="{{ $stock }}" data-stock-message="{{ __('cart.stock_limit', ['count' => $stock]) }}">
-                                        <button type="button" class="cart-qty-btn qty-plus" data-target="qty-g-{{ $loop->index }}" aria-label="+">+</button>
-                                        <button type="submit" class="bag-update" formnovalidate>{{ __('cart.update') }}</button>
+                                        <button type="button" class="cart-qty-btn qty-minus tw-h-11 tw-w-11 tw-border-0 tw-bg-transparent tw-text-vanta-text" data-target="qty-g-{{ $loop->index }}" aria-label="-">−</button>
+                                        <input type="number" name="quantity" id="qty-g-{{ $loop->index }}" class="tw-h-11 tw-w-12 tw-border-0 tw-bg-transparent tw-text-center tw-text-vanta-text" value="{{ $quantity }}" min="1" max="{{ $stock }}" data-stock-message="{{ __('cart.stock_limit', ['count' => $stock]) }}">
+                                        <button type="button" class="cart-qty-btn qty-plus tw-h-11 tw-w-11 tw-border-0 tw-bg-transparent tw-text-vanta-text" data-target="qty-g-{{ $loop->index }}" aria-label="+">+</button>
+                                        <button type="submit" class="bag-update tw-border-0 tw-bg-transparent tw-px-3 tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-accent rtl:tw-normal-case rtl:tw-tracking-normal" formnovalidate>{{ __('cart.update') }}</button>
                                     </form>
                                     <form action="{{ route('cart.guest.delete', $item->key) }}" method="POST" class="cart-delete-form" data-storefront-confirm="{{ __('cart.remove_confirm') }}" data-storefront-confirm-danger>
                                         @csrf
-                                        <button type="submit" class="bag-remove" aria-label="{{ __('cart.delete') }}">{{ __('cart.delete') }}</button>
+                                        <button type="submit" class="bag-remove tw-border-0 tw-bg-transparent tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted tw-underline rtl:tw-normal-case rtl:tw-tracking-normal" aria-label="{{ __('cart.delete') }}">{{ __('cart.delete') }}</button>
                                     </form>
                                 @endif
                             </div>
@@ -175,7 +175,7 @@
             </div>
 
             @if ($total > 0 || $hasUnavailable)
-                <aside class="bag-summary">
+                <aside class="bag-summary tw-border tw-border-vanta-line tw-bg-vanta-raised tw-p-6 lg:tw-sticky lg:tw-top-28">
                     <h2>{{ __('cart.summary') }}</h2>
                     <form action="{{ route('cart.promo') }}" method="POST">
                         @csrf
@@ -214,7 +214,7 @@
                     @if ($hasUnavailable)
                         <p class="bag-unavailable">{{ __('cart.unavailable_checkout') }}</p>
                     @else
-                        <a href="{{ route('checkout') }}" class="bag-primary">{{ __('cart.checkout') }}</a>
+                        <a href="{{ route('checkout') }}" class="bag-primary tw-mt-6 tw-flex tw-min-h-12 tw-items-center tw-justify-center tw-bg-vanta-text tw-font-sans tw-text-kicker tw-uppercase tw-text-vanta-bg tw-no-underline rtl:tw-normal-case rtl:tw-text-sm rtl:tw-tracking-normal">{{ __('cart.checkout') }}</a>
                     @endif
                     <p class="bag-trust">{{ __('cart.trust_line') }}</p>
                 </aside>

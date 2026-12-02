@@ -2,6 +2,14 @@
 
 return [
     'title' => 'الهوية والوسائط',
+    'nav_store' => 'المتجر',
+    'nav_hero' => 'الهيرو',
+    'nav_collection' => 'المجموعة',
+    'nav_social' => 'التواصل',
+    'nav_assets' => 'الأصول',
+    'nav_hero_images' => 'الصور',
+    'nav_invoice' => 'الفاتورة',
+    'nav_legal' => 'القانوني',
     'breadcrumb_main' => 'لوحة التحكم',
     'breadcrumb_active' => 'الهوية',
     'site_name' => 'اسم الموقع',

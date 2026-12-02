@@ -1,0 +1,21 @@
+@config "../../tailwind.storefront.config.js";
+
+/*
+ * Storefront entry only. Preflight stays off so Bootstrap reboot, spacing,
+ * and form controls keep their current values. Prefixed utilities are
+ * scoped under .storefront-body by the storefront Tailwind config.
+ * Color and type tokens match public/assets/css/storefront-shell.css.
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Preflight is off, so border utilities need an explicit style or the width computes to zero. */
+.storefront-body :where(.tw-border, .tw-border-x, .tw-border-y, .tw-border-t, .tw-border-b, .tw-border-s, .tw-border-e) {
+    border-style: solid;
+}
+
+[data-vnav-fold].tw-is-open [data-vnav-fold-icon] {
+    transform: rotate(45deg);
+}

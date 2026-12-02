@@ -6,7 +6,7 @@
             <a href="{{ route('product.List') }}" class="btn btn-dark">{{ __('account.shop_now') }}</a>
         </div>
 
-        <div class="row g-3 {{ $favorites->isEmpty() ? 'd-none' : '' }}" data-favorites-grid>
+        <div class="tw-grid tw-grid-cols-2 tw-gap-4 md:tw-grid-cols-3 {{ $favorites->isEmpty() ? 'd-none' : '' }}" data-favorites-grid>
             @foreach ($favorites as $product)
                 <div class="col-6 col-md-4" data-favorite-item data-product-id="{{ $product->id }}">
                     <x-web.product-card :product="$product" />

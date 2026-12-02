@@ -7,12 +7,14 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/js/app.js',
+                'resources/css/storefront.css',
+                'resources/js/home-motion.js',
             ],
             refresh: true,
         }),
     ],
     build: {
-        outDir: 'public_html/build', // Adjust the build output directory
-        manifest: true,               // Ensure manifest.json is generated
+        outDir: 'public/build',
+        manifest: 'manifest.json',
     },
 });

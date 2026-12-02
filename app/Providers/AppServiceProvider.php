@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -38,6 +39,8 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->useBuiltAssetsOffLoopback();
+
         View::share('branding', app(BrandingService::class));
 
         $shareNavData = function ($view) {
@@ -135,5 +138,24 @@ class AppServiceProvider extends ServiceProvider
             }
             $view->with('seo', app(SeoService::class)->forProduct($view->product)->resolve());
         });
+    }
+
+    /**
+     * Vite's dev server is only reachable on this machine. Phones and the
+     * public tunnel must use the built files in public/build instead.
+     */
+    private function useBuiltAssetsOffLoopback(): void
+    {
+        if ($this->app->runningInConsole()) {
+            return;
+        }
+
+        $host = request()->getHost();
+
+        if (in_array($host, ['localhost', '127.0.0.1', '::1'], true)) {
+            return;
+        }
+
+        Vite::useHotFile(storage_path('framework/vite.hot.disabled'));
     }
 }

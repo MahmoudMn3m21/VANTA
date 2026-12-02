@@ -1,0 +1,439 @@
+/**
+ * Dashboard-only layout. Scoped to .vanta-dash.
+ * Surfaces come from the existing --admin-* tokens.
+ */
+
+.vanta-dash {
+    --vd-accent: #c8b8a2;
+    --vd-radius: 2px;
+    color: var(--admin-text);
+    font-family: Cairo, sans-serif;
+}
+
+.vanta-dash h1,
+.vanta-dash-card-head h2 {
+    margin: 0;
+    color: var(--admin-text);
+    font-family: "El Messiri", Cairo, serif;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+.vanta-dash-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.vanta-dash-kicker {
+    margin: 0 0 0.2rem;
+    color: var(--vd-accent);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.vanta-dash h1 {
+    font-size: clamp(1.55rem, 2vw, 2rem);
+    line-height: 1.15;
+}
+
+.vanta-dash-lead {
+    margin: 0.35rem 0 0;
+    color: var(--admin-text-muted);
+    font-size: 0.92rem;
+}
+
+.vanta-dash-head-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem 1.25rem;
+    color: var(--admin-text-muted);
+    font-size: 0.84rem;
+}
+
+.vanta-dash-date {
+    color: var(--admin-text);
+}
+
+.vanta-dash-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--admin-text);
+}
+
+.vanta-dash-live-mark {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--vd-accent);
+}
+
+.vanta-dash-kpis,
+.vanta-dash-charts,
+.vanta-dash-lower {
+    display: grid;
+    gap: 0.85rem;
+}
+
+.vanta-dash-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-bottom: 0.85rem;
+}
+
+.vanta-dash-card {
+    min-width: 0;
+    background: var(--admin-surface);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--vd-radius);
+}
+
+.vanta-dash-kpi {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.95rem 1rem 0.9rem;
+}
+
+.vanta-dash-kpi-label {
+    margin: 0;
+    color: var(--admin-text-muted);
+    font-family: Cairo, sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.vanta-dash-kpi-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.vanta-dash-kpi-link:hover {
+    background: var(--admin-surface-hover);
+}
+
+.vanta-dash-kpi-value {
+    margin: 0.2rem 0 0;
+    color: var(--admin-text);
+    font-family: "El Messiri", Cairo, serif;
+    font-size: 1.7rem;
+    font-weight: 500;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+
+.vanta-dash-kpi-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.5rem;
+    margin-top: 0.35rem;
+    color: var(--admin-text-muted);
+    font-size: 0.75rem;
+}
+
+.vanta-dash-delta {
+    color: var(--admin-text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.vanta-dash-delta.is-up {
+    color: #6b7d62;
+}
+
+.vanta-dash-delta.is-down {
+    color: #c45c4a;
+}
+
+.vanta-dash-delta.is-flat {
+    color: var(--admin-text-muted);
+}
+
+.vanta-dash-kpi-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--vd-radius);
+    color: var(--vd-accent);
+    font-size: 0.9rem;
+}
+
+.vanta-dash-charts {
+    grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 0.9fr);
+    margin-bottom: 0.85rem;
+}
+
+.vanta-dash-card-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem 0;
+}
+
+.vanta-dash-card-head h2 {
+    font-size: 1.15rem;
+    font-family: "El Messiri", Cairo, serif;
+}
+
+.vanta-dash-card-note {
+    color: var(--admin-text-muted);
+    font-size: 0.75rem;
+}
+
+.vanta-dash-chart {
+    position: relative;
+    height: 280px;
+    padding: 0.75rem 0.85rem 1rem;
+}
+
+.vanta-dash-chart.is-compact {
+    height: 220px;
+}
+
+.vanta-dash-chart canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.vanta-dash-facts {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0 1rem 1rem;
+    border-top: 1px solid var(--admin-border);
+}
+
+.vanta-dash-facts div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 0.55rem;
+}
+
+.vanta-dash-facts dt {
+    margin: 0;
+    color: var(--admin-text-muted);
+    font-family: Cairo, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+
+.vanta-dash-facts dd {
+    margin: 0;
+    color: var(--admin-text);
+    font-size: 0.84rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.vanta-dash-lower {
+    grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 0.9fr);
+    align-items: start;
+}
+
+.vanta-dash-card-head a {
+    color: var(--admin-text);
+    font-size: 0.78rem;
+    text-decoration: none;
+}
+
+.vanta-dash-card-head a:hover {
+    color: var(--vd-accent);
+}
+
+.vanta-dash-feed {
+    margin: 0;
+    padding: 0.35rem 0 0.4rem;
+    list-style: none;
+}
+
+.vanta-dash-feed-item {
+    border-top: 1px solid var(--admin-border);
+}
+
+.vanta-dash-feed-item:first-child {
+    border-top: 0;
+}
+
+.vanta-dash-feed-link {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    color: var(--admin-text);
+    text-decoration: none;
+}
+
+.vanta-dash-feed-link:hover {
+    background: var(--admin-surface-hover);
+}
+
+.vanta-dash-feed-icon {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--vd-radius);
+    color: var(--vd-accent);
+    font-size: 0.8rem;
+}
+
+.vanta-dash-feed-copy {
+    min-width: 0;
+    flex: 1;
+}
+
+.vanta-dash-feed-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.vanta-dash-feed-meta,
+.vanta-dash-feed-time,
+.vanta-dash-empty {
+    color: var(--admin-text-muted);
+    font-size: 0.78rem;
+}
+
+.vanta-dash-feed-meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vanta-dash-feed-time {
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+}
+
+.vanta-dash-empty {
+    margin: 0;
+    padding: 1.5rem 1rem;
+    text-align: center;
+}
+
+.vanta-dash-actions {
+    display: grid;
+    gap: 0;
+    padding: 0.25rem 0;
+}
+
+.vanta-dash-action {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.72rem 1rem;
+    border-top: 1px solid var(--admin-border);
+    color: var(--admin-text);
+    font-size: 0.88rem;
+    text-decoration: none;
+}
+
+.vanta-dash-action:first-child {
+    border-top: 0;
+}
+
+.vanta-dash-action:hover {
+    background: var(--admin-surface-hover);
+}
+
+.vanta-dash-action i {
+    color: var(--vd-accent);
+}
+
+.vanta-dash-action span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+}
+
+.vanta-dash-count {
+    min-width: 1.4rem;
+    padding: 0.05rem 0.35rem;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--vd-radius);
+    color: var(--admin-text);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.vanta-dash a:focus-visible {
+    outline: 1px solid var(--vd-accent);
+    outline-offset: 2px;
+}
+
+[dir="rtl"] .vanta-dash-kicker {
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+@media (max-width: 1199.98px) {
+    .vanta-dash-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 991.98px) {
+    .vanta-dash-head,
+    .vanta-dash-charts,
+    .vanta-dash-lower {
+        grid-template-columns: 1fr;
+        display: grid;
+    }
+
+    .vanta-dash-head {
+        display: grid;
+        align-items: start;
+        justify-content: stretch;
+    }
+
+    .vanta-dash-head-meta {
+        justify-content: flex-start;
+    }
+
+    .vanta-dash-chart,
+    .vanta-dash-chart.is-compact {
+        height: 240px;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .vanta-dash-kpis {
+        grid-template-columns: 1fr;
+    }
+
+    .vanta-dash-feed-link {
+        flex-wrap: wrap;
+    }
+
+    .vanta-dash-feed-time {
+        padding-inline-start: 2.45rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .vanta-dash *,
+    .vanta-dash *::before,
+    .vanta-dash *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+}

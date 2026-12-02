@@ -26,16 +26,16 @@
     $slides = $gallery->isNotEmpty() ? $gallery : collect([null]);
 @endphp
 
-<section id="oneProduct" class="pdp-page">
-    <div class="pdp-wrap">
+<section id="oneProduct" class="pdp-page tw-bg-vanta-bg tw-pb-24 tw-text-vanta-text">
+    <div class="pdp-wrap tw-mx-auto tw-w-full tw-max-w-page tw-px-5 md:tw-px-10 lg:tw-px-16">
         <x-web.breadcrumb :items="[
             ['label' => __('web.home_breadcrumb'), 'url' => route('home')],
             ['label' => $product->category->name ?? __('web.category'), 'url' => route('product.List', ['id' => $product->category_id])],
             ['label' => $product->name, 'url' => ''],
         ]" />
 
-        <div class="pdp-layout">
-            <div class="pdp-gallery" id="pdpGallery">
+        <div class="pdp-layout tw-grid tw-items-start tw-gap-10 lg:tw-grid-cols-[minmax(0,1.2fr)_minmax(20rem,0.8fr)] lg:tw-gap-14">
+            <div class="pdp-gallery tw-min-w-0" id="pdpGallery">
                 @foreach ($slides as $slide)
                     <input class="pdp-slide" type="radio" name="pdp_slide" id="pdp-slide-{{ $loop->iteration }}"
                            aria-label="{{ $product->name }} {{ $loop->iteration }}" @checked($loop->first)>
@@ -81,7 +81,7 @@
                 @endif
             </div>
 
-            <div class="pdp-info">
+            <div class="pdp-info tw-top-28 lg:tw-sticky">
                 @php $awaitingSize = $product->productItems->isNotEmpty() && $totalQuantity > 0; @endphp
                 <span class="stock-badge {{ !$awaitingSize && $totalQuantity <= 0 ? 'is-out' : '' }}"
                       id="stock-badge"
@@ -98,15 +98,15 @@
                     @endif
                 </span>
 
-                <h1 class="pdp-title">{{ $product->name }}</h1>
+                <h1 class="pdp-title tw-m-0 tw-mt-4 tw-font-display tw-text-4xl tw-font-medium tw-leading-none tw-text-vanta-text md:tw-text-5xl">{{ $product->name }}</h1>
                 @if ($catalogMeta !== '')
                     <p class="pdp-meta">{{ $catalogMeta }}</p>
                 @endif
 
-                <div class="pdp-price">
+                <div class="pdp-price tw-mt-6 tw-flex tw-flex-wrap tw-items-baseline tw-gap-3 tw-font-display tw-text-2xl">
                     @if ($salePrice !== null)
                         <span class="price-current">{{ number_format($salePrice, 2) }} LE</span>
-                        <span class="pdp-price-was">{{ number_format($product->price, 2) }}</span>
+                        <span class="pdp-price-was tw-font-sans tw-text-sm tw-text-vanta-muted tw-line-through">{{ number_format($product->price, 2) }}</span>
                     @else
                         <span>{{ number_format($product->price, 2) }} LE</span>
                     @endif
@@ -127,17 +127,17 @@
                         <div class="d-flex align-items-center justify-content-between gap-3 mb-2">
                             <p class="pdp-kicker mb-0" id="pdp-size-label">{{ __('web.size') }}</p>
                             @if ($sizeChartUrl)
-                                <button type="button" class="size-guide-link" data-bs-toggle="modal" data-bs-target="#sizeChartModal">
+                                <button type="button" class="size-guide-link tw-border-0 tw-bg-transparent tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-accent tw-underline rtl:tw-normal-case rtl:tw-tracking-normal" data-bs-toggle="modal" data-bs-target="#sizeChartModal">
                                     {{ __('guides.size_guide') }}
                                 </button>
                             @endif
                         </div>
-                        <div class="pdp-sizes" id="pdp-sizes" role="radiogroup" tabindex="-1" aria-labelledby="pdp-size-label" aria-describedby="size-error">
+                        <div class="pdp-sizes tw-flex tw-flex-wrap tw-gap-2" id="pdp-sizes" role="radiogroup" tabindex="-1" aria-labelledby="pdp-size-label" aria-describedby="size-error">
                             @foreach ($product->productItems as $productItem)
-                                <input type="radio" class="btn-check" name="productItem_id" id="size_{{ $productItem->id }}"
+                                <input type="radio" class="btn-check tw-peer" name="productItem_id" id="size_{{ $productItem->id }}"
                                        value="{{ $productItem->id }}" data-qty="{{ (int) $productItem->quantity }}"
                                        {{ $productItem->quantity <= 0 ? 'disabled' : '' }}>
-                                <label class="selector-label" for="size_{{ $productItem->id }}">{{ $productItem->size }}</label>
+                                <label class="selector-label tw-inline-flex tw-min-h-11 tw-min-w-11 tw-cursor-pointer tw-items-center tw-justify-center tw-border tw-border-vanta-line tw-px-3 tw-font-sans tw-text-sm tw-text-vanta-text peer-checked:tw-border-vanta-text peer-checked:tw-bg-vanta-text peer-checked:tw-text-vanta-bg peer-disabled:tw-cursor-not-allowed peer-disabled:tw-line-through peer-disabled:tw-opacity-35" for="size_{{ $productItem->id }}">{{ $productItem->size }}</label>
                             @endforeach
                         </div>
                         <p id="size-error" class="pdp-size-error" role="alert" hidden></p>
@@ -153,15 +153,15 @@
 
                 <div class="pdp-block">
                     <p class="pdp-kicker">{{ __('web.quantity') }}</p>
-                    <div class="input-group qty-group">
-                        <button id="qty-minus" class="btn btn-outline-dark" type="button" onclick="changeQuantity(-1)" aria-label="-">-</button>
-                        <input type="text" id="quantity" class="form-control text-center fw-bold" value="1" readonly>
-                        <button id="qty-plus" class="btn btn-outline-dark" type="button" onclick="changeQuantity(1)" aria-label="+">+</button>
+                    <div class="input-group qty-group tw-inline-flex tw-items-center tw-border tw-border-vanta-line">
+                        <button id="qty-minus" class="btn btn-outline-dark tw-h-11 tw-w-11 tw-border-0 tw-bg-transparent tw-text-vanta-text" type="button" onclick="changeQuantity(-1)" aria-label="-">-</button>
+                        <input type="text" id="quantity" class="form-control text-center fw-bold tw-h-11 tw-w-14 tw-border-0 tw-bg-transparent tw-text-center tw-text-vanta-text" value="1" readonly>
+                        <button id="qty-plus" class="btn btn-outline-dark tw-h-11 tw-w-11 tw-border-0 tw-bg-transparent tw-text-vanta-text" type="button" onclick="changeQuantity(1)" aria-label="+">+</button>
                     </div>
                 </div>
 
-                <div class="pdp-buy">
-                    <button type="button" class="js-add-to-cart" onclick="addToCart({{ $product->id }})" @if ($totalQuantity <= 0) disabled aria-disabled="true" @endif>
+                <div class="pdp-buy tw-mt-8 tw-flex tw-items-center tw-gap-3">
+                    <button type="button" class="js-add-to-cart tw-inline-flex tw-min-h-12 tw-flex-1 tw-items-center tw-justify-center tw-gap-2 tw-border-0 tw-bg-vanta-text tw-px-6 tw-font-sans tw-text-kicker tw-uppercase tw-text-vanta-bg disabled:tw-cursor-not-allowed disabled:tw-opacity-40 rtl:tw-normal-case rtl:tw-text-sm rtl:tw-tracking-normal" onclick="addToCart({{ $product->id }})" @if ($totalQuantity <= 0) disabled aria-disabled="true" @endif>
                         <i class="bi bi-bag-plus-fill" aria-hidden="true"></i> {{ __('web.add_to_cart') }}
                     </button>
                     @php $isFavorite = collect($favoriteProductIds ?? [])->contains($product->id); @endphp
@@ -231,9 +231,9 @@
         </section>
 
         @if (($relatedProducts ?? collect())->isNotEmpty())
-            <div class="pdp-related">
-                <h2>{{ __('web.related_products') }}</h2>
-                <div class="pdp-related-grid">
+            <div class="pdp-related tw-mt-20">
+                <h2 class="tw-mb-10 tw-font-display tw-text-4xl tw-font-medium tw-text-vanta-text">{{ __('web.related_products') }}</h2>
+                <div class="pdp-related-grid tw-grid tw-grid-cols-2 tw-gap-x-4 tw-gap-y-12 lg:tw-grid-cols-4">
                     @foreach ($relatedProducts as $related)
                         <div class="pdp-related-card">
                             <x-web.product-card :product="$related" />
@@ -261,8 +261,8 @@
     </div>
 @endif
 
-<div class="pdp-sticky-bar d-lg-none">
-    <div class="container d-flex align-items-center justify-content-between gap-3">
+<div class="pdp-sticky-bar tw-fixed tw-inset-x-0 tw-bottom-0 tw-z-40 tw-border-t tw-border-vanta-line tw-bg-vanta-bg tw-px-4 tw-py-3 lg:tw-hidden">
+    <div class="tw-mx-auto tw-flex tw-max-w-page tw-items-center tw-justify-between tw-gap-3">
         <div class="pdp-sticky-meta">
             @if ($salePrice !== null)
                 <span class="price-current">{{ number_format($salePrice, 2) }} LE</span>
@@ -276,7 +276,7 @@
                 </span>
             @endif
         </div>
-        <button type="button" class="js-add-to-cart" onclick="addToCart({{ $product->id }})" @if ($totalQuantity <= 0) disabled aria-disabled="true" @endif>
+        <button type="button" class="js-add-to-cart tw-inline-flex tw-min-h-11 tw-items-center tw-justify-center tw-border-0 tw-bg-vanta-text tw-px-5 tw-font-sans tw-text-kicker tw-uppercase tw-text-vanta-bg disabled:tw-opacity-40 rtl:tw-normal-case rtl:tw-text-sm rtl:tw-tracking-normal" onclick="addToCart({{ $product->id }})" @if ($totalQuantity <= 0) disabled aria-disabled="true" @endif>
             <i class="bi bi-bag-plus-fill" aria-hidden="true"></i> {{ __('web.add_to_cart') }}
         </button>
     </div>

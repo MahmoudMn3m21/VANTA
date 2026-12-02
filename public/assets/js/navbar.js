@@ -20,9 +20,9 @@
     }
 
     function closeMenus() {
-        header.querySelectorAll('[data-vnav-menu].is-open').forEach(function (item) {
-            item.classList.remove('is-open');
-            var link = item.querySelector('.vnav-link');
+        header.querySelectorAll('[data-vnav-menu].tw-is-open').forEach(function (item) {
+            item.classList.remove('tw-is-open');
+            var link = item.querySelector('[data-vnav-link]');
             if (link) link.setAttribute('aria-expanded', 'false');
         });
     }
@@ -30,7 +30,7 @@
     function closeAccount() {
         var account = header.querySelector('[data-vnav-account]');
         if (!account) return;
-        var menu = account.querySelector('.vnav-account-menu');
+        var menu = account.querySelector('[data-vnav-account-menu]');
         var button = account.querySelector('[data-vnav-account-btn]');
         if (menu) menu.hidden = true;
         if (button) button.setAttribute('aria-expanded', 'false');
@@ -38,10 +38,10 @@
 
     function closeDrawer() {
         if (!drawer) return;
-        drawer.classList.remove('is-open');
+        drawer.classList.remove('tw-is-open');
         if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
         window.setTimeout(function () {
-            if (!drawer.classList.contains('is-open')) drawer.hidden = true;
+            if (!drawer.classList.contains('tw-is-open')) drawer.hidden = true;
         }, reduce ? 0 : 280);
         if (shade) shade.hidden = true;
         if (!search || search.hidden) lock(false);
@@ -55,7 +55,7 @@
         if (shade) shade.hidden = false;
         lock(true);
         window.requestAnimationFrame(function () {
-            drawer.classList.add('is-open');
+            drawer.classList.add('tw-is-open');
         });
         if (menuBtn) menuBtn.setAttribute('aria-expanded', 'true');
         var close = drawer.querySelector('[data-vnav-close="drawer"]');
@@ -64,12 +64,12 @@
 
     function closeSearch() {
         if (!search || search.hidden) return;
-        search.classList.remove('is-open');
+        search.classList.remove('tw-is-open');
         setExpanded('[data-vnav-open="search"]', false);
         window.setTimeout(function () {
-            if (!search.classList.contains('is-open')) search.hidden = true;
+            if (!search.classList.contains('tw-is-open')) search.hidden = true;
         }, reduce ? 0 : 220);
-        if (!drawer || !drawer.classList.contains('is-open')) lock(false);
+        if (!drawer || !drawer.classList.contains('tw-is-open')) lock(false);
     }
 
     function openSearch() {
@@ -80,16 +80,16 @@
         search.hidden = false;
         lock(true);
         window.requestAnimationFrame(function () {
-            search.classList.add('is-open');
+            search.classList.add('tw-is-open');
         });
         setExpanded('[data-vnav-open="search"]', true);
-        var input = search.querySelector('.search-input-full');
+        var input = search.querySelector('[data-vnav-search-input]');
         if (input) input.focus();
     }
 
     if (menuBtn) {
         menuBtn.addEventListener('click', function () {
-            if (drawer && drawer.classList.contains('is-open')) closeDrawer();
+            if (drawer && drawer.classList.contains('tw-is-open')) closeDrawer();
             else openDrawer();
         });
     }
@@ -102,7 +102,7 @@
 
     searchBtns.forEach(function (button) {
         button.addEventListener('click', function () {
-            if (search && !search.hidden && search.classList.contains('is-open')) closeSearch();
+            if (search && !search.hidden && search.classList.contains('tw-is-open')) closeSearch();
             else openSearch();
         });
     });
@@ -112,16 +112,16 @@
     });
 
     var coarse = window.matchMedia('(hover: none), (pointer: coarse)');
-    header.querySelectorAll('[data-vnav-menu] > .vnav-link').forEach(function (link) {
+    header.querySelectorAll('[data-vnav-menu] > [data-vnav-link]').forEach(function (link) {
         link.addEventListener('click', function (event) {
             var item = link.closest('[data-vnav-menu]');
-            if (!item || !item.querySelector('.vnav-drop')) return;
+            if (!item || !item.querySelector('[data-vnav-drop]')) return;
             if (!coarse.matches && item.matches(':hover')) return;
-            if (item.classList.contains('is-open')) return;
+            if (item.classList.contains('tw-is-open')) return;
             event.preventDefault();
             closeMenus();
             closeAccount();
-            item.classList.add('is-open');
+            item.classList.add('tw-is-open');
             link.setAttribute('aria-expanded', 'true');
         });
     });
@@ -129,7 +129,7 @@
     var accountBtn = header.querySelector('[data-vnav-account-btn]');
     if (accountBtn) {
         accountBtn.addEventListener('click', function () {
-            var menu = header.querySelector('.vnav-account-menu');
+            var menu = header.querySelector('[data-vnav-account-menu]');
             var open = menu && menu.hidden;
             closeAccount();
             closeMenus();
@@ -140,24 +140,19 @@
         });
     }
 
-    document.querySelectorAll('.vnav-fold-btn').forEach(function (button) {
+    document.querySelectorAll('[data-vnav-fold-btn]').forEach(function (button) {
         button.addEventListener('click', function () {
-            var fold = button.closest('.vnav-fold');
-            var panel = fold ? fold.querySelector('.vnav-fold-panel') : null;
-            if (!panel) return;
-            var open = panel.hidden;
-            document.querySelectorAll('.vnav-fold').forEach(function (other) {
-                var otherPanel = other.querySelector('.vnav-fold-panel');
-                var otherBtn = other.querySelector('.vnav-fold-btn');
-                if (other !== fold) {
-                    other.classList.remove('is-open');
-                    if (otherPanel) otherPanel.hidden = true;
-                    if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
-                }
+            var fold = button.closest('[data-vnav-fold]');
+            if (!fold) return;
+            var open = !fold.classList.contains('tw-is-open');
+            document.querySelectorAll('[data-vnav-fold]').forEach(function (other) {
+                var otherBtn = other.querySelector('[data-vnav-fold-btn]');
+                var otherPanel = other.querySelector('[data-vnav-fold-panel]');
+                var isThis = other === fold && open;
+                other.classList.toggle('tw-is-open', isThis);
+                if (otherPanel) otherPanel.inert = !isThis;
+                if (otherBtn) otherBtn.setAttribute('aria-expanded', isThis ? 'true' : 'false');
             });
-            panel.hidden = !open;
-            fold.classList.toggle('is-open', open);
-            button.setAttribute('aria-expanded', open ? 'true' : 'false');
         });
     });
 
@@ -191,8 +186,15 @@
         var next = window.scrollY > 8;
         if (next === scrolled) return;
         scrolled = next;
-        header.classList.toggle('is-scrolled', next);
+        header.classList.toggle('tw-is-scrolled', next);
     }
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
+
+    var desktop = window.matchMedia('(min-width: 1024px)');
+    function closeIfDesktop() {
+        if (desktop.matches) closeDrawer();
+    }
+    if (typeof desktop.addEventListener === 'function') desktop.addEventListener('change', closeIfDesktop);
+    else if (typeof desktop.addListener === 'function') desktop.addListener(closeIfDesktop);
 })();

@@ -5,39 +5,39 @@
 <main id="main">
     <div class="container">
         <div class="row pt-4">
-            <div class="pagetitle mb-3">
-                <h1 class="mb-0">{{ __('orders.title') }}</h1>
-            </div>
+            <x-admin.page-header :title="__('orders.title')" />
 
-            <!-- Filter -->
-            <div class="filter-card mb-4">
+            <div class="admin-filter filter-card mb-4">
                 <div class="filter-header">
-                    <h5>{{ __('web.filter') }}</h5>
+                    <h5>{{ __('table.filter') }}</h5>
                 </div>
                 <div class="filter-body">
                     <form method="GET" class="row g-2">
                         <div class="col-lg-2 col-md-4">
-                            <label class="form-label">Order ID</label>
-                            <input type="number" name="id" class="form-control" placeholder="#123" value="{{ request('id') }}">
+                            <label class="form-label" for="order-filter-id">{{ __('table.order_id') }}</label>
+                            <input type="number" name="id" id="order-filter-id" class="form-control" placeholder="{{ __('table.order_id_placeholder') }}" value="{{ request('id') }}">
                         </div>
                         <div class="col-lg-2 col-md-4">
-                            <label class="form-label">Search</label>
-                            <input type="text" name="search" class="form-control" placeholder="Order/Email" value="{{ request('search') }}">
+                            <label class="form-label" for="order-filter-search">{{ __('table.search') }}</label>
+                            <div class="admin-search-field">
+                                <i class="bi bi-search" aria-hidden="true"></i>
+                                <input type="text" name="search" id="order-filter-search" class="form-control" placeholder="{{ __('table.search_order_placeholder') }}" value="{{ request('search') }}">
+                            </div>
                         </div>
                         <div class="col-lg-2 col-md-4">
-                            <label class="form-label">Status</label>
-                            <select name="status" class="form-select">
-                                <option value="">All Status</option>
-                                <option value="Pending" {{ request('status') === 'Pending' ? 'selected' : '' }}>Pending</option>
-                                <option value="Processing" {{ request('status') === 'Processing' ? 'selected' : '' }}>Processing</option>
-                                <option value="Completed" {{ request('status') === 'Completed' ? 'selected' : '' }}>Completed</option>
-                                <option value="Cancelled" {{ request('status') === 'Cancelled' ? 'selected' : '' }}>Cancelled</option>
+                            <label class="form-label" for="order-filter-status">{{ __('table.status') }}</label>
+                            <select name="status" id="order-filter-status" class="form-select">
+                                <option value="">{{ __('table.all_status') }}</option>
+                                <option value="Pending" {{ request('status') === 'Pending' ? 'selected' : '' }}>{{ __('table.status_pending') }}</option>
+                                <option value="Processing" {{ request('status') === 'Processing' ? 'selected' : '' }}>{{ __('table.status_processing') }}</option>
+                                <option value="Completed" {{ request('status') === 'Completed' ? 'selected' : '' }}>{{ __('table.status_completed') }}</option>
+                                <option value="Cancelled" {{ request('status') === 'Cancelled' ? 'selected' : '' }}>{{ __('table.status_cancelled') }}</option>
                             </select>
                         </div>
                         <div class="col-12">
-                            <div class="filter-buttons">
-                                <button type="submit" class="btn-apply">Apply</button>
-                                <a href="{{ route('order.list') }}" class="btn-clear">Clear</a>
+                            <div class="filter-buttons admin-filter-actions">
+                                <button type="submit" class="admin-btn-primary btn-apply">{{ __('table.apply') }}</button>
+                                <a href="{{ route('order.list') }}" class="admin-btn-secondary btn-clear">{{ __('table.clear') }}</a>
                             </div>
                         </div>
                     </form>
@@ -46,7 +46,6 @@
 
             <x-data-table :headers="$headers" :rows="$rows" :url="$url"/>
 
-            <!-- Pagination links -->
             <div class="mt-4">
 {{ $data->links('vendor.pagination.bootstrap-5') }}
             </div>

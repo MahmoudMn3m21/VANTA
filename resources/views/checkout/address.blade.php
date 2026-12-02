@@ -2,12 +2,12 @@
 
 <x-web.layout :seo="$seo ?? null" :title="__('checkout.shipping_address')">
 
-<section id="cart-page" class="bag-page checkout-page">
-    <div class="bag-wrap">
+<section id="cart-page" class="bag-page checkout-page tw-bg-vanta-bg tw-pb-20 tw-text-vanta-text">
+    <div class="bag-wrap tw-mx-auto tw-w-full tw-max-w-page tw-px-5 tw-pt-8 md:tw-px-10 lg:tw-px-16">
         <x-web.checkout-stepper current="details" />
 
         <header class="bag-head">
-            <h1 class="bag-title">{{ __('checkout.shipping_address') }}</h1>
+            <h1 class="bag-title tw-m-0 tw-font-display tw-text-5xl tw-font-medium tw-leading-none tw-text-vanta-text md:tw-text-6xl">{{ __('checkout.shipping_address') }}</h1>
         </header>
 
         @if ($errors->any())
@@ -29,13 +29,13 @@
             <input type="hidden" name="promo_code" id="applied_promo_code" value="{{ session('promo_code') }}">
             <input type="hidden" name="saved_address_id" id="saved_address_id" value="{{ old('saved_address_id') }}">
 
-            <div class="bag-layout">
+            <div class="bag-layout tw-grid tw-items-start tw-gap-10 lg:tw-grid-cols-[minmax(0,1.3fr)_minmax(18rem,0.7fr)] lg:tw-gap-16">
                 <div class="bag-fields">
                     @auth
                         @if (($savedAddresses ?? collect())->isNotEmpty())
                             <div>
-                                <label for="saved_address" class="form-label">{{ __('checkout.select_saved_address') }}</label>
-                                <select id="saved_address" class="form-select">
+                                <label for="saved_address" class="form-label tw-mb-2 tw-block tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted rtl:tw-normal-case rtl:tw-tracking-normal">{{ __('checkout.select_saved_address') }}</label>
+                                <select id="saved_address" class="form-select tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-3 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent"">
                                     <option value="">{{ __('checkout.saved_address') }}…</option>
                                     @foreach ($savedAddresses as $address)
                                         <option value="{{ $address->id }}"
@@ -56,48 +56,48 @@
                     <div class="bag-split">
                         @guest
                             <div>
-                                <label for="email" class="form-label">{{ __('checkout.email') }}</label>
+                                <label for="email" class="form-label tw-mb-2 tw-block tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted rtl:tw-normal-case rtl:tw-tracking-normal">{{ __('checkout.email') }}</label>
                                 <input type="email" name="email" id="email"
-                                       class="form-control @error('email') is-invalid @enderror"
+                                       class="form-control tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-3 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent" @error('email') is-invalid @enderror"
                                        value="{{ old('email') }}" required>
                                 @error('email')<div class="bag-error">{{ $message }}</div>@enderror
                             </div>
                             <div>
-                                <label for="full_name" class="form-label">{{ __('checkout.full_name') }}</label>
+                                <label for="full_name" class="form-label tw-mb-2 tw-block tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted rtl:tw-normal-case rtl:tw-tracking-normal">{{ __('checkout.full_name') }}</label>
                                 <input type="text" name="full_name" id="full_name"
-                                       class="form-control @error('full_name') is-invalid @enderror"
+                                       class="form-control tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-3 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent" @error('full_name') is-invalid @enderror"
                                        value="{{ old('full_name') }}" required>
                                 @error('full_name')<div class="bag-error">{{ $message }}</div>@enderror
                             </div>
                         @else
                             <div class="bag-span">
-                                <label for="full_name" class="form-label">{{ __('checkout.full_name') }}</label>
+                                <label for="full_name" class="form-label tw-mb-2 tw-block tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted rtl:tw-normal-case rtl:tw-tracking-normal">{{ __('checkout.full_name') }}</label>
                                 <input type="text" name="full_name" id="full_name"
-                                       class="form-control @error('full_name') is-invalid @enderror"
+                                       class="form-control tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-3 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent" @error('full_name') is-invalid @enderror"
                                        value="{{ old('full_name', Auth::user()->name ?? '') }}" required>
                                 @error('full_name')<div class="bag-error">{{ $message }}</div>@enderror
                             </div>
                         @endguest
 
                         <div class="bag-span">
-                            <label for="address_line_1" class="form-label">{{ __('checkout.address_line1') }}</label>
+                            <label for="address_line_1" class="form-label tw-mb-2 tw-block tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted rtl:tw-normal-case rtl:tw-tracking-normal">{{ __('checkout.address_line1') }}</label>
                             <input type="text" name="address_line1" id="address_line_1"
-                                   class="form-control @error('address_line1') is-invalid @enderror"
+                                   class="form-control tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-3 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent" @error('address_line1') is-invalid @enderror"
                                    value="{{ old('address_line1') }}" required>
                             @error('address_line1')<div class="bag-error">{{ $message }}</div>@enderror
                         </div>
 
                         <div class="bag-span">
-                            <label for="address_line_2" class="form-label">{{ __('checkout.address_line2') }}</label>
+                            <label for="address_line_2" class="form-label tw-mb-2 tw-block tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted rtl:tw-normal-case rtl:tw-tracking-normal">{{ __('checkout.address_line2') }}</label>
                             <input type="text" name="address_line2" id="address_line_2"
-                                   class="form-control @error('address_line2') is-invalid @enderror"
+                                   class="form-control tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-3 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent" @error('address_line2') is-invalid @enderror"
                                    value="{{ old('address_line2') }}">
                             @error('address_line2')<div class="bag-error">{{ $message }}</div>@enderror
                         </div>
 
                         <div>
-                            <label for="city" class="form-label">{{ __('checkout.city') }}</label>
-                            <select name="city" id="city" class="form-select @error('city') is-invalid @enderror" required>
+                            <label for="city" class="form-label tw-mb-2 tw-block tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted rtl:tw-normal-case rtl:tw-tracking-normal">{{ __('checkout.city') }}</label>
+                            <select name="city" id="city" class="form-select tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-3 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent" @error('city') is-invalid @enderror" required>
                                 <option value="" {{ old('city') ? '' : 'selected' }}>{{ __('checkout.select_city') }}</option>
                                 @foreach ($cities as $cityOption)
                                     <option value="{{ $cityOption->id }}"
@@ -117,26 +117,26 @@
                         </div>
 
                         <div>
-                            <label for="country" class="form-label">{{ __('checkout.country') }}</label>
+                            <label for="country" class="form-label tw-mb-2 tw-block tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted rtl:tw-normal-case rtl:tw-tracking-normal">{{ __('checkout.country') }}</label>
                             <input type="text" name="country" id="country"
-                                   class="form-control @error('country') is-invalid @enderror"
+                                   class="form-control tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-3 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent" @error('country') is-invalid @enderror"
                                    value="{{ old('country') }}" required>
                             @error('country')<div class="bag-error">{{ $message }}</div>@enderror
                         </div>
 
                         <div>
-                            <label for="phone_number" class="form-label">{{ __('checkout.phone_number') }}</label>
+                            <label for="phone_number" class="form-label tw-mb-2 tw-block tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted rtl:tw-normal-case rtl:tw-tracking-normal">{{ __('checkout.phone_number') }}</label>
                             <input type="text" name="phone_number" id="phone_number"
-                                   class="form-control @error('phone_number') is-invalid @enderror"
+                                   class="form-control tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-3 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent" @error('phone_number') is-invalid @enderror"
                                    value="{{ old('phone_number') }}" required>
                             @error('phone_number')<div class="bag-error">{{ $message }}</div>@enderror
                         </div>
 
                         <div class="bag-span">
-                            <label for="promo_code" class="form-label">{{ __('checkout.promo_code') }}</label>
+                            <label for="promo_code" class="form-label tw-mb-2 tw-block tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted rtl:tw-normal-case rtl:tw-tracking-normal">{{ __('checkout.promo_code') }}</label>
                             <div class="bag-promo" id="checkout-promo">
                                 <input type="text" id="promo_code"
-                                       class="form-control @error('promo_code') is-invalid @enderror"
+                                       class="form-control tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-3 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent" @error('promo_code') is-invalid @enderror"
                                        value="{{ old('promo_code', session('promo_code')) }}"
                                        placeholder="{{ __('checkout.enter_promo') }}"
                                        autocomplete="off" />
@@ -154,7 +154,7 @@
                     </div>
                 </div>
 
-                <aside class="bag-summary checkout-summary-card">
+                <aside class="bag-summary checkout-summary-card tw-border tw-border-vanta-line tw-bg-vanta-raised tw-p-6 lg:tw-sticky lg:tw-top-28">
                     <h2>{{ __('checkout.summary') }}</h2>
                     @foreach ($cartItems as $item)
                         @php
@@ -209,9 +209,9 @@
                         <span id="checkout-total">LE {{ number_format($total, 2) }}</span>
                     </div>
                     <p id="checkout-total-note" class="bag-note mt-2 {{ (!empty($freeShippingQualifies) || old('city')) ? 'd-none' : '' }}">{{ __('checkout.total_after_city') }}</p>
-                    <p class="bag-note mt-2">{{ __('checkout.cash_on_delivery') }}</p>
+                    <p class="bag-note tw-mt-4 tw-border tw-border-vanta-line tw-px-3 tw-py-3 tw-font-sans tw-text-sm tw-text-vanta-text">{{ __('checkout.cash_on_delivery') }}</p>
                     <x-web.return-policy class="mt-3" />
-                    <button type="submit" id="checkout-submit-btn">{{ __('checkout.confirm') }}</button>
+                    <button type="submit" id="checkout-submit-btn" class="tw-mt-6 tw-inline-flex tw-min-h-12 tw-w-full tw-items-center tw-justify-center tw-border-0 tw-bg-vanta-text tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.16em] tw-text-vanta-bg disabled:tw-opacity-40 rtl:tw-normal-case rtl:tw-tracking-normal">{{ __('checkout.confirm') }}</button>
                     <p class="bag-trust">{{ __('checkout.placing_hint') }}</p>
                 </aside>
             </div>

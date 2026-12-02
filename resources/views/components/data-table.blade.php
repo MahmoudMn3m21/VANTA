@@ -1,35 +1,18 @@
 @php
     $isArabic = app()->getLocale() === 'ar';
-    $languageLabel = __('table.language');
-    if ($languageLabel === 'table.language') {
-        $languageLabel = 'Language';
-    }
+    $statusLabel = function (?string $status) {
+        $normalized = \App\Support\OrderStatus::normalize($status);
+        $key = 'table.status_'.strtolower($normalized);
+        $label = __($key);
+
+        return $label === $key ? $normalized : $label;
+    };
 @endphp
 
 @php $hasIdPreview = false; @endphp
-<div class="container-fluid px-0 {{ $isArabic ? 'text-end' : '' }}" dir="{{ $isArabic ? 'rtl' : 'ltr' }}">
-    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between gap-3 mb-3">
-        {{-- Language Switch --}}
-        {{-- <div class="d-flex align-items-center gap-2 small text-muted">
-            <span class="text-uppercase">{{ $languageLabel }}:</span>
-            <a href="{{ url('/lang/en') }}" class="{{ !$isArabic ? 'fw-bold text-primary' : 'text-dark' }}">EN</a>
-            <span class="text-muted">|</span>
-            <a href="{{ url('/lang/ar') }}" class="{{ $isArabic ? 'fw-bold text-primary' : 'text-dark' }}">العربية</a>
-        </div> --}}
-
-        {{-- Search Form --}}
-        {{-- <form action="{{ url()->current() }}" method="GET" class="w-100 w-md-auto">
-            <div class="input-group search-group">
-                <input type="text" name="search" class="form-control"
-                       placeholder="{{ __('table.search_placeholder') }}" value="{{ request('search') }}">
-                <button class="btn btn-dark" type="submit">{{ __('table.search_button') }}</button>
-            </div>
-        </form> --}}
-    </div>
-
-    {{-- Table --}}
-    <div class="table-responsive shadow-sm rounded-4 admin-table-wrap">
-        <table class="table table-modern align-middle mb-0">
+<div class="admin-table-shell" dir="{{ $isArabic ? 'rtl' : 'ltr' }}">
+    <div class="table-responsive admin-table-wrap">
+        <table class="table table-modern admin-table align-middle mb-0">
             <thead>
                 <tr>
                     @foreach ($headers as $header)
@@ -45,9 +28,12 @@
             </thead>
             <tbody>
                 @if($rows->isEmpty())
-                    <tr>
-                        <td colspan="{{ count($headers) }}" class="text-center">
-                            {{ __('table.no_results') }}
+                    <tr class="admin-table-empty-row">
+                        <td colspan="{{ count($headers) }}">
+                            <div class="admin-empty-state">
+                                <i class="bi bi-inbox" aria-hidden="true"></i>
+                                <p class="mb-0">{{ __('table.no_results') }}</p>
+                            </div>
                         </td>
                     </tr>
                 @else
@@ -87,7 +73,7 @@
                                             @if (isset($row['is_active']))
                                                 <form method="POST" action="{{ $url }}/status/{{ $row['ID'] }}" class="table-actions-form">
                                                     @csrf
-                                                    <button type="submit" class="btn btn-sm admin-status-pill {{ $row['is_active'] == 1 ? 'is-on' : '' }}">
+                                                    <button type="submit" class="admin-status-pill {{ $row['is_active'] == 1 ? 'is-on' : '' }}">
                                                         {{ $row['is_active'] == 1 ? __('table.status_active') : __('table.status_inactive') }}
                                                     </button>
                                                 </form>
@@ -96,7 +82,7 @@
                                             @if (isset($row['is_highest']))
                                                 <form method="POST" action="{{ route('admin.products.toggleHighestStatus', $row['ID']) }}" class="table-actions-form">
                                                     @csrf
-                                                    <button type="submit" class="btn btn-sm admin-status-pill admin-status-featured {{ $row['is_highest'] == 1 ? 'is-on' : '' }}">
+                                                    <button type="submit" class="admin-status-pill admin-status-featured {{ $row['is_highest'] == 1 ? 'is-on' : '' }}">
                                                         <i class="bi {{ $row['is_highest'] == 1 ? 'bi-star-fill' : 'bi-star' }}" aria-hidden="true"></i>
                                                         {{ $row['is_highest'] == 1 ? __('table.status_highest') : __('table.status_normal') }}
                                                     </button>
@@ -120,10 +106,10 @@
                                         @php
                                             $status = \App\Support\OrderStatus::normalize($row['Status'] ?? '');
                                             $statusClass = match (strtolower($status)) {
-                                                'completed' => 'bg-success text-white',
-                                                'processing' => 'bg-info text-white',
-                                                'cancelled' => 'bg-danger text-white',
-                                                default => 'bg-warning text-dark',
+                                                'completed' => 'is-completed',
+                                                'processing' => 'is-processing',
+                                                'cancelled' => 'is-cancelled',
+                                                default => 'is-pending',
                                             };
                                         @endphp
                                         @if (! empty($row['status_url']))
@@ -135,12 +121,12 @@
                                                     data-original="{{ $status }}"
                                                     aria-label="{{ __('orders.change_status') }}">
                                                     @foreach (\App\Support\OrderStatus::all() as $option)
-                                                        <option value="{{ $option }}" @selected($status === $option)>{{ $option }}</option>
+                                                        <option value="{{ $option }}" @selected($status === $option)>{{ $statusLabel($option) }}</option>
                                                     @endforeach
                                                 </select>
                                             </form>
                                         @else
-                                            <span class="status-badge {{ $statusClass }}">{{ $status }}</span>
+                                            <span class="status-badge {{ $statusClass }}">{{ $statusLabel($status) }}</span>
                                         @endif
                                     @else
                                         {{ $row[$header] ?? '' }}

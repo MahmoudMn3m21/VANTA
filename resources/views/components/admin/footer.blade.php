@@ -33,31 +33,32 @@
 <style>
 	/* Global Toastr Styling */
 	#toast-container > .toast {
-		background-color: #111 !important;
-		color: #fff !important;
+		background-color: #191919 !important;
+		color: #f5f5f5 !important;
 		opacity: 1 !important;
-		box-shadow: 0 10px 24px rgba(0,0,0,0.25) !important;
-		border-radius: 10px !important;
+		box-shadow: 0 8px 24px rgba(0,0,0,0.25) !important;
+		border-radius: 2px !important;
 		background-image: none !important;
 	}
 
 	#toast-container > .toast-success {
-		background-color: #1f9d55 !important;
+		background-color: #6b7d62 !important;
 		background-image: none !important;
 	}
 
 	#toast-container > .toast-error {
-		background-color: #dc3545 !important;
+		background-color: #c45c4a !important;
 		background-image: none !important;
 	}
 
 	#toast-container > .toast-warning {
-		background-color: #f59e0b !important;
+		background-color: #c8b8a2 !important;
+		color: #101010 !important;
 		background-image: none !important;
 	}
 
 	#toast-container > .toast-info {
-		background-color: #0ea5e9 !important;
+		background-color: #292929 !important;
 		background-image: none !important;
 	}
 

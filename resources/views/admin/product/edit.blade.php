@@ -1,486 +1,384 @@
 <x-admin.header />
 <x-admin.aside />
-
 <x-admin.navbar />
-
 
 @php $isRtl = app()->getLocale() === 'ar'; @endphp
 
 <main id="main">
-    <div class="container-fluid">
+    <div class="container">
         <div class="row pt-4">
-            <div class="pagetitle d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
-                <div>
-                    <h1 class="mb-1">{{ __('products.title') }}</h1>
+            <x-admin.page-header :title="__('products.title')">
+                <x-slot:under>
                     <x-admin.return-button :href="\App\Support\AdminListReturn::href('products', 'products.list', optional($model)->id)" />
-                </div>
+                </x-slot:under>
                 @if (optional($model)->id)
-                    <a href="{{ url('admin/reviews/' . $model->id) }}" class="btn btn-warning btn-sm">
-                        {{ __('products.reviews_button') }}
-                    </a>
+                    <x-slot:actions>
+                        <a href="{{ url('admin/reviews/' . $model->id) }}" class="admin-btn-secondary">
+                            {{ __('products.reviews_button') }}
+                        </a>
+                    </x-slot:actions>
                 @endif
-            </div>
+            </x-admin.page-header>
 
-            <div class="col-12 pb-4">
-                <div class="card">
-                    <div class="card-body">
+            @if ($errors->any())
+                <div class="admin-form-flash is-danger">
+                    <ul class="mb-0">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
-                        {{-- Validation Messages --}}
-                        <div class="container">
-                            @if($errors->any())
-                                <div class="alert alert-danger">
-                                    <ul>
-                                        @foreach($errors->all() as $error)
-                                            <li>{{ $error }}</li>
+            <div class="admin-form-page is-wide">
+                <div class="admin-form-shell">
+                    <form id="prevent" class="admin-form" action="{{ route('products.edit', $model->id ?? null) }}" method="POST" enctype="multipart/form-data" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
+                        @csrf
+                        <input type="hidden" name="return" value="{{ \App\Support\AdminListReturn::fieldValue('products') }}">
+
+                        <div class="admin-form-section">
+                            <div class="admin-form-section-head">
+                                <h2 class="admin-form-section-title">{{ __('products.product_details') }}</h2>
+                            </div>
+
+                            @if (\Illuminate\Support\Facades\Schema::hasColumn('products', 'sku'))
+                                <div class="admin-form-grid is-2">
+                                    <div class="admin-field">
+                                        <label for="productName" class="form-label">{{ __('products.name') }} <x-admin.required /></label>
+                                        <input type="text" placeholder="{{ __('products.name_placeholder') }}"
+                                               value="{{ old('name', $model->name ?? '') }}"
+                                               class="form-control admin-form-control @error('name') is-invalid @enderror"
+                                               id="productName" name="name">
+                                        @error('name')
+                                            <div class="admin-field-error">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="admin-field">
+                                        <label for="productSku" class="form-label">{{ __('products.sku') }} <x-admin.required /></label>
+                                        <input type="text" placeholder="{{ __('products.sku_placeholder') }}"
+                                               value="{{ old('sku', $model->sku ?? '') }}"
+                                               class="form-control admin-form-control @error('sku') is-invalid @enderror"
+                                               id="productSku" name="sku" maxlength="32">
+                                        @error('sku')
+                                            <div class="admin-field-error">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                            @else
+                                <div class="admin-field">
+                                    <label for="productName" class="form-label">{{ __('products.name') }} <x-admin.required /></label>
+                                    <input type="text" placeholder="{{ __('products.name_placeholder') }}"
+                                           value="{{ old('name', $model->name ?? '') }}"
+                                           class="form-control admin-form-control @error('name') is-invalid @enderror"
+                                           id="productName" name="name">
+                                    @error('name')
+                                        <div class="admin-field-error">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            @endif
+
+                            <div class="admin-field">
+                                <label for="Description" class="form-label">{{ __('products.description') }}</label>
+                                <textarea class="form-control admin-form-control @error('description') is-invalid @enderror"
+                                          placeholder="{{ __('products.description_placeholder') }}"
+                                          id="Description" rows="3"
+                                          name="description">{{ old('description', $model->description ?? '') }}</textarea>
+                                @error('description')
+                                    <div class="admin-field-error">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="admin-form-section">
+                            <div class="admin-form-section-head">
+                                <h2 class="admin-form-section-title">{{ __('products.classification') }}</h2>
+                            </div>
+
+                            <div class="admin-form-grid is-2">
+                                <div class="admin-field">
+                                    <label for="category_id" class="form-label">{{ __('products.category') }} <x-admin.required /></label>
+                                    <select name="category_id" id="category_id"
+                                            class="form-select admin-form-control @error('category_id') is-invalid @enderror" required>
+                                        <option value="" @selected(old('category_id', $model->category_id ?? '') === '')>
+                                            {{ __('products.choose') }}
+                                        </option>
+                                        @foreach ($categories as $category)
+                                            <option value="{{ $category->id }}" @selected(old('category_id', $model->category_id ?? '') == $category->id)>
+                                                {{ $category->name }}
+                                            </option>
                                         @endforeach
-                                    </ul>
+                                    </select>
+                                    @error('category_id')
+                                        <div class="admin-field-error">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="admin-field">
+                                    <label for="type_id" class="form-label">{{ __('products.type') }} <x-admin.required /></label>
+                                    <select name="type_id" id="type_id"
+                                            class="form-select admin-form-control @error('type_id') is-invalid @enderror" required>
+                                        <option value="" @selected(old('type_id', $model->type_id ?? '') === '')>
+                                            {{ __('products.choose') }}
+                                        </option>
+                                        @foreach ($types as $type)
+                                            <option value="{{ $type->id }}" @selected(old('type_id', $model->type_id ?? '') == $type->id)>{{ $type->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('type_id')
+                                        <div class="admin-field-error">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="admin-field">
+                                    <label for="season_id" class="form-label">{{ __('products.season') }} <x-admin.required /></label>
+                                    <select name="season_id" id="season_id"
+                                            class="form-select admin-form-control @error('season_id') is-invalid @enderror" required>
+                                        <option value="" @selected(old('season_id', $model->season_id ?? '') === '')>
+                                            {{ __('products.choose') }}
+                                        </option>
+                                        @foreach ($seasons as $season)
+                                            <option value="{{ $season->id }}" @selected(old('season_id', $model->season_id ?? '') == $season->id)>{{ $season->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('season_id')
+                                        <div class="admin-field-error">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="admin-field">
+                                    <label for="productColor" class="form-label">{{ __('products.color') }} <x-admin.required /></label>
+                                    <input type="text" name="color" id="productColor" class="form-control admin-form-control @error('color') is-invalid @enderror"
+                                           placeholder="{{ __('products.color_placeholder') }}"
+                                           value="{{ old('color', $model->color ?? '') }}">
+                                    @error('color')
+                                        <div class="admin-field-error">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+
+                            @if (isset($guides) && $guides->isNotEmpty())
+                                <div class="admin-field">
+                                    <label for="guide_id" class="form-label">{{ __('guides.product_link') }}</label>
+                                    <select name="guide_id" id="guide_id" class="form-select admin-form-control @error('guide_id') is-invalid @enderror">
+                                        <option value="">—</option>
+                                        @foreach ($guides as $g)
+                                            <option value="{{ $g->id }}" @selected(old('guide_id', $model->guide_id ?? '') == $g->id)>{{ $g->title_en }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('guide_id')
+                                        <div class="admin-field-error">{{ $message }}</div>
+                                    @enderror
                                 </div>
                             @endif
                         </div>
 
-                        <form id="prevent" action="{{ route('products.edit', $model->id ?? null) }}" method="POST"
-                            enctype="multipart/form-data">
-                            @csrf
-                            <input type="hidden" name="return" value="{{ \App\Support\AdminListReturn::fieldValue('products') }}">
-                            <div class="row g-4 product-edit-form">
-                                <div class="col-lg-6 col-12">
-                                    <div class="row">
-                                        <div class="col-12 mb-2">
-                                            <h6 class="product-form-heading">{{ __('products.product_details') }}</h6>
-                                        </div>
-                                        <div class="col-md-8 mb-3">
-                                            <label for="productName"
-                                                class="form-label">{{ __('products.name') }} <x-admin.required /></label>
-                                            <input type="text" placeholder="{{ __('products.name_placeholder') }}"
-                                                value="{{ old('name', $model->name ?? '') }}"
-                                                class="form-control @error('name') is-invalid @enderror"
-                                                id="productName" name="name">
-                                            @error('name')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                        @if (\Illuminate\Support\Facades\Schema::hasColumn('products', 'sku'))
-                                        <div class="col-md-4 mb-3">
-                                            <label for="productSku"
-                                                class="form-label">{{ __('products.sku') }} <x-admin.required /></label>
-                                            <input type="text" placeholder="{{ __('products.sku_placeholder') }}"
-                                                value="{{ old('sku', $model->sku ?? '') }}"
-                                                class="form-control @error('sku') is-invalid @enderror"
-                                                id="productSku" name="sku" maxlength="32">
-                                            @error('sku')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                        @endif
-
-                                        <div class="col-12 mb-3">
-                                            <label for="Description"
-                                                class="form-label">{{ __('products.description') }}</label>
-                                            <textarea class="form-control @error('description') is-invalid @enderror"
-                                                placeholder="{{ __('products.description_placeholder') }}"
-                                                id="Description" rows="3"
-                                                name="description">{{ old('description', $model->description ?? '') }}</textarea>
-                                            @error('description')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        @if (\Illuminate\Support\Facades\Schema::hasColumn('products', 'slug'))
-                                        <div class="col-12 mb-3 border-top pt-3">
-                                            <h6>{{ __('seo.title') }}</h6>
-                                            <div class="row g-2">
-                                                <div class="col-md-6">
-                                                    <label class="form-label">Slug</label>
-                                                    <input type="text" name="slug" class="form-control" value="{{ old('slug', $model->slug ?? '') }}">
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <label class="form-check mt-4">
-                                                        <input type="checkbox" name="is_indexable" value="1" class="form-check-input" @checked(old('is_indexable', $model->is_indexable ?? true))>
-                                                        {{ __('seo.indexable') }}
-                                                    </label>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <input type="text" name="meta_title_en" class="form-control" placeholder="{{ __('seo.meta_title_en') }}"
-                                                           value="{{ old('meta_title_en', $model->meta_title_en ?? '') }}">
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <input type="text" name="meta_title_ar" class="form-control" placeholder="{{ __('seo.meta_title_ar') }}"
-                                                           value="{{ old('meta_title_ar', $model->meta_title_ar ?? '') }}">
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <textarea name="meta_description_en" class="form-control" rows="2" placeholder="{{ __('seo.meta_description_en') }}">{{ old('meta_description_en', $model->meta_description_en ?? '') }}</textarea>
-                                                </div>
-                                                <div class="col-md-6">
-                                                    <textarea name="meta_description_ar" class="form-control" rows="2" placeholder="{{ __('seo.meta_description_ar') }}">{{ old('meta_description_ar', $model->meta_description_ar ?? '') }}</textarea>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        @endif
-
-                                        @if (isset($guides) && $guides->isNotEmpty())
-                                        <div class="col-12 mb-3">
-                                            <label class="form-label">{{ __('guides.product_link') }}</label>
-                                            <select name="guide_id" class="form-select">
-                                                <option value="">—</option>
-                                                @foreach ($guides as $g)
-                                                    <option value="{{ $g->id }}" @selected(old('guide_id', $model->guide_id ?? '') == $g->id)>{{ $g->title_en }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div>
-                                        @endif
-
-                                        <div class="col-12 mb-3">
-                                            <label class="form-label">{{ __('products.category') }} <x-admin.required /></label>
-                                            <select name="category_id"
-                                                class="form-select @error('category_id') is-invalid @enderror" required>
-                                                <option value="" @selected(old('category_id', $model->category_id ?? '') === '')>
-                                                    {{ __('products.choose') }}
-                                                </option>
-                                                @foreach($categories as $category)
-                                                    <option value="{{ $category->id }}" @selected(old('category_id', $model->category_id ?? '') == $category->id)>
-                                                        {{ $category->name }}
-                                                    </option>
-                                                @endforeach
-                                            </select>
-                                            @error('category_id')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <div class="col-12 mb-3">
-                                            <label class="form-label">{{ __('products.type') }} <x-admin.required /></label>
-                                            <select name="type_id"
-                                                class="form-select @error('type_id') is-invalid @enderror" required>
-                                                <option value="" @selected(old('type_id', $model->type_id ?? '') === '')>
-                                                    {{ __('products.choose') }}
-                                                </option>
-                                                @foreach($types as $type)
-                                                    <option value="{{ $type->id }}" @selected(old('type_id', $model->type_id ?? '') == $type->id)>{{ $type->name }}</option>
-                                                @endforeach
-                                            </select>
-                                            @error('type_id')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <div class="col-12 mb-3">
-                                            <label class="form-label">{{ __('products.season') }} <x-admin.required /></label>
-                                            <select name="season_id"
-                                                class="form-select @error('season_id') is-invalid @enderror" required>
-                                                <option value="" @selected(old('season_id', $model->season_id ?? '') === '')>
-                                                    {{ __('products.choose') }}
-                                                </option>
-                                                @foreach($seasons as $season)
-                                                    <option value="{{ $season->id }}" @selected(old('season_id', $model->season_id ?? '') == $season->id)>{{ $season->name }}</option>
-                                                @endforeach
-                                            </select>
-                                            @error('season_id')
-                                                <div class="invalid-feedback">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <div class="col-12 mb-3">
-                                            <label class="form-label">{{ __('products.color') }} <x-admin.required /></label>
-                                            <input type="text" name="color" class="form-control"
-                                                placeholder="{{ __('products.color_placeholder') }}"
-                                                value="{{ old('color', $model->color ?? '') }}">
-                                        </div>
-
-                                        <div class="col-12 mb-3">
-                                            <h6 class="product-form-heading">{{ __('products.sizes') }} <x-admin.required /></h6>
-                                            <p class="small text-muted mb-2">{{ __('products.sizes_hint') }}</p>
-                                            <div class="table-responsive product-sizes-wrap">
-                                                <table class="table table-sm align-middle mb-0 product-sizes-table">
-                                                    <thead>
-                                                        <tr>
-                                                            <th class="product-sizes-enabled">{{ __('products.size_enabled') }}</th>
-                                                            <th>{{ __('products.size_col') }}</th>
-                                                            <th class="product-sizes-qty">{{ __('products.qty') }}</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        @foreach($sizes as $size)
-                                                            @php
-                                                                $item = isset($model) && $model->productItems
-                                                                    ? $model->productItems->firstWhere('size', $size)
-                                                                    : null;
-                                                                $sizeId = 'size-'.preg_replace('/[^A-Za-z0-9_-]+/', '-', $size);
-                                                                $oldQuantities = old('quantities', []);
-                                                                $oldQty = array_key_exists($size, $oldQuantities)
-                                                                    ? $oldQuantities[$size]
-                                                                    : ($item?->quantity);
-                                                                $enabled = $oldQty !== null && $oldQty !== '';
-                                                            @endphp
-                                                            <tr>
-                                                                <td class="product-sizes-enabled">
-                                                                    <input class="form-check-input m-0 product-size-toggle" type="checkbox"
-                                                                        id="{{ $sizeId }}" name="sizes[{{ $size }}]"
-                                                                        value="{{ $size }}"
-                                                                        data-size-qty="qty-{{ $sizeId }}"
-                                                                        {{ $enabled ? 'checked' : '' }}>
-                                                                </td>
-                                                                <td>
-                                                                    <label class="form-check-label mb-0 fw-semibold" for="{{ $sizeId }}">{{ $size }}</label>
-                                                                </td>
-                                                                <td class="product-sizes-qty">
-                                                                    <input type="number" class="form-control form-control-sm product-size-qty"
-                                                                        id="qty-{{ $sizeId }}"
-                                                                        name="quantities[{{ $size }}]"
-                                                                        value="{{ $enabled ? $oldQty : '' }}"
-                                                                        placeholder="0" min="0"
-                                                                        @disabled(! $enabled)>
-                                                                </td>
-                                                            </tr>
-                                                        @endforeach
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                            <div class="product-sizes-add">
-                                                <input type="text" id="custom_size" name="custom_size"
-                                                    class="form-control form-control-sm @error('custom_size') is-invalid @enderror"
-                                                    value="{{ old('custom_size') }}"
-                                                    placeholder="{{ __('products.custom_size_placeholder') }}"
-                                                    maxlength="50" aria-label="{{ __('products.custom_size') }}">
-                                                <input type="number" id="custom_size_qty" name="custom_size_qty"
-                                                    class="form-control form-control-sm" value="{{ old('custom_size_qty') }}"
-                                                    placeholder="0" min="0" aria-label="{{ __('products.qty') }}">
-                                                <button type="button" class="btn btn-outline-dark btn-sm" id="addCustomSizeBtn">
-                                                    {{ __('products.add_size') }}
-                                                </button>
-                                            </div>
-                                            @error('custom_size')
-                                                <div class="text-danger small mt-1">{{ $message }}</div>
-                                            @enderror
-                                            @error('quantities')
-                                                <div class="text-danger small mt-2">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <div class="col-12 mb-2">
-                                            <h6 class="product-form-heading">{{ __('products.price_section') }}</h6>
-                                        </div>
-                                        <div class="col-6 mb-3">
-                                            <label class="form-label">{{ __('products.regular_price') }} <x-admin.required /></label>
-                                            <input type="number" placeholder="80"
-                                                class="form-control @error('price') is-invalid @enderror" name="price"
-                                                value="{{ old('price', $model->price ?? '') }}">
-                                            @error('price')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                                        </div>
-
-                                        <div class="col-6 mb-3">
-                                            <label class="form-label">{{ __('products.sale_price') }}</label>
-                                            <input type="number" placeholder="0" min="0" max="100"
-                                                class="form-control @error('sale') is-invalid @enderror" name="sale"
-                                                value="{{ old('sale', $model->sale ?? '') }}">
-                                            <div class="form-text">{{ __('products.sale_hint') }}</div>
-                                            @error('sale')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                                        </div>
-                                    </div>
+                        @if (\Illuminate\Support\Facades\Schema::hasColumn('products', 'slug'))
+                            <div class="admin-form-section">
+                                <div class="admin-form-section-head">
+                                    <h2 class="admin-form-section-title">{{ __('seo.title') }}</h2>
                                 </div>
-
-                                <div class="col-lg-6 col-12">
-                                    <h6 class="product-form-heading">{{ __('products.images_section') }}</h6>
-                                    <div class="mb-3">
-                                        <label class="form-label fw-semibold">{{ __('products.upload_image') }}</label>
-                                        <label class="uploadDiv product-upload-dropzone" for="product-images-input">
-                                            <input type="file" id="product-images-input" class="product-upload-input" multiple name="images[]" accept="image/jpeg,image/png,image/webp,image/gif">
-                                            <span class="product-upload-copy">
-                                                <i class="bx bx-cloud-upload"></i>
-                                                <span class="product-upload-title">{{ __('products.drop_or_browse') }}</span>
-                                                <span class="product-upload-hint">{{ __('products.allowed_images') }} — JPG, PNG, WEBP</span>
-                                                <span class="product-upload-btn">{{ __('products.choose_files') }}</span>
-                                            </span>
-                                        </label>
-                                        <div class="product-upload-previews" id="product-upload-previews" hidden></div>
+                                <div class="admin-form-grid is-2" dir="ltr">
+                                    <div class="admin-field">
+                                        <label for="product-slug" class="form-label">{{ __('guides.slug') }}</label>
+                                        <input type="text" name="slug" id="product-slug" class="form-control admin-form-control @error('slug') is-invalid @enderror" value="{{ old('slug', $model->slug ?? '') }}">
+                                        @error('slug')
+                                            <div class="admin-field-error">{{ $message }}</div>
+                                        @enderror
                                     </div>
-
-                                    <div class="mb-3">
-                                        <h6 class="fw-semibold">{{ __('products.product_images') }}</h6>
-                                        <div class="d-flex flex-wrap gap-3 product-image-thumbs">
-                                            @if($model && $model->productImages)
-                                                @foreach($model->productImages as $image)
-                                                    <div class="product-image-thumb">
-                                                        <img src="{{ asset('storage/' . $image->images) }}"
-                                                            class="imgDisplay" alt="" loading="lazy" decoding="async">
-                                                        <button type="submit" class="product-image-delete"
-                                                            form="delete-image-{{ $image->id }}"
-                                                            aria-label="{{ __('products.delete') }}"
-                                                            title="{{ __('products.delete') }}">
-                                                            <i class="bi bi-trash3-fill"></i>
-                                                        </button>
-                                                    </div>
-                                                @endforeach
-                                            @endif
+                                    <div class="admin-field">
+                                        <div class="form-check">
+                                            <input type="checkbox" name="is_indexable" value="1" id="product-indexable" class="form-check-input" @checked(old('is_indexable', $model->is_indexable ?? true))>
+                                            <label class="form-check-label" for="product-indexable">{{ __('seo.indexable') }}</label>
                                         </div>
                                     </div>
-
+                                    <div class="admin-field">
+                                        <label for="product-meta-title-en" class="form-label">{{ __('seo.meta_title_en') }}</label>
+                                        <input type="text" name="meta_title_en" id="product-meta-title-en" class="form-control admin-form-control @error('meta_title_en') is-invalid @enderror" placeholder="{{ __('seo.meta_title_en') }}"
+                                               value="{{ old('meta_title_en', $model->meta_title_en ?? '') }}">
+                                        @error('meta_title_en')
+                                            <div class="admin-field-error">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="admin-field">
+                                        <label for="product-meta-title-ar" class="form-label">{{ __('seo.meta_title_ar') }}</label>
+                                        <input type="text" name="meta_title_ar" id="product-meta-title-ar" class="form-control admin-form-control @error('meta_title_ar') is-invalid @enderror" dir="rtl" placeholder="{{ __('seo.meta_title_ar') }}"
+                                               value="{{ old('meta_title_ar', $model->meta_title_ar ?? '') }}">
+                                        @error('meta_title_ar')
+                                            <div class="admin-field-error">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="admin-field">
+                                        <label for="product-meta-description-en" class="form-label">{{ __('seo.meta_description_en') }}</label>
+                                        <textarea name="meta_description_en" id="product-meta-description-en" class="form-control admin-form-control @error('meta_description_en') is-invalid @enderror" rows="2" placeholder="{{ __('seo.meta_description_en') }}">{{ old('meta_description_en', $model->meta_description_en ?? '') }}</textarea>
+                                        @error('meta_description_en')
+                                            <div class="admin-field-error">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                    <div class="admin-field">
+                                        <label for="product-meta-description-ar" class="form-label">{{ __('seo.meta_description_ar') }}</label>
+                                        <textarea name="meta_description_ar" id="product-meta-description-ar" class="form-control admin-form-control @error('meta_description_ar') is-invalid @enderror" rows="2" dir="rtl" placeholder="{{ __('seo.meta_description_ar') }}">{{ old('meta_description_ar', $model->meta_description_ar ?? '') }}</textarea>
+                                        @error('meta_description_ar')
+                                            <div class="admin-field-error">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
                             </div>
-                            <button type="submit" class="btn btn-primary mt-2"
-                                id="submitId">{{ __('products.submit') }}</button>
-
-                        </form>
-
-                        @if($model && $model->productImages)
-                            @foreach($model->productImages as $image)
-                                <form id="delete-image-{{ $image->id }}" method="POST" action="{{ route('image.delete', $image->id) }}" class="d-none" data-admin-confirm-danger="1">
-                                    @csrf
-                                </form>
-                            @endforeach
                         @endif
 
-                    </div>
+                        <div class="admin-form-section">
+                            <div class="admin-form-section-head">
+                                <div>
+                                    <h2 class="admin-form-section-title">{{ __('products.sizes') }} <x-admin.required /></h2>
+                                    <p class="admin-form-section-desc">{{ __('products.sizes_hint') }}</p>
+                                </div>
+                            </div>
+                            <div class="table-responsive product-sizes-wrap">
+                                <table class="table table-sm align-middle mb-0 product-sizes-table">
+                                    <thead>
+                                        <tr>
+                                            <th class="product-sizes-enabled">{{ __('products.size_enabled') }}</th>
+                                            <th>{{ __('products.size_col') }}</th>
+                                            <th class="product-sizes-qty">{{ __('products.qty') }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach ($sizes as $size)
+                                            @php
+                                                $item = isset($model) && $model->productItems
+                                                    ? $model->productItems->firstWhere('size', $size)
+                                                    : null;
+                                                $sizeId = 'size-'.preg_replace('/[^A-Za-z0-9_-]+/', '-', $size);
+                                                $oldQuantities = old('quantities', []);
+                                                $oldQty = array_key_exists($size, $oldQuantities)
+                                                    ? $oldQuantities[$size]
+                                                    : ($item?->quantity);
+                                                $enabled = $oldQty !== null && $oldQty !== '';
+                                            @endphp
+                                            <tr>
+                                                <td class="product-sizes-enabled">
+                                                    <input class="form-check-input m-0 product-size-toggle" type="checkbox"
+                                                           id="{{ $sizeId }}" name="sizes[{{ $size }}]"
+                                                           value="{{ $size }}"
+                                                           data-size-qty="qty-{{ $sizeId }}"
+                                                           {{ $enabled ? 'checked' : '' }}>
+                                                </td>
+                                                <td>
+                                                    <label class="form-check-label mb-0 fw-semibold" for="{{ $sizeId }}">{{ $size }}</label>
+                                                </td>
+                                                <td class="product-sizes-qty">
+                                                    <input type="number" class="form-control form-control-sm product-size-qty"
+                                                           id="qty-{{ $sizeId }}"
+                                                           name="quantities[{{ $size }}]"
+                                                           value="{{ $enabled ? $oldQty : '' }}"
+                                                           placeholder="0" min="0"
+                                                           @disabled(! $enabled)>
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="product-sizes-add">
+                                <input type="text" id="custom_size" name="custom_size"
+                                       class="form-control form-control-sm admin-form-control @error('custom_size') is-invalid @enderror"
+                                       value="{{ old('custom_size') }}"
+                                       placeholder="{{ __('products.custom_size_placeholder') }}"
+                                       maxlength="50" aria-label="{{ __('products.custom_size') }}">
+                                <input type="number" id="custom_size_qty" name="custom_size_qty"
+                                       class="form-control form-control-sm admin-form-control" value="{{ old('custom_size_qty') }}"
+                                       placeholder="0" min="0" aria-label="{{ __('products.qty') }}">
+                                <button type="button" class="admin-btn-secondary" id="addCustomSizeBtn">
+                                    {{ __('products.add_size') }}
+                                </button>
+                            </div>
+                            @error('custom_size')
+                                <div class="admin-field-error">{{ $message }}</div>
+                            @enderror
+                            @error('quantities')
+                                <div class="admin-field-error">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="admin-form-section">
+                            <div class="admin-form-section-head">
+                                <h2 class="admin-form-section-title">{{ __('products.price_section') }}</h2>
+                            </div>
+                            <div class="admin-form-grid is-2">
+                                <div class="admin-field">
+                                    <label for="productPrice" class="form-label">{{ __('products.regular_price') }} <x-admin.required /></label>
+                                    <input type="number" placeholder="80" id="productPrice"
+                                           class="form-control admin-form-control @error('price') is-invalid @enderror" name="price"
+                                           value="{{ old('price', $model->price ?? '') }}">
+                                    @error('price')
+                                        <div class="admin-field-error">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="admin-field">
+                                    <label for="productSale" class="form-label">{{ __('products.sale_price') }}</label>
+                                    <input type="number" placeholder="0" min="0" max="100" id="productSale"
+                                           class="form-control admin-form-control @error('sale') is-invalid @enderror" name="sale"
+                                           value="{{ old('sale', $model->sale ?? '') }}">
+                                    <p class="admin-field-hint">{{ __('products.sale_hint') }}</p>
+                                    @error('sale')
+                                        <div class="admin-field-error">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="admin-form-section">
+                            <div class="admin-form-section-head">
+                                <h2 class="admin-form-section-title">{{ __('products.images_section') }}</h2>
+                            </div>
+                            <div class="admin-field">
+                                <p class="form-label">{{ __('products.upload_image') }}</p>
+                                <label class="uploadDiv product-upload-dropzone" for="product-images-input">
+                                    <input type="file" id="product-images-input" class="product-upload-input" multiple name="images[]" accept="image/jpeg,image/png,image/webp,image/gif">
+                                    <span class="product-upload-copy">
+                                        <i class="bx bx-cloud-upload"></i>
+                                        <span class="product-upload-title">{{ __('products.drop_or_browse') }}</span>
+                                        <span class="product-upload-hint">{{ __('products.allowed_images') }} — JPG, PNG, WEBP</span>
+                                        <span class="product-upload-btn">{{ __('products.choose_files') }}</span>
+                                    </span>
+                                </label>
+                                <div class="product-upload-previews" id="product-upload-previews" hidden></div>
+                            </div>
+
+                            <div class="admin-field">
+                                <p class="form-label">{{ __('products.product_images') }}</p>
+                                <div class="product-image-thumbs">
+                                    @if ($model && $model->productImages)
+                                        @foreach ($model->productImages as $image)
+                                            <div class="product-image-thumb">
+                                                <img src="{{ asset('storage/' . $image->images) }}"
+                                                     class="imgDisplay" alt="" loading="lazy" decoding="async">
+                                                <button type="submit" class="product-image-delete"
+                                                        form="delete-image-{{ $image->id }}"
+                                                        aria-label="{{ __('products.delete') }}"
+                                                        title="{{ __('products.delete') }}">
+                                                    <i class="bi bi-trash3-fill"></i>
+                                                </button>
+                                            </div>
+                                        @endforeach
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="admin-form-actions">
+                            <button type="submit" class="admin-btn-primary" id="submitId">{{ __('products.submit') }}</button>
+                        </div>
+                    </form>
+
+                    @if ($model && $model->productImages)
+                        @foreach ($model->productImages as $image)
+                            <form id="delete-image-{{ $image->id }}" method="POST" action="{{ route('image.delete', $image->id) }}" class="d-none" data-admin-confirm-danger="1">
+                                @csrf
+                            </form>
+                        @endforeach
+                    @endif
                 </div>
             </div>
         </div>
     </div>
 </main>
-
-<!-- toast -->
-<div class="toast-container position-fixed bottom-0 end-0 p-3">
-    <div id="error-toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
-        <div class="toast-header">
-            <strong class="me-auto text-danger">Error</strong>
-            <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-        </div>
-        <div class="toast-body">
-            <!-- The error message will go here -->
-        </div>
-    </div>
-</div>
-
-<!-- Modal -->
-<!-- Modal -->
-<div class="modal fade" id="previeweModal" tabindex="-1" aria-labelledby="previeweModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h1 class="modal-title fs-5" id="previeweModalLabel">Preview</h1>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <ul class="nav nav-pills mb-3" id="pills-tab" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link active" id="pills-home-tab" data-bs-toggle="pill"
-                            data-bs-target="#pills-home" type="button" role="tab" aria-controls="pills-home"
-                            aria-selected="true">Card</button>
-                    </li>
-                    <li class="nav-item" role="presentation">
-                        <button class="nav-link" id="pills-profile-tab" data-bs-toggle="pill"
-                            data-bs-target="#pills-profile" type="button" role="tab" aria-controls="pills-profile"
-                            aria-selected="false">Product Details</button>
-                    </li>
-                </ul>
-                <div class="tab-content" id="pills-tabContent">
-                    <div class="tab-pane fade show active" id="pills-home" role="tabpanel"
-                        aria-labelledby="pills-home-tab" tabindex="0">
-                        <div class="row justify-content-center">
-                            <div class="col-6">
-                                <div class="card card-view">
-                                    <img class="img-fluid ImagePreview0">
-                                    <div class="card-body pt-2">
-                                        <h5 class="fc-black card-title text-truncate mb-0" id="productNameCard">
-                                            Product Name</h5>
-                                        <p class="card-text text-truncate my-lg-1 my-0 fc-gray" id="DescriptionCard">
-                                            Description</p>
-                                        <span class="fw-bold fs-5"><span id="SalePriceCard2">60</span> LE</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="tab-pane fade" id="pills-profile" role="tabpanel" aria-labelledby="pills-profile-tab"
-                        tabindex="0">
-                        <div class="row ">
-                            <div class="col-12">
-                                <div class="row">
-                                    <div class="col-12 px-2 image-display-dev" style="margin-bottom: 12px;">
-                                        <img id="mainImage" class="ImagePreview0  img-fluid img-oneProduct pointer"
-                                            alt="" onclick="openImage(this)">
-
-                                    </div>
-                                    <div class="col-3 px-2">
-                                        <img class="ImagePreview0 img-fluid img-oneProduct-sub pointer img-selected"
-                                            alt="" onclick="changeMainImage(this)">
-                                    </div>
-                                    <div class="col-3 px-2">
-                                        <img class="ImagePreview1 img-fluid img-oneProduct-sub pointer" alt=""
-                                            onclick="changeMainImage(this)">
-                                    </div>
-                                    <div class="col-3 px-2">
-                                        <img class="ImagePreview2 img-fluid img-oneProduct-sub pointer" alt=""
-                                            onclick="changeMainImage(this)">
-                                    </div>
-                                    <div class="col-3 px-2">
-                                        <img class="ImagePreview3 img-fluid img-oneProduct-sub pointer" alt=""
-                                            onclick="changeMainImage(this)">
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-12 pt-4 pt-lg-0">
-
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <h1 class="fw-semibold mt-3 fs-3" id="productNameCard2">Product Name</h1>
-                                </div>
-                                <div class="d-flex align-items-center gap-2">
-                                    <span class="fs-2 text-decoration-line-through fw-normal fst-italic fc-gray"><span
-                                            id="RegularPriceCard">80</span> LE</span>
-                                    <span class="fw-bold fs-2"><span id="SalePriceCard">60</span> LE</span>
-                                </div>
-                                <p class="fs-5 fw-bolder mb-0 pt-2">Description:</p>
-                                <p class="lh-sm" id="DescriptionCard2">Description</p>
-
-                                <div class="d-flex gap-2 flex-column">
-                                    <span class="fs-5 fw-bolder">Color:</span>
-                                    <div class="d-flex align-items-center gap-2 warp">
-                                        <input type="radio" class="btn-check" name="color" id="black" autocomplete="off"
-                                            checked>
-                                        <label class="color-checked px-3 py-1 fw-semibold pointer"
-                                            for="black">Black</label>
-
-                                        <input type="radio" class="btn-check" name="color" id="pink" autocomplete="off">
-                                        <label class="color-checked px-3 py-1 fw-semibold pointer"
-                                            for="pink">Pink</label>
-
-                                        <input type="radio" class="btn-check" name="color" id="babyBlue"
-                                            autocomplete="off">
-                                        <label class="color-checked px-3 py-1 fw-semibold pointer" for="babyBlue">Baby
-                                            Blue</label>
-
-                                        <input type="radio" class="btn-check" name="color" id="red" autocomplete="off">
-                                        <label class="color-checked px-3 py-1 fw-semibold pointer" for="red">Red</label>
-
-                                        <input type="radio" class="btn-check" name="color" id="white"
-                                            autocomplete="off">
-                                        <label class="color-checked px-3 py-1 fw-semibold pointer"
-                                            for="white">White</label>
-                                    </div>
-                                </div>
-                                <div class="d-flex gap-2 flex-column pt-3">
-                                    <div class="d-flex align-items-center justify-content-between">
-                                        <span class="fs-5 fw-bolder">Size:</span>
-                                        <span class="fs-6 fw-normal pointer" data-bs-toggle="modal"
-                                            data-bs-target="#sizeModal"
-                                            style="text-decoration: underline; text-underline-offset: 2px;">What's
-                                            my size?</span>
-                                    </div>
-                                    <div class="d-flex align-items-center gap-2 warp">
-                                        <input type="radio" class="btn-check" name="size" id="S/M" autocomplete="off">
-                                        <label class="color-checked px-3 py-1 fw-semibold pointer" for="S/M">S/M</label>
-                                        <input type="radio" class="btn-check" name="size" id="L/XL" autocomplete="off">
-                                        <label class="color-checked px-3 py-1 fw-semibold pointer"
-                                            for="L/XL">L/XL</label>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
 
 <script>
     function changeMainImage(smallImage) {
@@ -710,9 +608,5 @@
         }
     })();
 </script>
-
-
-
-
 
 <x-admin.footer />

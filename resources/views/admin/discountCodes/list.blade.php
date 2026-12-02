@@ -5,47 +5,48 @@
 <main id="main">
     <div class="container">
         <div class="row pt-4">
-            <div class="pagetitle d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                <h1 class="mb-0">{{ __('discount_codes.title') }}</h1>
-                <x-admin.add-button :href="\App\Support\AdminListReturn::addUrl('discountCodes.edit', 'discountCodes')" :label="__('admin_sidebar.add_discount_code')" />
-            </div>
+            <x-admin.page-header :title="__('discount_codes.title')">
+                <x-slot name="actions">
+                    <x-admin.add-button :href="\App\Support\AdminListReturn::addUrl('discountCodes.edit', 'discountCodes')" :label="__('admin_sidebar.add_discount_code')" />
+                </x-slot>
+            </x-admin.page-header>
 
             <x-admin.discount-tabs />
 
-            <!-- Filter -->
-            <div class="filter-card mb-4">
+            <div class="admin-filter filter-card mb-4">
                 <div class="filter-header">
-                    <h5>{{ __('web.filter') }}</h5>
+                    <h5>{{ __('table.filter') }}</h5>
                 </div>
                 <div class="filter-body">
                     <form method="GET" class="row g-2">
                         <div class="col-lg-2 col-md-4">
-                            <label class="form-label">Code</label>
-                            <input type="text" name="search" class="form-control" placeholder="Search code" value="{{ request('search') }}">
+                            <label class="form-label" for="discount-filter-search">{{ __('table.code') }}</label>
+                            <div class="admin-search-field">
+                                <i class="bi bi-search" aria-hidden="true"></i>
+                                <input type="text" name="search" id="discount-filter-search" class="form-control" placeholder="{{ __('table.search_code_placeholder') }}" value="{{ request('search') }}">
+                            </div>
                         </div>
                         <div class="col-lg-2 col-md-4">
-                            <label class="form-label">Min Discount %</label>
-                            <input type="number" name="min_discount" class="form-control" placeholder="0" value="{{ request('min_discount') }}">
+                            <label class="form-label" for="discount-filter-min">{{ __('table.min_discount') }}</label>
+                            <input type="number" name="min_discount" id="discount-filter-min" class="form-control" placeholder="0" value="{{ request('min_discount') }}">
                         </div>
                         <div class="col-lg-2 col-md-4">
-                            <label class="form-label">Max Discount %</label>
-                            <input type="number" name="max_discount" class="form-control" placeholder="100" value="{{ request('max_discount') }}">
+                            <label class="form-label" for="discount-filter-max">{{ __('table.max_discount') }}</label>
+                            <input type="number" name="max_discount" id="discount-filter-max" class="form-control" placeholder="100" value="{{ request('max_discount') }}">
                         </div>
                         <div class="col-12">
-                            <div class="filter-buttons">
-                                <button type="submit" class="btn-apply">Apply</button>
-                                <a href="{{ route('discountCodes.list') }}" class="btn-clear">Clear</a>
+                            <div class="filter-buttons admin-filter-actions">
+                                <button type="submit" class="admin-btn-primary btn-apply">{{ __('table.apply') }}</button>
+                                <a href="{{ route('discountCodes.list') }}" class="admin-btn-secondary btn-clear">{{ __('table.clear') }}</a>
                             </div>
                         </div>
                     </form>
                 </div>
             </div>
 
-            <!-- Data Table for discount_codes -->
             <x-data-table :headers="$headers" :rows="$rows" :url="$url" />
         </div>
 
-        <!-- Pagination links -->
         <div class="mt-4">
             {{ $data->links('vendor.pagination.bootstrap-5') }}
         </div>

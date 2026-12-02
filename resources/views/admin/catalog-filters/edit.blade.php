@@ -7,49 +7,51 @@
 <main id="main">
     <div class="container">
         <div class="row pt-4">
-            <div class="pagetitle mb-3">
-                <h1 class="mb-1">{{ __('catalog_filters.title') }}</h1>
-                <p class="text-muted mb-0">{{ __('catalog_filters.intro') }}</p>
-            </div>
+            <x-admin.page-header :title="__('catalog_filters.title')">
+                <x-slot:under>
+                    <p class="text-muted mb-0">{{ __('catalog_filters.intro') }}</p>
+                </x-slot:under>
+            </x-admin.page-header>
 
             @if (! $editor['ready'])
-                <div class="alert alert-warning">{{ __('catalog_filters.missing_tables') }}</div>
+                <div class="admin-form-flash is-warning">{{ __('catalog_filters.missing_tables') }}</div>
             @endif
             @if (session('error'))
-                <div class="alert alert-danger">{{ session('error') }}</div>
+                <div class="admin-form-flash is-danger">{{ session('error') }}</div>
             @endif
 
-            <form action="{{ route('admin.catalogFilters.update') }}" method="POST" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
-                @csrf
-                <div class="d-flex flex-column gap-3">
-                    @foreach ($editor['groups'] as $group)
-                        <section class="card border-0 shadow-sm">
-                            <div class="card-body p-4">
-                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-                                    <h5 class="mb-0">{{ __('catalog_filters.groups.'.$group['key']) }}</h5>
-                                    <div class="d-flex flex-wrap align-items-center gap-3">
-                                        <div class="form-check mb-0">
-                                            <input class="form-check-input" type="checkbox"
-                                                   name="groups[{{ $group['key'] }}][visible]" value="1"
-                                                   id="visible-{{ $group['key'] }}"
-                                                   @checked(old('groups.'.$group['key'].'.visible', $group['visible']))>
-                                            <label class="form-check-label" for="visible-{{ $group['key'] }}">{{ __('catalog_filters.visible') }}</label>
-                                        </div>
-                                        <div style="width: 110px;">
-                                            <label class="form-label small mb-1" for="sort-{{ $group['key'] }}">{{ __('catalog_filters.sort') }}</label>
-                                            <input type="number" min="0" max="99" class="form-control form-control-sm"
-                                                   id="sort-{{ $group['key'] }}"
-                                                   name="groups[{{ $group['key'] }}][sort]"
-                                                   value="{{ old('groups.'.$group['key'].'.sort', $group['sort']) }}">
+            <div class="admin-form-page is-wide">
+                <div class="admin-form-shell">
+                    <form class="admin-form" action="{{ route('admin.catalogFilters.update') }}" method="POST" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
+                        @csrf
+
+                        <div class="admin-form-repeater">
+                            @foreach ($editor['groups'] as $group)
+                                <article class="admin-form-repeater-item">
+                                    <div class="admin-form-section-head">
+                                        <h2 class="admin-form-section-title">{{ __('catalog_filters.groups.'.$group['key']) }}</h2>
+                                        <div class="admin-form-group-meta">
+                                            <div class="form-check mb-0">
+                                                <input class="form-check-input" type="checkbox"
+                                                       name="groups[{{ $group['key'] }}][visible]" value="1"
+                                                       id="visible-{{ $group['key'] }}"
+                                                       @checked(old('groups.'.$group['key'].'.visible', $group['visible']))>
+                                                <label class="form-check-label" for="visible-{{ $group['key'] }}">{{ __('catalog_filters.visible') }}</label>
+                                            </div>
+                                            <div class="admin-field admin-form-sort">
+                                                <label class="form-label" for="sort-{{ $group['key'] }}">{{ __('catalog_filters.sort') }}</label>
+                                                <input type="number" min="0" max="99" class="form-control admin-form-control"
+                                                       id="sort-{{ $group['key'] }}"
+                                                       name="groups[{{ $group['key'] }}][sort]"
+                                                       value="{{ old('groups.'.$group['key'].'.sort', $group['sort']) }}">
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
 
-                                @if ($group['choices'] !== [])
-                                    <p class="text-muted small">{{ __('catalog_filters.empty_hint') }}</p>
-                                    <div class="row g-2">
-                                        @foreach ($group['choices'] as $choice)
-                                            <div class="col-md-4 col-lg-3">
+                                    @if ($group['choices'] !== [])
+                                        <p class="admin-field-hint">{{ __('catalog_filters.empty_hint') }}</p>
+                                        <div class="admin-form-options">
+                                            @foreach ($group['choices'] as $choice)
                                                 <div class="form-check">
                                                     <input class="form-check-input" type="checkbox"
                                                            name="options[{{ $group['key'] }}][]"
@@ -58,73 +60,75 @@
                                                            @checked($choice['checked'])>
                                                     <label class="form-check-label" for="opt-{{ $group['key'] }}-{{ md5($choice['value']) }}">{{ $choice['label'] }}</label>
                                                 </div>
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                @elseif ($group['key'] === 'price')
-                                    <p class="text-muted small">{{ __('catalog_filters.price_intro') }}</p>
-                                    <div id="price-band-deletes"></div>
-                                    <div class="d-flex flex-column gap-2" id="price-bands">
-                                        @foreach ($group['bands'] as $band)
-                                            <div class="row g-2 align-items-end" data-price-band>
-                                                <div class="col-md-3">
-                                                    <label class="form-label small">{{ __('catalog_filters.price_en') }}</label>
-                                                    <input type="text" class="form-control" name="bands[{{ $band->id }}][label_en]" value="{{ $band->label_en }}">
+                                            @endforeach
+                                        </div>
+                                    @elseif ($group['key'] === 'price')
+                                        <p class="admin-field-hint">{{ __('catalog_filters.price_intro') }}</p>
+                                        <div id="price-band-deletes"></div>
+                                        <div class="admin-form-bands" id="price-bands">
+                                            @foreach ($group['bands'] as $band)
+                                                <div data-price-band>
+                                                    <div class="admin-field">
+                                                        <label class="form-label">{{ __('catalog_filters.price_en') }}</label>
+                                                        <input type="text" class="form-control admin-form-control" name="bands[{{ $band->id }}][label_en]" value="{{ $band->label_en }}">
+                                                    </div>
+                                                    <div class="admin-field">
+                                                        <label class="form-label">{{ __('catalog_filters.price_ar') }}</label>
+                                                        <input type="text" class="form-control admin-form-control" name="bands[{{ $band->id }}][label_ar]" value="{{ $band->label_ar }}" dir="rtl">
+                                                    </div>
+                                                    <div class="admin-field">
+                                                        <label class="form-label">{{ __('catalog_filters.price_min') }}</label>
+                                                        <input type="number" min="0" step="0.01" class="form-control admin-form-control" name="bands[{{ $band->id }}][min_price]" value="{{ $band->min_price }}">
+                                                    </div>
+                                                    <div class="admin-field">
+                                                        <label class="form-label">{{ __('catalog_filters.price_max') }}</label>
+                                                        <input type="number" min="0" step="0.01" class="form-control admin-form-control" name="bands[{{ $band->id }}][max_price]" value="{{ $band->max_price }}">
+                                                    </div>
+                                                    <div class="admin-field">
+                                                        <button type="button" class="admin-btn-secondary admin-form-band-remove price-band-remove" data-band-id="{{ $band->id }}">
+                                                            {{ __('catalog_filters.price_delete') }}
+                                                        </button>
+                                                    </div>
                                                 </div>
-                                                <div class="col-md-3">
-                                                    <label class="form-label small">{{ __('catalog_filters.price_ar') }}</label>
-                                                    <input type="text" class="form-control" name="bands[{{ $band->id }}][label_ar]" value="{{ $band->label_ar }}" dir="rtl">
+                                            @endforeach
+                                        </div>
+                                        <template id="price-band-template">
+                                            <div data-price-band>
+                                                <div class="admin-field">
+                                                    <label class="form-label">{{ __('catalog_filters.price_en') }}</label>
+                                                    <input type="text" class="form-control admin-form-control" data-name="label_en">
                                                 </div>
-                                                <div class="col-md-2">
-                                                    <label class="form-label small">{{ __('catalog_filters.price_min') }}</label>
-                                                    <input type="number" min="0" step="0.01" class="form-control" name="bands[{{ $band->id }}][min_price]" value="{{ $band->min_price }}">
+                                                <div class="admin-field">
+                                                    <label class="form-label">{{ __('catalog_filters.price_ar') }}</label>
+                                                    <input type="text" class="form-control admin-form-control" data-name="label_ar" dir="rtl">
                                                 </div>
-                                                <div class="col-md-2">
-                                                    <label class="form-label small">{{ __('catalog_filters.price_max') }}</label>
-                                                    <input type="number" min="0" step="0.01" class="form-control" name="bands[{{ $band->id }}][max_price]" value="{{ $band->max_price }}">
+                                                <div class="admin-field">
+                                                    <label class="form-label">{{ __('catalog_filters.price_min') }}</label>
+                                                    <input type="number" min="0" step="0.01" class="form-control admin-form-control" data-name="min_price">
                                                 </div>
-                                                <div class="col-md-2">
-                                                    <button type="button" class="btn btn-outline-danger btn-sm w-100 price-band-remove" data-band-id="{{ $band->id }}">
+                                                <div class="admin-field">
+                                                    <label class="form-label">{{ __('catalog_filters.price_max') }}</label>
+                                                    <input type="number" min="0" step="0.01" class="form-control admin-form-control" data-name="max_price">
+                                                </div>
+                                                <div class="admin-field">
+                                                    <button type="button" class="admin-btn-secondary admin-form-band-remove price-band-remove">
                                                         {{ __('catalog_filters.price_delete') }}
                                                     </button>
                                                 </div>
                                             </div>
-                                        @endforeach
-                                    </div>
-                                    <template id="price-band-template">
-                                        <div class="row g-2 align-items-end mt-1" data-price-band>
-                                            <div class="col-md-3">
-                                                <label class="form-label small">{{ __('catalog_filters.price_en') }}</label>
-                                                <input type="text" class="form-control" data-name="label_en">
-                                            </div>
-                                            <div class="col-md-3">
-                                                <label class="form-label small">{{ __('catalog_filters.price_ar') }}</label>
-                                                <input type="text" class="form-control" data-name="label_ar" dir="rtl">
-                                            </div>
-                                            <div class="col-md-2">
-                                                <label class="form-label small">{{ __('catalog_filters.price_min') }}</label>
-                                                <input type="number" min="0" step="0.01" class="form-control" data-name="min_price">
-                                            </div>
-                                            <div class="col-md-2">
-                                                <label class="form-label small">{{ __('catalog_filters.price_max') }}</label>
-                                                <input type="number" min="0" step="0.01" class="form-control" data-name="max_price">
-                                            </div>
-                                            <div class="col-md-2">
-                                                <button type="button" class="btn btn-outline-danger btn-sm w-100 price-band-remove">
-                                                    {{ __('catalog_filters.price_delete') }}
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </template>
-                                    <button type="button" class="btn btn-outline-dark btn-sm mt-3" id="add-price-band">{{ __('catalog_filters.price_add') }}</button>
-                                @endif
-                            </div>
-                        </section>
-                    @endforeach
-                </div>
+                                        </template>
+                                        <button type="button" class="admin-btn-secondary mt-3" id="add-price-band">{{ __('catalog_filters.price_add') }}</button>
+                                    @endif
+                                </article>
+                            @endforeach
+                        </div>
 
-                <button type="submit" class="btn btn-dark py-2 px-4 mt-4" @disabled(! $editor['ready'])>{{ __('catalog_filters.save') }}</button>
-            </form>
+                        <div class="admin-form-actions">
+                            <button type="submit" class="admin-btn-primary" @disabled(! $editor['ready'])>{{ __('catalog_filters.save') }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
         </div>
     </div>
 </main>

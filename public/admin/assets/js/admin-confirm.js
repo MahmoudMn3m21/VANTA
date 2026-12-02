@@ -205,11 +205,11 @@
 
     function orderStatusClasses(status) {
         switch (String(status || '').toLowerCase()) {
-            case 'completed': return 'bg-success text-white';
-            case 'processing': return 'bg-info text-white';
+            case 'completed': return 'is-completed';
+            case 'processing': return 'is-processing';
             case 'cancelled':
-            case 'canceled': return 'bg-danger text-white';
-            default: return 'bg-warning text-dark';
+            case 'canceled': return 'is-cancelled';
+            default: return 'is-pending';
         }
     }
 

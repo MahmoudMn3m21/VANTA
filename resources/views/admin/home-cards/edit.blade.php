@@ -29,19 +29,20 @@
 <main id="main">
     <div class="container">
         <div class="row pt-4">
-            <div class="pagetitle mb-3">
-                <h1 class="mb-1">{{ __('home_cards.title') }}</h1>
-                <p class="text-muted mb-0">{{ __('home_cards.intro') }}</p>
-            </div>
+            <x-admin.page-header :title="__('home_cards.title')">
+                <x-slot:under>
+                    <p class="text-muted mb-0">{{ __('home_cards.intro') }}</p>
+                </x-slot:under>
+            </x-admin.page-header>
 
             @if (! $ready)
-                <div class="alert alert-warning">{{ __('home_cards.missing_table') }}</div>
+                <div class="admin-form-flash is-warning">{{ __('home_cards.missing_table') }}</div>
             @endif
             @if (session('error'))
-                <div class="alert alert-danger">{{ session('error') }}</div>
+                <div class="admin-form-flash is-danger">{{ session('error') }}</div>
             @endif
             @if ($errors->any())
-                <div class="alert alert-danger">
+                <div class="admin-form-flash is-danger">
                     <ul class="mb-0">
                         @foreach ($errors->all() as $error)
                             <li>{{ $error }}</li>
@@ -50,29 +51,33 @@
                 </div>
             @endif
 
-            <form action="{{ route('admin.homeCards.update') }}" method="POST" enctype="multipart/form-data" id="home-cards-form" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
-                @csrf
-                <input type="hidden" name="cards_present" value="1">
+            <div class="admin-form-page is-wide">
+                <div class="admin-form-shell">
+                    <form class="admin-form" action="{{ route('admin.homeCards.update') }}" method="POST" enctype="multipart/form-data" id="home-cards-form" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
+                        @csrf
+                        <input type="hidden" name="cards_present" value="1">
 
-                <div class="d-flex justify-content-between align-items-center gap-3 mb-3">
-                    <span class="text-muted" id="home-card-count" data-template="{{ __('home_cards.count') }}"></span>
-                    <button type="button" class="btn btn-outline-dark" id="home-card-add" @disabled(! $ready)>
-                        {{ __('home_cards.add') }}
-                    </button>
+                        <div class="admin-home-card-toolbar">
+                            <span id="home-card-count" data-template="{{ __('home_cards.count') }}"></span>
+                            <button type="button" class="admin-btn-secondary" id="home-card-add" @disabled(! $ready)>
+                                {{ __('home_cards.add') }}
+                            </button>
+                        </div>
+
+                        <div id="home-card-list">
+                            @foreach ($rows as $index => $row)
+                                @include('admin.home-cards._card', ['index' => $index, 'row' => $row, 'choices' => $choices])
+                            @endforeach
+                        </div>
+
+                        <p class="{{ $rows === [] ? '' : 'd-none' }}" id="home-card-empty">{{ __('home_cards.empty') }}</p>
+
+                        <div class="admin-form-actions">
+                            <button type="submit" class="admin-btn-primary" @disabled(! $ready)>{{ __('home_cards.save') }}</button>
+                        </div>
+                    </form>
                 </div>
-
-                <div id="home-card-list" class="d-flex flex-column gap-3">
-                    @foreach ($rows as $index => $row)
-                        @include('admin.home-cards._card', ['index' => $index, 'row' => $row, 'choices' => $choices])
-                    @endforeach
-                </div>
-
-                <p class="text-muted mt-3 mb-0 {{ $rows === [] ? '' : 'd-none' }}" id="home-card-empty">{{ __('home_cards.empty') }}</p>
-
-                <div class="mt-4">
-                    <button type="submit" class="btn btn-dark" @disabled(! $ready)>{{ __('home_cards.save') }}</button>
-                </div>
-            </form>
+            </div>
         </div>
     </div>
 </main>
@@ -84,18 +89,6 @@
         'choices' => $choices,
     ])
 </template>
-
-<style>
-    .home-card-editor .home-card-preview {
-        height: 180px;
-        background: var(--admin-surface-2, #f4f1ea);
-    }
-    .home-card-editor .home-card-preview img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-</style>
 
 <script>
     document.addEventListener('DOMContentLoaded', function () {

@@ -16,8 +16,8 @@
     $recipient = $guestName ?? (isset($order) ? ($order->user->name ?? null) : null);
 @endphp
 
-<section class="bag-page checkout-page">
-    <div class="bag-wrap">
+<section class="bag-page checkout-page tw-bg-vanta-bg tw-pb-20 tw-text-vanta-text">
+    <div class="bag-wrap tw-mx-auto tw-w-full tw-max-w-3xl tw-px-5 tw-pt-8 md:tw-px-10">
         <x-web.checkout-stepper current="confirm" />
 
         <div class="receipt-card">
@@ -25,7 +25,7 @@
             @if ($statusLabel)
                 <div class="receipt-status">{{ $statusLabel }}</div>
             @endif
-            <h1 class="bag-title">{{ __('confirmation.thank_you') }}</h1>
+            <h1 class="bag-title tw-m-0 tw-font-display tw-text-5xl tw-font-medium tw-leading-none tw-text-vanta-text">{{ __('confirmation.thank_you') }}</h1>
             <p class="bag-lead">{{ __('confirmation.description') }}</p>
 
             <div class="bag-summary bag-panel">

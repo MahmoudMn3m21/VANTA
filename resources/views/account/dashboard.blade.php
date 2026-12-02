@@ -3,13 +3,13 @@
 
     <div class="row g-3 mb-4">
         <div class="col-md-6">
-            <div class="account-card account-kpi h-100">
+            <div class="account-card account-kpi tw-h-full tw-border tw-border-vanta-line tw-bg-vanta-raised tw-p-6">
                 <div class="small text-muted text-uppercase fw-semibold mb-1">{{ __('account.total_orders') }}</div>
                 <div class="account-kpi-value">{{ $orderCount }}</div>
             </div>
         </div>
         <div class="col-md-6">
-            <div class="account-card account-kpi h-100">
+            <div class="account-card account-kpi tw-h-full tw-border tw-border-vanta-line tw-bg-vanta-raised tw-p-6">
                 <div class="small text-muted text-uppercase fw-semibold mb-1">{{ __('account.latest_order') }}</div>
                 @if ($latestOrder)
                     <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mt-2">
@@ -29,7 +29,7 @@
     </div>
 
     @if ($orderCount === 0)
-        <div class="account-card account-empty">
+        <div class="account-card account-empty tw-border tw-border-vanta-line tw-px-6 tw-py-16 tw-text-center">
             <i class="fa-solid fa-bag-shopping d-block"></i>
             <h5 class="fw-bold">{{ __('account.no_orders_yet') }}</h5>
             <a href="{{ route('product.List') }}" class="btn btn-dark mt-2">{{ __('account.shop_now') }}</a>

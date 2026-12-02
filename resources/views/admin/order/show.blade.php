@@ -5,65 +5,69 @@
 <main id="main">
     <div class="container-fluid">
         <div class="row pt-4">
-            @php $isRtl = app()->getLocale() === 'ar'; @endphp
+            @php
+                $isRtl = app()->getLocale() === 'ar';
+                $currentStatus = \App\Support\OrderStatus::normalize($order->status);
+                $statusMod = 'is-'.strtolower($currentStatus);
+                $statusLabel = __('table.status_'.strtolower($currentStatus));
+                $empty = __('users.not_available');
+                $currency = __('dashboard.currency');
+            @endphp
             <div class="pagetitle mb-3">
                 <h1 class="mb-1">{{ __('orders.title') }}</h1>
                 <x-admin.return-button :href="\App\Support\AdminListReturn::href('orders', 'order.list', $order->id)" />
             </div>
         </div>
 
-        <div class="container" id="receipt">
+        <div class="container admin-record" id="receipt">
             <div class="row">
-                <div class="col-12 text-end d-flex gap-2 justify-content-end flex-wrap">
-                    <a href="{{ route('order.invoice', $order->id) }}" class="btn btn-primary" target="_blank">
+                <div class="col-12 d-flex gap-2 justify-content-end flex-wrap">
+                    <a href="{{ route('order.invoice', $order->id) }}" class="btn admin-btn-primary" target="_blank">
                         {{ __('pdf.download_invoice') }}
                     </a>
-                    <button id="printButton" class="btn btn-secondary" onclick="printReceipt()">
+                    <button id="printButton" class="btn admin-btn-secondary" onclick="printReceipt()">
                         {{ __('orders.print_receipt') }}
                     </button>
                 </div>
             </div>
 
             <h1>{{ __('orders.order_details') }}</h1>
-            <div class="card mb-3">
+            <div class="card admin-card mb-3">
                 <div class="card-header">
                     {{ __('orders.order_number') }} #{{ $order->id }}
                 </div>
                 <div class="card-body">
-                    <p><strong>{{ __('orders.user') }}:</strong> {{ $order->user->name ?? $order->guestUser->name ?? 'N/A' }}</p>
-                    <p><strong>{{ __('orders.city') }}:</strong> {{ $order->cities->name ?? 'N/A' }}</p>
-                    <p><strong>{{ __('orders.delivery_fees') }}:</strong> {{ number_format($order->resolvedDeliveryFee(), 2) }} LE</p>
-                    <p><strong>{{ __('orders.total_amount') }}:</strong> {{ $order->total_amount }} LE</p>
-                    <p><strong>{{ __('orders.discount_code') }}:</strong> {{ $order->discountCodes->code ?? 'N/A' }}</p>
-                    <p><strong>{{ __('orders.date') }}:</strong> {{ $order->created_at->format('Y-m-d H:i') }}</p>
-                    <p><strong>{{ __('orders.status') }}:</strong> {{ $order->status ?? 'Pending' }}</p>
+                    <dl class="admin-detail-list">
+                        <div><dt>{{ __('orders.user') }}</dt><dd>{{ $order->user->name ?? $order->guestUser->name ?? $empty }}</dd></div>
+                        <div><dt>{{ __('orders.city') }}</dt><dd>{{ $order->cities->name ?? $empty }}</dd></div>
+                        <div><dt>{{ __('orders.delivery_fees') }}</dt><dd>{{ number_format($order->resolvedDeliveryFee(), 2) }} {{ $currency }}</dd></div>
+                        <div><dt>{{ __('orders.total_amount') }}</dt><dd>{{ $order->total_amount }} {{ $currency }}</dd></div>
+                        <div><dt>{{ __('orders.discount_code') }}</dt><dd>{{ $order->discountCodes->code ?? $empty }}</dd></div>
+                        <div><dt>{{ __('orders.date') }}</dt><dd>{{ $order->created_at->format('Y-m-d H:i') }}</dd></div>
+                        <div><dt>{{ __('orders.status') }}</dt><dd><span class="status-badge {{ $statusMod }}">{{ $statusLabel }}</span></dd></div>
+                    </dl>
                 </div>
             </div>
 
             <h2>{{ __('orders.address') }}</h2>
-            <div class="card mb-3">
+            <div class="card admin-card mb-3">
                 <div class="card-body">
                     @if ($order->address)
-                        <div class="mb-3">
-                            <p><strong>{{ __('orders.address_line1') }}:</strong>
-                                {{ $order->address->address_line1 ?? 'N/A' }}</p>
-                            <p><strong>{{ __('orders.address_line2') }}:</strong>
-                                {{ $order->address->address_line2 ?? 'N/A' }}</p>
-
-                            <p><strong>{{ __('orders.phone') }}:</strong> {{ $order->address->phone_number ?? 'N/A' }}</p>
-                            
-                             <p><strong>{{ __('checkout.country') }}:</strong> {{ $order->address->country ?? 'N/A' }}
-                            </p>
-                        </div>
+                        <dl class="admin-detail-list">
+                            <div><dt>{{ __('orders.address_line1') }}</dt><dd>{{ $order->address->address_line1 ?? $empty }}</dd></div>
+                            <div><dt>{{ __('orders.address_line2') }}</dt><dd>{{ $order->address->address_line2 ?? $empty }}</dd></div>
+                            <div><dt>{{ __('orders.phone') }}</dt><dd>{{ $order->address->phone_number ?? $empty }}</dd></div>
+                            <div><dt>{{ __('checkout.country') }}</dt><dd>{{ $order->address->country ?? $empty }}</dd></div>
+                        </dl>
                     @else
-                        <p><strong>{{ __('orders.address') }}:</strong> N/A</p>
+                        <p class="mb-0 text-muted">{{ $empty }}</p>
                     @endif
                 </div>
             </div>
 
 
             <h2>{{ __('orders.order_items') }}</h2>
-            <table class="table">
+            <div class="card admin-card mb-3"><div class="table-responsive"><table class="table table-modern mb-0">
                 <thead>
                     <tr>
                         <th>#</th>
@@ -77,12 +81,11 @@
                     @forelse ($order->orderItems as $item)
                         <tr>
                             <td>{{ $item->products_id  }}</td>
-                            <td>{{ $item->product->name ?? 'N/A' }}</td>
-                            <td>{{ $item->size ?? 'N/A' }}</td>
+                            <td>{{ $item->product->name ?? $empty }}</td>
+                            <td>{{ $item->size ?? $empty }}</td>
                             <td>{{ $item->quantity ?? 0 }}</td>
                             <td>
-                 
-                                    {{ number_format(($item->quantity ?? 1) > 0 ? $item->price / $item->quantity : $item->price, 2) }} LE
+                                    {{ number_format(($item->quantity ?? 1) > 0 ? $item->price / $item->quantity : $item->price, 2) }} {{ $currency }}
                             </td>
                         </tr>
                     @empty
@@ -91,10 +94,10 @@
                         </tr>
                     @endforelse
                 </tbody>
-            </table>
+            </table></div></div>
 
             <h2>{{ __('orders.payments') }}</h2>
-            <table class="table">
+            <div class="card admin-card mb-3"><div class="table-responsive"><table class="table table-modern mb-0">
                 <thead>
                     <tr>
                         <th>#</th>
@@ -106,7 +109,7 @@
                     @forelse ($order->payments as $payment)
                         <tr>
                             <td>{{ $payment->id }}</td>
-                            <td>{{ $payment->amount }} LE</td>
+                            <td>{{ $payment->amount }} {{ $currency }}</td>
                             <td>{{ $payment->created_at->format('Y-m-d H:i') }}</td>
                         </tr>
                     @empty
@@ -115,25 +118,41 @@
                         </tr>
                     @endforelse
                 </tbody>
-            </table>
+            </table></div></div>
 
             {{-- Status Update --}}
-            <form action="{{ route('order.changeStatus', $order->id) }}" method="POST">
-                @csrf
-                @method('PUT')
-                <div class="form-group">
-                    <label for="status">{{ __('orders.change_status') }}</label>
-                    @php $currentStatus = \App\Support\OrderStatus::normalize($order->status); @endphp
-                    <select name="status" class="form-control">
-                        <option value="Pending" {{ $currentStatus === 'Pending' ? 'selected' : '' }}>Pending</option>
-                        <option value="Processing" {{ $currentStatus === 'Processing' ? 'selected' : '' }}>Processing
-                        </option>
-                        <option value="Completed" {{ $currentStatus === 'Completed' ? 'selected' : '' }}>Completed</option>
-                        <option value="Cancelled" {{ $currentStatus === 'Cancelled' ? 'selected' : '' }}>Cancelled</option>
-                    </select>
+            <div class="admin-form-page is-compact mt-4">
+                <div class="admin-form-shell">
+                    <form class="admin-form" action="{{ route('order.changeStatus', $order->id) }}" method="POST">
+                        @csrf
+                        @method('PUT')
+
+                        <div class="admin-form-section">
+                            <div class="admin-form-section-head">
+                                <h2 class="admin-form-section-title">{{ __('orders.change_status') }}</h2>
+                                <span class="status-badge {{ $statusMod }}">{{ $statusLabel }}</span>
+                            </div>
+
+                            <div class="admin-field">
+                                <label for="status" class="form-label">{{ __('orders.status') }}</label>
+                                <select name="status" id="status" class="form-select admin-form-control @error('status') is-invalid @enderror">
+                                    <option value="Pending" @selected(old('status', $currentStatus) === 'Pending')>{{ __('table.status_pending') }}</option>
+                                    <option value="Processing" @selected(old('status', $currentStatus) === 'Processing')>{{ __('table.status_processing') }}</option>
+                                    <option value="Completed" @selected(old('status', $currentStatus) === 'Completed')>{{ __('table.status_completed') }}</option>
+                                    <option value="Cancelled" @selected(old('status', $currentStatus) === 'Cancelled')>{{ __('table.status_cancelled') }}</option>
+                                </select>
+                                @error('status')
+                                    <div class="admin-field-error">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <div class="admin-form-actions">
+                            <button type="submit" class="admin-btn-primary">{{ __('orders.update') }}</button>
+                        </div>
+                    </form>
                 </div>
-                <button type="submit" class="btn btn-primary">{{ __('orders.update') }}</button>
-            </form>
+            </div>
         </div>
     </div>
 </main>
@@ -146,7 +165,9 @@
         #sidebar,
         #printButton,
         form,
-        .btn {
+        .btn,
+        .pagetitle,
+        .admin-return-link {
             display: none;
         }
 

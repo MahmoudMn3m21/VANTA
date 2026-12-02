@@ -9,70 +9,60 @@
 <main id="main">
     <div class="container">
         <div class="row pt-4">
-            <div class="pagetitle mb-3">
-                <h1 class="mb-1">{{ __('discount_codes.title') }}</h1>
-                <x-admin.return-button :href="\App\Support\AdminListReturn::href('discountCodes', 'discountCodes.list', optional($model)->id)" />
-            </div>
+            <x-admin.page-header :title="__('discount_codes.title')">
+                <x-slot:under>
+                    <x-admin.return-button :href="\App\Support\AdminListReturn::href('discountCodes', 'discountCodes.list', optional($model)->id)" />
+                </x-slot:under>
+            </x-admin.page-header>
 
             <x-admin.discount-tabs />
 
-            <div class="card">
-                <div class="card-body">
-                    <form id="prevent" action="{{ route('discountCodes.edit', $model->id ?? null) }}" method="POST" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
+            <div class="admin-form-page">
+                <div class="admin-form-shell">
+                    <form id="prevent" class="admin-form" action="{{ route('discountCodes.edit', $model->id ?? null) }}" method="POST" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
                         @csrf
                         <input type="hidden" name="return" value="{{ \App\Support\AdminListReturn::fieldValue('discountCodes') }}">
 
-                        <div class="row">
-                            <!-- Code -->
-                            <div class="col-lg-12 col-12">
-                                <div class="mb-3">
-                                    <label for="code" class="form-label">{{ __('discount_codes.code') }} <x-admin.required /></label>
-                                    <input type="text" name="code" class="form-control"
-                                           placeholder="{{ __('discount_codes.code_placeholder') }}"
-                                           value="{{ old('code', $model->code ?? '') }}" required>
-                                    @error('code')
-                                        <div class="text-danger">{{ $message }}</div>
-                                    @enderror
-                                </div>
+                        <div class="admin-form-section">
+                            <div class="admin-field">
+                                <label for="code" class="form-label">{{ __('discount_codes.code') }} <x-admin.required /></label>
+                                <input type="text" name="code" id="code"
+                                       class="form-control admin-form-control @error('code') is-invalid @enderror"
+                                       placeholder="{{ __('discount_codes.code_placeholder') }}"
+                                       value="{{ old('code', $model->code ?? '') }}" required>
+                                @error('code')
+                                    <div class="admin-field-error">{{ $message }}</div>
+                                @enderror
                             </div>
 
-                            <!-- Discount Percentage -->
-                            <div class="col-lg-12 col-12">
-                                <div class="mb-3">
-                                    <label for="discount_percentage" class="form-label">{{ __('discount_codes.discount_percentage') }} <x-admin.required /></label>
-                                    <input type="number" name="discount_percentage" min="1" max="100"
-                                           class="form-control"
-                                           placeholder="{{ __('discount_codes.discount_percentage_placeholder') }}"
-                                           value="{{ old('discount_percentage', $model->discount_percentage ?? '') }}" required>
-                                    @error('discount_percentage')
-                                        <div class="text-danger">{{ $message }}</div>
-                                    @enderror
-                                </div>
+                            <div class="admin-field">
+                                <label for="discount_percentage" class="form-label">{{ __('discount_codes.discount_percentage') }} <x-admin.required /></label>
+                                <input type="number" name="discount_percentage" id="discount_percentage" min="1" max="100"
+                                       class="form-control admin-form-control @error('discount_percentage') is-invalid @enderror"
+                                       placeholder="{{ __('discount_codes.discount_percentage_placeholder') }}"
+                                       value="{{ old('discount_percentage', $model->discount_percentage ?? '') }}" required>
+                                @error('discount_percentage')
+                                    <div class="admin-field-error">{{ $message }}</div>
+                                @enderror
                             </div>
 
-                            <!-- Expiry Date -->
-                            <div class="col-lg-12 col-12">
-                                <div class="mb-3">
-                                    <label for="expiry_date" class="form-label">{{ __('discount_codes.expiry_date') }} <x-admin.required /></label>
-                                    <input type="date" name="expiry_date" class="form-control"
-                                           value="{{ old('expiry_date', $model->expiry_date ?? '') }}" required>
-                                    @error('expiry_date')
-                                        <div class="text-danger">{{ $message }}</div>
-                                    @enderror
-                                </div>
+                            <div class="admin-field">
+                                <label for="expiry_date" class="form-label">{{ __('discount_codes.expiry_date') }} <x-admin.required /></label>
+                                <input type="date" name="expiry_date" id="expiry_date"
+                                       class="form-control admin-form-control @error('expiry_date') is-invalid @enderror"
+                                       value="{{ old('expiry_date', $model->expiry_date ?? '') }}" required>
+                                @error('expiry_date')
+                                    <div class="admin-field-error">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
 
-                        <!-- Submit -->
-                        <div class="col-12">
-                            <div class="d-flex justify-content-{{ $isRtl ? 'end' : 'start' }}">
-                                <button type="submit" class="btn btn-dark py-2 px-2">{{ __('discount_codes.submit') }}</button>
-                            </div>
+                        <div class="admin-form-actions">
+                            <button type="submit" class="admin-btn-primary">{{ __('discount_codes.submit') }}</button>
                         </div>
                     </form>
                 </div>
             </div>
-
         </div>
     </div>
 </main>
