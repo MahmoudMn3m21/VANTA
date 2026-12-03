@@ -191,14 +191,9 @@
     margin-inline-start: 0.45rem;
 }
 
+.plp-filter-bar .v-menu-panel,
 .plp-filter-bar .dropdown-menu {
     z-index: 30;
-    margin-top: 0.35rem;
-    padding: 0.35rem;
-    background: #191919;
-    border: 1px solid #353535;
-    border-radius: 3px;
-    min-width: 14rem;
     max-height: 22rem;
     overflow: auto;
 }

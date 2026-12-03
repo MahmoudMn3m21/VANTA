@@ -13,7 +13,7 @@
 const toastTrigger = document.getElementById('liveToastBtn')
 const toastLiveExample = document.getElementById('liveToast')
 
-if (toastTrigger) {
+if (toastTrigger && window.bootstrap && window.bootstrap.Toast) {
   const toastBootstrap = bootstrap.Toast.getOrCreateInstance(toastLiveExample)
   toastTrigger.addEventListener('click', () => {
     toastBootstrap.show()

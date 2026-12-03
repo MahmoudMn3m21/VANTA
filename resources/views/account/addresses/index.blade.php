@@ -1,142 +1,79 @@
 <x-account.layout :title="__('account.addresses')">
-    <p class="text-muted mb-4">{{ __('account.addresses_hint') }}</p>
+    <p class="v-body v-muted tw-mb-8">{{ __('account.addresses_hint') }}</p>
 
-    <div class="account-card tw-mb-8 tw-border tw-border-vanta-line tw-bg-vanta-raised">
-        <div class="card-header py-3 px-4">{{ __('account.add_address') }}</div>
-        <div class="card-body p-4">
-            <form action="{{ route('account.addresses.store') }}" method="POST" class="row g-3">
-                @csrf
-                <div class="col-md-6">
-                    <label class="form-label tw-mb-2 tw-block tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted rtl:tw-normal-case rtl:tw-tracking-normal">{{ __('account.address_line1') }}</label>
-                    <input type="text" name="address_line1" class="form-control tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-3 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent" value="{{ old('address_line1') }}" required>
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label tw-mb-2 tw-block tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted rtl:tw-normal-case rtl:tw-tracking-normal">{{ __('account.address_line2') }}</label>
-                    <input type="text" name="address_line2" class="form-control tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-3 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent" value="{{ old('address_line2') }}">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label tw-mb-2 tw-block tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted rtl:tw-normal-case rtl:tw-tracking-normal">{{ __('account.city') }}</label>
-                    <select name="city" class="form-select tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-3 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent" required>
-                        <option value="" disabled {{ old('city') ? '' : 'selected' }}>{{ __('checkout.select_city') }}</option>
-                        @foreach ($cities as $cityOption)
-                            <option value="{{ $cityOption->id }}" {{ (string) old('city') === (string) $cityOption->id ? 'selected' : '' }}>
-                                {{ $cityOption->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label tw-mb-2 tw-block tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted rtl:tw-normal-case rtl:tw-tracking-normal">{{ __('account.state') }}</label>
-                    <input type="text" name="state" class="form-control tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-3 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent" value="{{ old('state') }}">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label tw-mb-2 tw-block tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted rtl:tw-normal-case rtl:tw-tracking-normal">{{ __('account.postal_code') }}</label>
-                    <input type="text" name="postal_code" class="form-control tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-3 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent" value="{{ old('postal_code') }}">
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label tw-mb-2 tw-block tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted rtl:tw-normal-case rtl:tw-tracking-normal">{{ __('account.country') }}</label>
-                    <input type="text" name="country" class="form-control tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-3 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent" value="{{ old('country', 'Egypt') }}">
-                </div>
-                <div class="col-md-6">
-                    <label class="form-label tw-mb-2 tw-block tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-muted rtl:tw-normal-case rtl:tw-tracking-normal">{{ __('account.phone') }}</label>
-                    <input type="text" name="phone_number" class="form-control tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-3 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent" value="{{ old('phone_number') }}" required>
-                </div>
-                <div class="col-12">
-                    <button type="submit" class="btn btn-dark">{{ __('account.save_address') }}</button>
-                </div>
-            </form>
+    <form action="{{ route('account.addresses.store') }}" method="POST" class="tw-grid tw-gap-4 md:tw-grid-cols-2">
+        @csrf
+        <h2 class="v-kicker md:tw-col-span-2">{{ __('account.add_address') }}</h2>
+        <x-web.field name="address_line1" :label="__('account.address_line1')" required />
+        <x-web.field name="address_line2" :label="__('account.address_line2')" />
+        <x-web.field name="city" type="select" :label="__('account.city')" required>
+            <option value="" disabled {{ old('city') ? '' : 'selected' }}>{{ __('checkout.select_city') }}</option>
+            @foreach ($cities as $cityOption)
+                <option value="{{ $cityOption->id }}" {{ (string) old('city') === (string) $cityOption->id ? 'selected' : '' }}>{{ $cityOption->name }}</option>
+            @endforeach
+        </x-web.field>
+        <x-web.field name="state" :label="__('account.state')" />
+        <x-web.field name="postal_code" :label="__('account.postal_code')" />
+        <x-web.field name="country" :label="__('account.country')" :value="old('country', 'Egypt')" />
+        <x-web.field name="phone_number" :label="__('account.phone')" required />
+        <div class="md:tw-col-span-2">
+            <x-web.button variant="solid" type="submit">{{ __('account.save_address') }}</x-web.button>
         </div>
-    </div>
+    </form>
 
     @if ($addresses->isEmpty())
-        <div class="account-card account-empty tw-border tw-border-vanta-line tw-px-6 tw-py-12 tw-text-center tw-text-vanta-muted">
-            <i class="fa-solid fa-location-dot d-block"></i>
-            <p class="mb-0">{{ __('account.no_addresses') }}</p>
-        </div>
+        <p class="v-body v-muted tw-mt-12">{{ __('account.no_addresses') }}</p>
     @else
-        <div class="row g-3">
+        <div class="tw-mt-12 tw-grid tw-gap-6 md:tw-grid-cols-2">
             @foreach ($addresses as $address)
-                <div class="col-md-6">
-                    <div class="account-card tw-h-full tw-border tw-border-vanta-line tw-bg-vanta-raised tw-p-5">
-                        <div class="card-body p-4">
-                            @if ($address->is_default)
-                                <span class="account-default-badge">{{ __('account.default_address') }}</span>
-                            @endif
-                            <p class="mb-1 fw-semibold">{{ $address->address_line1 }}</p>
-                            @if ($address->address_line2)
-                                <p class="mb-1 text-muted small">{{ $address->address_line2 }}</p>
-                            @endif
-                            <p class="mb-1 small">{{ $address->cityName() }} {{ $address->postal_code }}</p>
-                            <p class="mb-3 small">{{ $address->country }}</p>
-                            <p class="mb-3 small"><i class="fa-solid fa-phone me-1"></i>{{ $address->phone_number }}</p>
+                <article class="tw-border tw-border-vanta-line tw-p-5">
+                    @if ($address->is_default)
+                        <p class="v-kicker tw-mb-3">{{ __('account.default_address') }}</p>
+                    @endif
+                    <p class="tw-text-vanta-text">{{ $address->address_line1 }}</p>
+                    @if ($address->address_line2)
+                        <p class="v-meta">{{ $address->address_line2 }}</p>
+                    @endif
+                    <p class="v-meta">{{ $address->cityName() }} {{ $address->postal_code }}</p>
+                    <p class="v-meta">{{ $address->country }}</p>
+                    <p class="v-meta">{{ $address->phone_number }}</p>
 
-                            <div class="account-address-actions">
-                                @unless ($address->is_default)
-                                    <form action="{{ route('account.addresses.default', $address->id) }}" method="POST">
-                                        @csrf
-                                        @method('PATCH')
-                                        <button type="submit" class="account-address-btn is-primary">{{ __('account.set_default') }}</button>
-                                    </form>
-                                @endunless
-                                <button class="account-address-btn" type="button"
-                                    data-bs-toggle="collapse" data-bs-target="#edit-address-{{ $address->id }}">
-                                    {{ __('account.edit_address') }}
-                                </button>
-                                @unless ($address->is_default)
-                                    <form action="{{ route('account.addresses.destroy', $address->id) }}" method="POST"
-                                        data-storefront-confirm="{{ __('account.delete_address') }}" data-storefront-confirm-danger>
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="account-address-btn is-danger">{{ __('account.delete_address') }}</button>
-                                    </form>
-                                @endunless
-                            </div>
-
-                            <div class="collapse mt-3" id="edit-address-{{ $address->id }}">
-                                <form action="{{ route('account.addresses.update', $address->id) }}" method="POST" class="row g-2">
-                                    @csrf
-                                    @method('PUT')
-                                    <div class="col-12">
-                                        <input type="text" name="address_line1" class="form-control form-control-sm tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-2 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent"
-                                            value="{{ $address->address_line1 }}" required>
-                                    </div>
-                                    <div class="col-12">
-                                        <input type="text" name="address_line2" class="form-control form-control-sm tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-2 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent"
-                                            value="{{ $address->address_line2 }}">
-                                    </div>
-                                    <div class="col-6">
-                                        <select name="city" class="form-select form-select-sm tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-2 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent" required>
-                                            @foreach ($cities as $cityOption)
-                                                <option value="{{ $cityOption->id }}" {{ (string) $address->city === (string) $cityOption->id ? 'selected' : '' }}>
-                                                    {{ $cityOption->name }}
-                                                </option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                    <div class="col-6">
-                                        <input type="text" name="phone_number" class="form-control form-control-sm tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-2 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent"
-                                            value="{{ $address->phone_number }}" required>
-                                    </div>
-                                    <div class="col-6">
-                                        <input type="text" name="state" class="form-control form-control-sm tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-2 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent"
-                                            value="{{ $address->state }}">
-                                    </div>
-                                    <div class="col-6">
-                                        <input type="text" name="postal_code" class="form-control form-control-sm tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-2 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent"
-                                            value="{{ $address->postal_code }}">
-                                    </div>
-                                    <div class="col-12">
-                                        <input type="text" name="country" class="form-control form-control-sm tw-w-full tw-border tw-border-vanta-line tw-bg-vanta-bg tw-px-3 tw-py-2 tw-text-sm tw-text-vanta-text tw-outline-none focus:tw-border-vanta-accent"
-                                            value="{{ $address->country }}">
-                                    </div>
-                                    <div class="col-12">
-                                        <button type="submit" class="btn btn-sm btn-dark">{{ __('account.save_address') }}</button>
-                                    </div>
-                                </form>
-                            </div>
-                        </div>
+                    <div class="tw-mt-4 tw-flex tw-flex-wrap tw-gap-4">
+                        @unless ($address->is_default)
+                            <form action="{{ route('account.addresses.default', $address->id) }}" method="POST">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" class="v-link">{{ __('account.set_default') }}</button>
+                            </form>
+                        @endunless
+                        <button class="v-link" type="button" data-address-edit="edit-address-{{ $address->id }}">{{ __('account.edit_address') }}</button>
+                        @unless ($address->is_default)
+                            <form action="{{ route('account.addresses.destroy', $address->id) }}" method="POST"
+                                data-storefront-confirm="{{ __('account.delete_address') }}" data-storefront-confirm-danger>
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="v-link">{{ __('account.delete_address') }}</button>
+                            </form>
+                        @endunless
                     </div>
-                </div>
+
+                    <form action="{{ route('account.addresses.update', $address->id) }}" method="POST" id="edit-address-{{ $address->id }}" class="tw-mt-4 tw-grid tw-gap-3" hidden>
+                        @csrf
+                        @method('PUT')
+                        <input class="v-input" type="text" name="address_line1" value="{{ $address->address_line1 }}" required>
+                        <input class="v-input" type="text" name="address_line2" value="{{ $address->address_line2 }}">
+                        <select class="v-input" name="city" required>
+                            @foreach ($cities as $cityOption)
+                                <option value="{{ $cityOption->id }}" {{ (string) $address->city === (string) $cityOption->id ? 'selected' : '' }}>{{ $cityOption->name }}</option>
+                            @endforeach
+                        </select>
+                        <input class="v-input" type="text" name="phone_number" value="{{ $address->phone_number }}" required>
+                        <input class="v-input" type="text" name="state" value="{{ $address->state }}">
+                        <input class="v-input" type="text" name="postal_code" value="{{ $address->postal_code }}">
+                        <input class="v-input" type="text" name="country" value="{{ $address->country }}">
+                        <x-web.button variant="solid" type="submit">{{ __('account.save_address') }}</x-web.button>
+                    </form>
+                </article>
             @endforeach
         </div>
     @endif

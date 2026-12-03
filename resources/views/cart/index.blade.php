@@ -115,7 +115,7 @@
                                     @endif
                                 </div>
                                 @if ($product && ! $unavailable)
-                                    <p class="bag-price">LE {{ number_format($priceTotal, 2) }}</p>
+                                    <p class="bag-price"><x-web.money :amount="$priceTotal" /></p>
                                 @endif
                             </div>
                             <div class="bag-line-actions tw-mt-4 tw-flex tw-flex-wrap tw-items-center tw-gap-4">
@@ -187,12 +187,12 @@
                     </form>
                     <div class="bag-row">
                         <span>{{ __('cart.subtotal') }}</span>
-                        <span>LE {{ number_format($subtotal, 2) }}</span>
+                        <span><x-web.money :amount="$subtotal" /></span>
                     </div>
                     @if (($discountPercent ?? 0) > 0)
                         <div class="bag-row text-success">
                             <span>{{ __('checkout.discount') }} ({{ $discountPercent }}%)</span>
-                            <span>- LE {{ number_format($discountAmount ?? 0, 2) }}</span>
+                            <span>- <x-web.money :amount="$discountAmount ?? 0" /></span>
                         </div>
                     @endif
                     @if (!empty($freeShippingMin))
@@ -200,13 +200,13 @@
                             @if (!empty($freeShippingQualifies))
                                 {{ __('cart.free_shipping_unlocked') }}
                             @else
-                                {{ __('cart.free_shipping_remaining', ['amount' => number_format($freeShippingRemaining ?? 0, 2)]) }}
+                                {{ __('cart.free_shipping_remaining', ['amount' => number_format($freeShippingRemaining ?? 0, 2), 'currency' => __('web.currency')]) }}
                             @endif
                         </p>
                     @endif
                     <div class="bag-row bag-total">
                         <span>{{ !empty($freeShippingQualifies) ? __('cart.total') : __('checkout.total_before_delivery') }}</span>
-                        <span>LE {{ number_format($total, 2) }}</span>
+                        <span><x-web.money :amount="$total" /></span>
                     </div>
                     @if (empty($freeShippingQualifies))
                         <p class="bag-note">{{ __('checkout.total_after_city') }}</p>
@@ -214,7 +214,7 @@
                     @if ($hasUnavailable)
                         <p class="bag-unavailable">{{ __('cart.unavailable_checkout') }}</p>
                     @else
-                        <a href="{{ route('checkout') }}" class="bag-primary tw-mt-6 tw-flex tw-min-h-12 tw-items-center tw-justify-center tw-bg-vanta-text tw-font-sans tw-text-kicker tw-uppercase tw-text-vanta-bg tw-no-underline rtl:tw-normal-case rtl:tw-text-sm rtl:tw-tracking-normal">{{ __('cart.checkout') }}</a>
+                        <x-web.button variant="solid" class="v-btn-block tw-mt-6" :href="route('checkout')">{{ __('cart.checkout') }}</x-web.button>
                     @endif
                     <p class="bag-trust">{{ __('cart.trust_line') }}</p>
                 </aside>
@@ -234,7 +234,7 @@
         const message = input.getAttribute('data-stock-message') || '';
 
         function warnStock() {
-            if (window.toastr && message) toastr.error(message);
+            if (window.vantaToast && message) window.vantaToast(message, 'error');
         }
 
         function clamp(showWarning) {

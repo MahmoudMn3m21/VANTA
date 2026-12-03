@@ -36,22 +36,22 @@
                 @if ($lineSubtotal !== null)
                     <div class="bag-row">
                         <span>{{ __('checkout.subtotal') }}</span>
-                        <span>LE {{ number_format($lineSubtotal, 2) }}</span>
+                        <span><x-web.money :amount="$lineSubtotal" /></span>
                     </div>
                 @endif
                 @if ($discountTotal > 0)
                     <div class="bag-row text-success">
                         <span>{{ __('checkout.discount') }}</span>
-                        <span>- LE {{ number_format($discountTotal, 2) }}</span>
+                        <span>- <x-web.money :amount="$discountTotal" /></span>
                     </div>
                 @endif
                 <div class="bag-row">
                     <span>{{ __('confirmation.delivery_fees') }}</span>
-                    <span>{{ number_format($deliveryShown, 2) }} LE</span>
+                    <span><x-web.money :amount="$deliveryShown" /></span>
                 </div>
                 <div class="bag-row bag-total">
                     <span>{{ __('confirmation.total_price') }}</span>
-                    <span>{{ number_format($totalShown, 2) }} LE</span>
+                    <span><x-web.money :amount="$totalShown" /></span>
                 </div>
             </div>
 
@@ -72,7 +72,7 @@
                                         · {{ __('web.quantity') }}: {{ $item->quantity }}
                                     </p>
                                 </div>
-                                <p class="bag-price">LE {{ number_format((float) $item->price, 2) }}</p>
+                                <p class="bag-price"><x-web.money :amount="$item->price" /></p>
                             </div>
                         </article>
                     @endforeach

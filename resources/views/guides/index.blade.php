@@ -1,9 +1,7 @@
 <x-web.layout :seo="$seo ?? null" :title="__('guides.title')">
 
-<div class="info-page" style="width: min(1080px, calc(100% - 2rem));">
-    <p class="info-kicker">{{ $branding->siteName() }}</p>
-    <h1>{{ __('guides.title') }}</h1>
-    <p class="info-lead">{{ __('guides.meta_description') }}</p>
+<div class="v-page" style="width: min(1080px, calc(100% - 2.5rem));">
+    <x-web.page-header :kicker="$branding->siteName()" :title="__('guides.title')" :lead="__('guides.meta_description')" />
 
     @if ($guides->isEmpty())
         <p>{{ __('guides.empty') }}</p>
@@ -15,9 +13,7 @@
                     @if ($guide->description())
                         <p>{{ $guide->description() }}</p>
                     @endif
-                    <a href="{{ route('guides.download', $guide->slug) }}" class="btn btn-dark">
-                        {{ __('guides.download') }}
-                    </a>
+                    <x-web.button variant="solid" :href="route('guides.download', $guide->slug)">{{ __('guides.download') }}</x-web.button>
                 </article>
             @endforeach
         </div>

@@ -3,7 +3,7 @@
         <div class="account-card account-empty tw-border tw-border-vanta-line tw-px-6 tw-py-16 tw-text-center">
             <i class="fa-solid fa-box-open d-block"></i>
             <h5 class="fw-bold">{{ __('account.no_orders_yet') }}</h5>
-            <a href="{{ route('product.List') }}" class="btn btn-dark mt-2">{{ __('account.shop_now') }}</a>
+            <x-web.button variant="solid" class="tw-mt-4" :href="route('product.List')">{{ __('account.shop_now') }}</x-web.button>
         </div>
     @else
         <div class="account-orders">
@@ -14,7 +14,7 @@
                         <p>{{ $order->created_at?->format('Y-m-d H:i') }}</p>
                     </div>
                     <x-account.status-pill :status="$order->status" />
-                    <p class="account-order-total">{{ number_format($order->total_amount, 2) }} {{ __('account.currency') }}</p>
+                    <p class="account-order-total"><x-web.money :amount="$order->total_amount" /></p>
                     <a href="{{ route('account.orders.show', $order->id) }}" class="account-text-btn">{{ __('account.view_order') }}</a>
                 </article>
             @endforeach

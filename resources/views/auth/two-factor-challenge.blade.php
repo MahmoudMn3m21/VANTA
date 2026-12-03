@@ -1,28 +1,18 @@
 <x-web.layout :title="__('auth.2fa_title')">
     <x-web.auth-card :title="__('auth.2fa_title')" :subtitle="__('auth.2fa_description')">
-        <p class="text-muted" data-2fa-copy="auth">{{ __('auth.2fa_instruction') }}</p>
-        <p class="text-muted d-none" data-2fa-copy="recovery">{{ __('auth.2fa_recovery_instruction') }}</p>
+        <p class="v-body v-muted" data-2fa-copy="auth">{{ __('auth.2fa_instruction') }}</p>
+        <p class="v-body v-muted d-none" data-2fa-copy="recovery">{{ __('auth.2fa_recovery_instruction') }}</p>
 
-        <form method="POST" action="{{ route('two-factor.login') }}">
+        <form method="POST" action="{{ route('two-factor.login') }}" class="tw-grid tw-gap-4">
             @csrf
-
-            <div class="mb-4" data-2fa-field="auth">
-                <label for="code" class="form-label">{{ __('auth.code') }}</label>
-                <input id="code" type="text" inputmode="numeric" name="code"
-                       class="form-control form-control-lg" autofocus autocomplete="one-time-code">
+            <div data-2fa-field="auth">
+                <x-web.field name="code" :label="__('auth.code')" autocomplete="one-time-code" autofocus />
             </div>
-
-            <div class="mb-4 d-none" data-2fa-field="recovery">
-                <label for="recovery_code" class="form-label">{{ __('auth.recovery_code') }}</label>
-                <input id="recovery_code" type="text" name="recovery_code"
-                       class="form-control form-control-lg" autocomplete="one-time-code" disabled>
+            <div class="d-none" data-2fa-field="recovery">
+                <x-web.field name="recovery_code" :label="__('auth.recovery_code')" autocomplete="one-time-code" disabled />
             </div>
-
-            <button type="submit" class="btn btn-dark btn-lg w-100 mb-3">{{ __('auth.login') }}</button>
-
-            <button type="button" class="btn btn-link w-100" data-2fa-toggle>
-                {{ __('auth.use_recovery_code') }}
-            </button>
+            <x-web.button variant="solid" type="submit" class="v-btn-block">{{ __('auth.login') }}</x-web.button>
+            <button type="button" class="v-link" data-2fa-toggle>{{ __('auth.use_recovery_code') }}</button>
         </form>
     </x-web.auth-card>
 

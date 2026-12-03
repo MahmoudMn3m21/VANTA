@@ -106,9 +106,9 @@
     @endif
 
     @if ($mode === 'bar')
-        <div class="dropdown">
-            <button class="plp-filter-btn dropdown-toggle tw-inline-flex tw-min-h-11 tw-items-center tw-border tw-border-vanta-line tw-bg-transparent tw-px-4 tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-text rtl:tw-normal-case rtl:tw-tracking-normal {{ $active ? 'is-active tw-border-vanta-accent tw-text-vanta-accent' : '' }}" type="button"
-                    data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"
+        <div class="v-menu">
+            <button class="plp-filter-btn tw-inline-flex tw-min-h-11 tw-items-center tw-border tw-border-vanta-line tw-bg-transparent tw-px-4 tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-text rtl:tw-normal-case rtl:tw-tracking-normal {{ $active ? 'is-active tw-border-vanta-accent tw-text-vanta-accent' : '' }}" type="button"
+                    data-v-menu aria-expanded="false"
                     data-empty-label="{{ __('catalog_filters.groups.'.$group['key']) }}"
                     @if ($group['key'] === 'size')
                         data-size-label-one="{{ trans_choice('web.sizes_selected', 1) }}"
@@ -118,7 +118,7 @@
                     @endif>
                 <span class="plp-filter-btn-label">{{ $buttonLabel }}</span>
             </button>
-            <div class="dropdown-menu plp-filter-menu tw-min-w-[14rem] tw-border tw-border-vanta-line tw-bg-vanta-raised tw-p-3 tw-text-vanta-text">
+            <div class="v-menu-panel plp-filter-menu" hidden>
                 @include('product.partials.filter-options', ['group' => $group, 'idPrefix' => $idPrefix, 'selectedValues' => $selectedValues])
                 @if (($group['kind'] ?? '') === 'price_range')
                     <button type="submit" class="plp-price-apply">{{ __('web.apply') }}</button>
@@ -136,7 +136,7 @@
                     <label class="form-check-label" for="{{ $idPrefix }}-on-sale">{{ __('web.on_sale') }}</label>
                 </div>
             @else
-                <button class="filter-section-toggle tw-flex tw-w-full tw-items-center tw-justify-between tw-border-0 tw-border-b tw-border-vanta-line tw-bg-transparent tw-py-4 tw-text-start tw-font-sans tw-text-sm tw-uppercase tw-tracking-[0.12em] tw-text-vanta-text rtl:tw-normal-case rtl:tw-tracking-normal" type="button" data-bs-toggle="collapse" data-bs-target="#{{ $menuId }}"
+                <button class="filter-section-toggle tw-flex tw-w-full tw-items-center tw-justify-between tw-border-0 tw-border-b tw-border-vanta-line tw-bg-transparent tw-py-4 tw-text-start tw-font-sans tw-text-sm tw-uppercase tw-tracking-[0.12em] tw-text-vanta-text rtl:tw-normal-case rtl:tw-tracking-normal" type="button" data-v-fold aria-controls="{{ $menuId }}"
                         aria-expanded="{{ $active ? 'true' : 'false' }}"
                         data-empty-label="{{ __('catalog_filters.groups.'.$group['key']) }}"
                         @if ($group['key'] === 'size')
@@ -148,7 +148,7 @@
                     <span class="filter-chosen-label">{{ $buttonLabel }}</span>
                     <i class="bi bi-chevron-down" aria-hidden="true"></i>
                 </button>
-                <div class="collapse {{ $active ? 'show' : '' }}" id="{{ $menuId }}">
+                <div class="filter-section-panel" id="{{ $menuId }}" @unless ($active) hidden @endunless>
                     @include('product.partials.filter-options', ['group' => $group, 'idPrefix' => $idPrefix, 'selectedValues' => $selectedValues])
                 </div>
             @endif

@@ -639,6 +639,7 @@ class CheckoutController extends Controller
             'message' => __('checkout.promo_applied', [
                 'code' => $promo->code,
                 'amount' => number_format($totals['discountAmount'], 2),
+                'currency' => __('web.currency'),
             ]),
         ]);
     }

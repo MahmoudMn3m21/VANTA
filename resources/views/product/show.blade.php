@@ -83,7 +83,7 @@
 
             <div class="pdp-info tw-top-28 lg:tw-sticky">
                 @php $awaitingSize = $product->productItems->isNotEmpty() && $totalQuantity > 0; @endphp
-                <span class="stock-badge {{ !$awaitingSize && $totalQuantity <= 0 ? 'is-out' : '' }}"
+                <span class="stock-badge tw-sr-only {{ !$awaitingSize && $totalQuantity <= 0 ? 'is-out' : '' }}"
                       id="stock-badge"
                       data-in-stock="{{ __('web.in_stock') }}"
                       data-out-of-stock="{{ __('web.out_of_stock') }}"
@@ -98,36 +98,32 @@
                     @endif
                 </span>
 
-                <h1 class="pdp-title tw-m-0 tw-mt-4 tw-font-display tw-text-4xl tw-font-medium tw-leading-none tw-text-vanta-text md:tw-text-5xl">{{ $product->name }}</h1>
+                <h1 class="v-title">{{ $product->name }}</h1>
                 @if ($catalogMeta !== '')
-                    <p class="pdp-meta">{{ $catalogMeta }}</p>
+                    <p class="v-meta tw-mt-3">{{ $catalogMeta }}</p>
+                @endif
+                @if ($totalQuantity <= 0)
+                    <p class="v-meta tw-mt-2 tw-text-vanta-danger">{{ __('web.out_of_stock') }}</p>
                 @endif
 
                 <div class="pdp-price tw-mt-6 tw-flex tw-flex-wrap tw-items-baseline tw-gap-3 tw-font-display tw-text-2xl">
                     @if ($salePrice !== null)
-                        <span class="price-current">{{ number_format($salePrice, 2) }} LE</span>
-                        <span class="pdp-price-was tw-font-sans tw-text-sm tw-text-vanta-muted tw-line-through">{{ number_format($product->price, 2) }}</span>
+                        <x-web.money class="price-current" :amount="$salePrice" />
+                        <span class="pdp-price-was tw-font-sans tw-text-sm tw-text-vanta-muted tw-line-through"><x-web.money :amount="$product->price" /></span>
                     @else
-                        <span>{{ number_format($product->price, 2) }} LE</span>
+                        <x-web.money :amount="$product->price" />
                     @endif
                 </div>
                 @if ($discountAmount > 0)
-                    <div class="product-save-amount">{{ __('web.save_amount', ['amount' => $discountLabel]) }}</div>
-                @endif
-
-                @if (filled($product->description))
-                    <div class="pdp-block">
-                        <p class="pdp-kicker">{{ __('web.description') }}</p>
-                        <p class="pdp-copy pdp-description">{{ $product->description }}</p>
-                    </div>
+                    <div class="product-save-amount">{{ __('web.save_amount', ['amount' => $discountLabel, 'currency' => __('web.currency')]) }}</div>
                 @endif
 
                 @if ($product->productItems->isNotEmpty())
                     <div class="pdp-block">
-                        <div class="d-flex align-items-center justify-content-between gap-3 mb-2">
-                            <p class="pdp-kicker mb-0" id="pdp-size-label">{{ __('web.size') }}</p>
+                        <div class="tw-mb-2 tw-flex tw-items-center tw-justify-between tw-gap-3">
+                            <p class="v-kicker" id="pdp-size-label">{{ __('web.size') }}</p>
                             @if ($sizeChartUrl)
-                                <button type="button" class="size-guide-link tw-border-0 tw-bg-transparent tw-font-sans tw-text-xs tw-uppercase tw-tracking-[0.14em] tw-text-vanta-accent tw-underline rtl:tw-normal-case rtl:tw-tracking-normal" data-bs-toggle="modal" data-bs-target="#sizeChartModal">
+                                <button type="button" class="v-link" data-size-chart>
                                     {{ __('guides.size_guide') }}
                                 </button>
                             @endif
@@ -144,40 +140,47 @@
                     </div>
                 @endif
 
-                @if ($product->color)
-                    <div class="pdp-block">
-                        <p class="pdp-kicker">{{ __('web.color') }}</p>
-                        <p class="pdp-copy">{{ $product->color }}</p>
-                    </div>
-                @endif
-
                 <div class="pdp-block">
                     <p class="pdp-kicker">{{ __('web.quantity') }}</p>
-                    <div class="input-group qty-group tw-inline-flex tw-items-center tw-border tw-border-vanta-line">
-                        <button id="qty-minus" class="btn btn-outline-dark tw-h-11 tw-w-11 tw-border-0 tw-bg-transparent tw-text-vanta-text" type="button" onclick="changeQuantity(-1)" aria-label="-">-</button>
-                        <input type="text" id="quantity" class="form-control text-center fw-bold tw-h-11 tw-w-14 tw-border-0 tw-bg-transparent tw-text-center tw-text-vanta-text" value="1" readonly>
-                        <button id="qty-plus" class="btn btn-outline-dark tw-h-11 tw-w-11 tw-border-0 tw-bg-transparent tw-text-vanta-text" type="button" onclick="changeQuantity(1)" aria-label="+">+</button>
+                    <div class="qty-group tw-inline-flex tw-items-center tw-border tw-border-vanta-line">
+                        <button id="qty-minus" class="tw-h-11 tw-w-11 tw-border-0 tw-bg-transparent tw-text-vanta-text" type="button" onclick="changeQuantity(-1)" aria-label="-">-</button>
+                        <input type="text" id="quantity" class="tw-h-11 tw-w-14 tw-border-0 tw-bg-transparent tw-text-center tw-font-semibold tw-text-vanta-text" value="1" readonly>
+                        <button id="qty-plus" class="tw-h-11 tw-w-11 tw-border-0 tw-bg-transparent tw-text-vanta-text" type="button" onclick="changeQuantity(1)" aria-label="+">+</button>
                     </div>
                 </div>
 
                 <div class="pdp-buy tw-mt-8 tw-flex tw-items-center tw-gap-3">
-                    <button type="button" class="js-add-to-cart tw-inline-flex tw-min-h-12 tw-flex-1 tw-items-center tw-justify-center tw-gap-2 tw-border-0 tw-bg-vanta-text tw-px-6 tw-font-sans tw-text-kicker tw-uppercase tw-text-vanta-bg disabled:tw-cursor-not-allowed disabled:tw-opacity-40 rtl:tw-normal-case rtl:tw-text-sm rtl:tw-tracking-normal" onclick="addToCart({{ $product->id }})" @if ($totalQuantity <= 0) disabled aria-disabled="true" @endif>
-                        <i class="bi bi-bag-plus-fill" aria-hidden="true"></i> {{ __('web.add_to_cart') }}
-                    </button>
+                    <x-web.button variant="solid" type="button" class="js-add-to-cart tw-min-h-12 tw-flex-1" onclick="addToCart({{ $product->id }})" :disabled="$totalQuantity <= 0">
+                        {{ __('web.add_to_cart') }}
+                    </x-web.button>
                     @php $isFavorite = collect($favoriteProductIds ?? [])->contains($product->id); @endphp
                     @auth
                         <form action="{{ route('favorites.toggle', $product) }}" method="POST" class="product-fav-form" data-no-debounce="1">
                             @csrf
-                            <button type="submit" class="btn btn-outline-dark product-page-fav {{ $isFavorite ? 'is-active' : '' }}" data-product-id="{{ $product->id }}" aria-label="{{ $isFavorite ? __('web.remove_from_favorites') : __('web.add_to_favorites') }}">
+                            <button type="submit" class="product-page-fav tw-inline-flex tw-h-12 tw-w-12 tw-items-center tw-justify-center tw-border tw-border-vanta-line tw-bg-transparent tw-text-vanta-text {{ $isFavorite ? 'is-active tw-text-vanta-accent' : '' }}" data-product-id="{{ $product->id }}" aria-label="{{ $isFavorite ? __('web.remove_from_favorites') : __('web.add_to_favorites') }}">
                                 <i class="bi {{ $isFavorite ? 'bi-heart-fill' : 'bi-heart' }}"></i>
                             </button>
                         </form>
                     @else
-                        <a href="{{ route('login') }}" class="btn btn-outline-dark product-page-fav" aria-label="{{ __('web.add_to_favorites') }}">
+                        <a href="{{ route('login') }}" class="product-page-fav tw-inline-flex tw-h-12 tw-w-12 tw-items-center tw-justify-center tw-border tw-border-vanta-line tw-text-vanta-text tw-no-underline" aria-label="{{ __('web.add_to_favorites') }}">
                             <i class="bi bi-heart"></i>
                         </a>
                     @endauth
                 </div>
+
+                @if (filled($product->description))
+                    <div class="pdp-block">
+                        <p class="v-kicker">{{ __('web.description') }}</p>
+                        <p class="v-body v-muted pdp-description">{{ $product->description }}</p>
+                    </div>
+                @endif
+
+                @if ($product->color)
+                    <div class="pdp-block">
+                        <p class="v-kicker">{{ __('web.color') }}</p>
+                        <p class="v-body">{{ $product->color }}</p>
+                    </div>
+                @endif
 
                 <div class="pdp-notes">
                     <x-web.return-policy variant="compact" />
@@ -246,28 +249,26 @@
 </section>
 
 @if ($sizeChartUrl && $product->productItems->isNotEmpty())
-    <div class="modal fade size-chart-modal" id="sizeChartModal" tabindex="-1" aria-labelledby="sizeChartTitle" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
-            <div class="modal-content size-chart-sheet">
-                <div class="modal-header border-0">
-                    <h2 class="modal-title fs-5 mb-0" id="sizeChartTitle">{{ __('guides.size_guide') }}</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('guides.close') }}"></button>
-                </div>
-                <div class="modal-body">
-                    <img src="{{ $sizeChartUrl }}" alt="{{ __('guides.size_guide') }}" class="size-chart-image">
-                </div>
-            </div>
+    <dialog class="v-sheet" id="sizeChartModal" aria-labelledby="sizeChartTitle">
+        <div class="v-sheet-head">
+            <h2 class="v-title" id="sizeChartTitle">{{ __('guides.size_guide') }}</h2>
+            <button type="button" class="vnav-drawer-close" data-size-chart-close aria-label="{{ __('guides.close') }}">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
         </div>
-    </div>
+        <div class="tw-overflow-auto tw-p-5">
+            <img src="{{ $sizeChartUrl }}" alt="{{ __('guides.size_guide') }}" class="tw-mx-auto tw-block tw-max-h-[80vh] tw-w-auto tw-max-w-full">
+        </div>
+    </dialog>
 @endif
 
 <div class="pdp-sticky-bar tw-fixed tw-inset-x-0 tw-bottom-0 tw-z-40 tw-border-t tw-border-vanta-line tw-bg-vanta-bg tw-px-4 tw-py-3 lg:tw-hidden">
     <div class="tw-mx-auto tw-flex tw-max-w-page tw-items-center tw-justify-between tw-gap-3">
         <div class="pdp-sticky-meta">
             @if ($salePrice !== null)
-                <span class="price-current">{{ number_format($salePrice, 2) }} LE</span>
+                <x-web.money class="price-current" :amount="$salePrice" />
             @else
-                <span class="fw-bold">{{ number_format($product->price, 2) }} LE</span>
+                <x-web.money class="tw-font-semibold" :amount="$product->price" />
             @endif
             @if ($product->productItems->isNotEmpty())
                 <span class="pdp-sticky-size" aria-live="polite" aria-atomic="true">
@@ -276,14 +277,38 @@
                 </span>
             @endif
         </div>
-        <button type="button" class="js-add-to-cart tw-inline-flex tw-min-h-11 tw-items-center tw-justify-center tw-border-0 tw-bg-vanta-text tw-px-5 tw-font-sans tw-text-kicker tw-uppercase tw-text-vanta-bg disabled:tw-opacity-40 rtl:tw-normal-case rtl:tw-text-sm rtl:tw-tracking-normal" onclick="addToCart({{ $product->id }})" @if ($totalQuantity <= 0) disabled aria-disabled="true" @endif>
-            <i class="bi bi-bag-plus-fill" aria-hidden="true"></i> {{ __('web.add_to_cart') }}
-        </button>
+        <x-web.button variant="solid" type="button" class="js-add-to-cart" onclick="addToCart({{ $product->id }})" :disabled="$totalQuantity <= 0">
+            {{ __('web.add_to_cart') }}
+        </x-web.button>
     </div>
 </div>
 
+@php
+    $recentPayload = [
+        'id' => $product->id,
+        'name' => $product->name,
+        'url' => url()->current(),
+        'image' => $photoUrl($gallery->first()?->images),
+        'price' => trim(number_format($salePrice ?? $product->price, 2).' '.__('web.currency')),
+    ];
+@endphp
+<script type="application/json" id="v-recent-product">@json($recentPayload)</script>
+
 @push('scripts')
 <script>
+    document.querySelectorAll('[data-size-chart]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var dialog = document.getElementById('sizeChartModal');
+            if (dialog && dialog.showModal) dialog.showModal();
+        });
+    });
+    document.querySelectorAll('[data-size-chart-close]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var dialog = document.getElementById('sizeChartModal');
+            if (dialog && dialog.close) dialog.close();
+        });
+    });
+
     @if (!empty($metaViewContent))
     if (typeof window.trackMeta === 'function') {
         window.trackMeta('ViewContent', @json($metaViewContent));
@@ -473,7 +498,7 @@
         }
         const stock = selectedStock();
         if (stock <= 0) {
-            $('#quantity').val(1);
+            document.getElementById('quantity').value = 1;
             syncQtyButtons();
             if (document.activeElement && typeof document.activeElement.blur === 'function') {
                 document.activeElement.blur();
@@ -481,10 +506,10 @@
             return;
         }
 
-        let qty = parseInt($('#quantity').val(), 10) || 1;
+        let qty = parseInt(document.getElementById('quantity').value, 10) || 1;
         const max = maxQuantity();
         const next = qty + val;
-        if (next >= 1 && next <= max) $('#quantity').val(next);
+        if (next >= 1 && next <= max) document.getElementById('quantity').value = next;
         syncQtyButtons();
         if (document.activeElement && typeof document.activeElement.blur === 'function') {
             document.activeElement.blur();
@@ -532,11 +557,11 @@
         input.addEventListener('change', function () {
             if (input.checked && !input.disabled) clearSizeError();
             const max = maxQuantity();
-            const current = parseInt($('#quantity').val(), 10) || 1;
+            const current = parseInt(document.getElementById('quantity').value, 10) || 1;
             if (max <= 0) {
-                $('#quantity').val(1);
+                document.getElementById('quantity').value = 1;
             } else if (current > max) {
-                $('#quantity').val(max);
+                document.getElementById('quantity').value = max;
             }
             updateStockBadge();
             updateSelectedSizeSummary();
@@ -546,14 +571,16 @@
     updateSelectedSizeSummary();
     window.addEventListener('pageshow', updateSelectedSizeSummary);
 
-    $('#submitStars i').on('click', function() {
-        let rating = $(this).data('value');
-        $('#ratingInput').val(rating);
-        $('#submitStars i').removeClass('bi-star-fill text-warning').addClass('bi-star');
-        $('#submitStars i').each(function() {
-            if ($(this).data('value') <= rating) {
-                $(this).removeClass('bi-star').addClass('bi-star-fill text-warning');
-            }
+    document.querySelectorAll('#submitStars i').forEach(function (star) {
+        star.addEventListener('click', function () {
+            var rating = Number(star.dataset.value);
+            var input = document.getElementById('ratingInput');
+            if (input) input.value = rating;
+            document.querySelectorAll('#submitStars i').forEach(function (icon) {
+                var on = Number(icon.dataset.value) <= rating;
+                icon.classList.toggle('bi-star-fill', on);
+                icon.classList.toggle('bi-star', !on);
+            });
         });
     });
 
@@ -572,16 +599,19 @@
     }
 
     function addToCart(productId) {
-        if (selectedStock() <= 0 || document.querySelector('.js-add-to-cart.is-busy')) {
+        if (document.querySelector('.js-add-to-cart.is-busy')) {
             return;
         }
 
-        let selectedSize = $('input[name="productItem_id"]:checked').val();
-        if (!selectedSize) {
+        const hasSizes = document.querySelector('input[name="productItem_id"]') !== null;
+        let selectedSize = document.querySelector('input[name="productItem_id"]:checked');
+        selectedSize = selectedSize ? selectedSize.value : null;
+        if (hasSizes && !selectedSize) {
             showSizeError();
-            if (window.toastr) {
-                toastr.error(@json(__('web.select_size_first')));
-            }
+            if (window.vantaToast) window.vantaToast(@json(__('web.select_size_first')), 'error');
+            return;
+        }
+        if (selectedStock() <= 0) {
             return;
         }
 
@@ -592,7 +622,7 @@
             body: JSON.stringify({
                 product_id: productId,
                 size_id: selectedSize,
-                quantity: parseInt($('#quantity').val(), 10)
+                quantity: parseInt(document.getElementById('quantity').value, 10)
             })
         })
             .then(async (res) => {
@@ -604,56 +634,58 @@
             })
             .then(data => {
                 if (data.success) {
-                    $('.cart-Notify, .cart-count').text(data.cartCount);
+                    document.querySelectorAll('.cart-Notify, .cart-count').forEach(function (node) {
+                        node.textContent = data.cartCount;
+                    });
                     if (typeof window.trackMeta === 'function' && data.meta) {
                         window.trackMeta('AddToCart', data.meta);
                     }
-                    if (window.toastr) {
-                        toastr.success(data.message || @json(__('web.added_to_cart')));
-                    }
+                    if (window.vantaToast) window.vantaToast(data.message || @json(__('web.added_to_cart')), 'success');
                 } else if (data.redirect) {
                     window.location.href = data.redirect;
                     return;
-                } else if (window.toastr) {
-                    toastr.error(data.message || @json(__('web.unable_to_add_to_cart')));
+                } else if (window.vantaToast) {
+                    window.vantaToast(data.message || @json(__('web.unable_to_add_to_cart')), 'error');
                 }
                 setCartBusy(false);
             })
             .catch(err => {
                 setCartBusy(false);
-                if (window.toastr) {
-                    toastr.error(err.message || @json(__('web.unable_to_add_to_cart')));
-                }
+                if (window.vantaToast) window.vantaToast(err.message || @json(__('web.unable_to_add_to_cart')), 'error');
             });
     }
 
-    $('#ajaxSubmitReview').on('click', function() {
-        let rating = $('#ratingInput').val();
-        if (rating == 0) {
-            if (window.toastr) {
-                toastr.error(@json(__('web.select_rating')));
+    var reviewButton = document.getElementById('ajaxSubmitReview');
+    if (reviewButton) {
+        reviewButton.addEventListener('click', function () {
+            var rating = document.getElementById('ratingInput');
+            rating = rating ? rating.value : 0;
+            if (rating == 0) {
+                if (window.vantaToast) window.vantaToast(@json(__('web.select_rating')), 'error');
+                return;
             }
-            return;
-        }
-
-        $.ajax({
-            url: "/reviews",
-            method: "POST",
-            data: {
-                _token: "{{ csrf_token() }}",
-                product_id: "{{ $product->id }}",
-                rating: rating,
-                comment: $('#commentInput').val()
-            },
-            success: function() { location.reload(); },
-            error: function(xhr) {
-                const message = xhr.responseJSON?.message || @json(__('web.review_requires_purchase'));
-                if (window.toastr) {
-                    toastr.error(message);
+            var comment = document.getElementById('commentInput');
+            var body = new URLSearchParams();
+            body.set('_token', "{{ csrf_token() }}");
+            body.set('product_id', "{{ $product->id }}");
+            body.set('rating', rating);
+            body.set('comment', comment ? comment.value : '');
+            fetch('/reviews', {
+                method: 'POST',
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': "{{ csrf_token() }}" },
+                body: body,
+            }).then(function (response) {
+                if (!response.ok) {
+                    return response.json().catch(function () { return {}; }).then(function (data) {
+                        throw new Error(data.message || @json(__('web.review_requires_purchase')));
+                    });
                 }
-            }
+                location.reload();
+            }).catch(function (error) {
+                if (window.vantaToast) window.vantaToast(error.message, 'error');
+            });
         });
-    });
+    }
 </script>
 @endpush
 

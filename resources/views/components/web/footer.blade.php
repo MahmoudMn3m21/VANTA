@@ -53,42 +53,54 @@
     </div>
 </footer>
 
-<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-<script src="{{ asset('assets/js/bootstrap.bundle.min.js') }}"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+<script src="{{ asset('assets/js/storefront-toast.js') }}?v={{ filemtime(public_path('assets/js/storefront-toast.js')) }}"></script>
 <script src="{{ asset('assets/js/main.js') }}?v={{ filemtime(public_path('assets/js/main.js')) }}"></script>
+<script src="{{ asset('assets/js/storefront-recent.js') }}?v={{ filemtime(public_path('assets/js/storefront-recent.js')) }}"></script>
+<script>
+    document.querySelectorAll('[data-password-toggle]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var input = document.querySelector(btn.getAttribute('data-password-toggle'));
+            if (!input) return;
+            var hidden = input.type === 'password';
+            input.type = hidden ? 'text' : 'password';
+            btn.setAttribute('aria-label', hidden ? btn.dataset.hideLabel : btn.dataset.showLabel);
+            var icon = btn.querySelector('i');
+            if (icon) {
+                icon.classList.toggle('bi-eye', !hidden);
+                icon.classList.toggle('bi-eye-slash', hidden);
+            }
+        });
+    });
+    document.querySelectorAll('[data-address-edit]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var panel = document.getElementById(btn.getAttribute('data-address-edit'));
+            if (panel) panel.hidden = !panel.hidden;
+        });
+    });
+</script>
 
 <script>
-    $(document).ready(function() {
-        toastr.options = {
-            closeButton: true,
-            progressBar: true,
-            newestOnTop: true,
-            positionClass: "toast-top-center",
-            timeOut: 4000
-        };
-        window.__flashShown = window.__flashShown || {};
-        @if(session('success'))
-            if (!window.__flashShown.success) {
-                toastr.success(@json(session('success')));
-                window.__flashShown.success = true;
-            }
-        @endif
+    window.__flashShown = window.__flashShown || {};
+    @if(session('success'))
+        if (!window.__flashShown.success && window.vantaToast) {
+            window.vantaToast(@json(session('success')), 'success');
+            window.__flashShown.success = true;
+        }
+    @endif
 
-        @if(session('error'))
-            if (!window.__flashShown.error) {
-                toastr.error(@json(session('error')));
-                window.__flashShown.error = true;
-            }
-        @endif
+    @if(session('error'))
+        if (!window.__flashShown.error && window.vantaToast) {
+            window.vantaToast(@json(session('error')), 'error');
+            window.__flashShown.error = true;
+        }
+    @endif
 
-        @if($errors->any() && ! request()->routeIs('contact.show'))
-            @foreach ($errors->all() as $error)
-                if (!window.__flashShown['err_{{ md5($error) }}']) {
-                    toastr.error(@json($error));
-                    window.__flashShown['err_{{ md5($error) }}'] = true;
-                }
-            @endforeach
-        @endif
-    });
+    @if($errors->any() && ! request()->routeIs('contact.show'))
+        @foreach ($errors->all() as $error)
+            if (!window.__flashShown['err_{{ md5($error) }}'] && window.vantaToast) {
+                window.vantaToast(@json($error), 'error');
+                window.__flashShown['err_{{ md5($error) }}'] = true;
+            }
+        @endforeach
+    @endif
 </script>

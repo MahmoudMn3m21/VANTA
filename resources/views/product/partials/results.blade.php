@@ -95,7 +95,6 @@
             'url' => $filterUrlWithout('search', (string) $search),
         ]);
     }
-    $filterSide = app()->getLocale() === 'ar' ? 'offcanvas-start' : 'offcanvas-end';
 @endphp
 @php
     $hasSearch = filled($search ?? null);
@@ -149,7 +148,7 @@
                 </select>
             </form>
 
-            <button class="plp-filter-open tw-inline-flex tw-min-h-11 tw-items-center tw-gap-2 tw-border tw-border-vanta-line tw-bg-transparent tw-px-4 tw-font-sans tw-text-kicker tw-uppercase tw-text-vanta-text lg:tw-hidden rtl:tw-normal-case rtl:tw-text-sm rtl:tw-tracking-normal" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileFilterPanel">
+            <button class="plp-filter-open tw-inline-flex tw-min-h-11 tw-items-center tw-gap-2 tw-border tw-border-vanta-line tw-bg-transparent tw-px-4 tw-font-sans tw-text-kicker tw-uppercase tw-text-vanta-text lg:tw-hidden rtl:tw-normal-case rtl:tw-text-sm rtl:tw-tracking-normal" type="button" data-plp-filter-open>
                 <i class="bi bi-sliders" aria-hidden="true"></i>
                 <span>{{ __('web.filter') }}</span>
                 @if ($hasFilters)
@@ -183,10 +182,10 @@
                     @if ($showReset || $showBrowse)
                         <div class="plp-empty-actions">
                             @if ($showReset)
-                                <a href="{{ $clearUrl }}" class="btn btn-dark tw-mt-6 tw-inline-flex tw-min-h-11 tw-items-center tw-border tw-border-vanta-text tw-bg-vanta-text tw-px-6 tw-font-sans tw-text-kicker tw-uppercase tw-text-vanta-bg tw-no-underline rtl:tw-normal-case rtl:tw-text-sm rtl:tw-tracking-normal">{{ $emptyAction }}</a>
+                                <x-web.button variant="solid" class="tw-mt-6" :href="$clearUrl">{{ $emptyAction }}</x-web.button>
                             @endif
                             @if ($showBrowse)
-                                <a href="{{ route('product.List') }}" class="btn btn-outline-dark">{{ __('web.browse_all_products') }}</a>
+                                <x-web.button :href="route('product.List')">{{ __('web.browse_all_products') }}</x-web.button>
                             @endif
                         </div>
                     @endif
@@ -208,12 +207,14 @@
         {!! $data->links('pagination::bootstrap-5') !!}
     </div>
 
-    <div class="offcanvas {{ $filterSide }} plp-mobile-filter" tabindex="-1" id="mobileFilterPanel" aria-labelledby="mobileFilterLabel">
-        <div class="offcanvas-header">
-            <h5 class="offcanvas-title" id="mobileFilterLabel">{{ __('web.filter') }}</h5>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="{{ __('guides.close') }}"></button>
+    <div class="v-sheet plp-mobile-filter" id="mobileFilterPanel" aria-labelledby="mobileFilterLabel" hidden>
+        <div class="v-sheet-head">
+            <h2 class="v-title" id="mobileFilterLabel">{{ __('web.filter') }}</h2>
+            <button type="button" class="vnav-drawer-close" data-plp-filter-close aria-label="{{ __('guides.close') }}">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
         </div>
-        <div class="offcanvas-body p-0">
+        <div class="tw-min-h-0 tw-flex-1 tw-overflow-auto">
             <form method="GET" action="{{ $filterAction }}" class="filter-form">
                 @if (request('sort') && request('sort') !== 'newest')
                     <input type="hidden" name="sort" value="{{ request('sort') }}">

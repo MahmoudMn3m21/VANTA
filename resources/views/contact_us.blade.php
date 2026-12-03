@@ -14,11 +14,7 @@
 <x-web.layout :seo="$seo ?? null" :title="__('web.title_contact')">
 
 <section class="contact-page" aria-labelledby="contact-title">
-    <header class="contact-hero">
-        <p class="contact-kicker">{{ __('web.contact_kicker') }}</p>
-        <h1 class="contact-title" id="contact-title">{{ __('web.contact_title') }}</h1>
-        <p class="contact-lead">{{ __('web.contact_lead') }}</p>
-    </header>
+    <x-web.page-header id="contact-title" :kicker="__('web.contact_kicker')" :title="__('web.contact_title')" :lead="__('web.contact_lead')" />
 
     <div class="contact-grid">
         <aside class="contact-channels" aria-labelledby="contact-channels-title">
@@ -89,7 +85,7 @@
                     <div class="contact-field">
                         <label for="contact-name">{{ __('web.contact_name_label') }}</label>
                         <input type="text" id="contact-name" name="name"
-                               class="contact-input @error('name') is-invalid @enderror"
+                               class="v-input @error('name') is-invalid @enderror"
                                value="{{ old('name') }}"
                                placeholder="{{ __('web.contact_name_placeholder') }}"
                                autocomplete="name" maxlength="255" required
@@ -102,7 +98,7 @@
                     <div class="contact-field">
                         <label for="contact-email">{{ __('web.contact_email_label') }}</label>
                         <input type="email" id="contact-email" name="email"
-                               class="contact-input @error('email') is-invalid @enderror"
+                               class="v-input @error('email') is-invalid @enderror"
                                value="{{ old('email') }}"
                                placeholder="{{ __('web.contact_email_placeholder') }}"
                                autocomplete="email" inputmode="email" maxlength="255" required
@@ -116,7 +112,7 @@
                 <div class="contact-field">
                     <label for="contact-phone">{{ __('web.contact_phone_label') }}</label>
                     <input type="tel" id="contact-phone" name="phone"
-                           class="contact-input @error('phone') is-invalid @enderror"
+                           class="v-input @error('phone') is-invalid @enderror"
                            value="{{ old('phone') }}"
                            placeholder="{{ __('web.contact_phone_placeholder') }}"
                            autocomplete="tel" inputmode="tel" maxlength="20" required
@@ -129,7 +125,7 @@
                 <div class="contact-field">
                     <label for="contact-message">{{ __('web.contact_message_label') }}</label>
                     <textarea id="contact-message" name="message" rows="7"
-                              class="contact-input @error('message') is-invalid @enderror"
+                              class="v-input @error('message') is-invalid @enderror"
                               placeholder="{{ __('web.contact_message_placeholder') }}"
                               maxlength="2000" required
                               @error('message') aria-invalid="true" aria-describedby="contact-message-error" @enderror>{{ old('message') }}</textarea>
@@ -138,7 +134,7 @@
                     @enderror
                 </div>
 
-                <button type="submit" class="contact-submit">{{ __('web.send_button') }}</button>
+                <x-web.button variant="solid" type="submit">{{ __('web.send_button') }}</x-web.button>
                 <p class="contact-form-note">{{ __('web.contact_form_note') }}</p>
             </form>
         </div>
